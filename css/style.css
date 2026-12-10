@@ -342,3 +342,10 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .planned .card { box-shadow: none; }
 .planned-tag { align-self: flex-start; font-size: .85rem; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
 .planned-inline { display: inline-flex; align-items: center; gap: 6px; opacity: .6; filter: grayscale(1); cursor: not-allowed; }
+
+/* Password box with show/hide eye */
+.pw-wrap { position: relative; display: block; }
+.pf .pw-wrap input { padding-right: 48px; }
+.pw-eye { position: absolute; right: 6px; top: calc(50% + 2px); transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.pw-eye:hover { color: var(--ink); background: var(--sunk); }
+.pw-eye:focus-visible { outline: 2px solid var(--accent); }
