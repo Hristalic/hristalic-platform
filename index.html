@@ -229,6 +229,23 @@ input.numans { width: 160px; max-width: 100%; font-family: var(--font-mono); fon
 .cat-blurb { color: var(--muted); }
 .cat-meta { font-size: 0.82rem; font-weight: 600; color: var(--tc); margin-top: auto; padding-top: 6px; }
 .cat-go { font-weight: 600; color: var(--accent); }
+.doors { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+@media (max-width: 860px) { .doors { grid-template-columns: 1fr; } }
+.door { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; min-width: 0; }
+a.door:hover { border-color: var(--accent); }
+.door .cat-name { font-size: 1.3rem; }
+.door-main { border: 2px solid var(--accent); background: linear-gradient(160deg, var(--surface), var(--sunk)); }
+.door-main .cat-name { font-size: 1.6rem; }
+.door-n { font-family: var(--font-mono); font-weight: 700; color: var(--accent); }
+.sc-rate { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.sc-v { width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; }
+.sc-v:hover { border-color: var(--accent); }
+.sc-v.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sc-note { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.9rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); resize: vertical; }
+.sc-meter { display: inline-flex; gap: 2px; vertical-align: middle; }
+.sc-meter i { display: block; width: 12px; height: 10px; border-radius: 2px; }
+.sc-table td { vertical-align: top; }
+.card.sc-bar { flex-direction: row; } .sc-bar { box-shadow: 0 8px 24px -12px rgba(0,0,0,.35); padding: 12px 16px; }
 .card.soon { background: transparent; border-style: dashed; align-self: start; }
 #job-task { scroll-margin-top: 80px; }
 code.codeblock { display: block; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; line-height: 1.5; }
@@ -11853,6 +11870,12 @@ function viewHome() {
     <a class="small" href="#jobs">Open the Job simulator →</a>
   </div>
 </section>
+<section class="stack" aria-label="Where to start"><span class="eyebrow">Where do you want to start?</span>
+<div class="doors">
+  <a class="door door-main" href="#check"><span class="door-n">1</span><span class="cat-name">Do you think you know it already?</span><span class="cat-blurb">Let's check your level: choose the job, rate how sure you feel about its 15 key skills and 5 tools, then prove it with short questions if you like. You get your skill map and a personal study path.</span><span class="cat-go">Check my level →</span></a>
+  <a class="door" href="#jobs"><span class="door-n">2</span><span class="cat-name">Or start with our guideline by job</span><span class="cat-blurb">Pick a job and follow its study path: subjects first, then tools, with the tasks employers expect.</span><span class="cat-go">See the jobs →</span></a>
+  <div class="door"><span class="door-n">3</span><span class="cat-name">Or choose every step yourself</span><span class="cat-blurb">Open any subject or tool and learn in your own order.</span><span class="row" style="gap:14px;margin-top:auto"><a class="cat-go" href="#foundations">Foundations →</a><a class="cat-go" href="#tools">Tools →</a></span></div>
+</div></section>
 <section class="cats" aria-label="Choose a section">
   ${Object.entries(CATS).map(([c, x]) => `<a class="cat" href="#${c}" style="--tc:${x.color}">
     <span class="cat-icon" aria-hidden="true">${x.icon}</span>
@@ -11863,6 +11886,316 @@ function viewHome() {
 </section>
 <p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · Your progress is saved in this browser only.</p>`;
 }
+
+/* ---------------- Level check: rate yourself per job, then prove it ---------------- */
+/* For every job: 15 key skills and 5 tools. Each item links to the lessons that teach it ([track, 0-based lesson index]).
+   The optional check questions come from the quizzes of those same lessons. */
+const SELF = [
+  { skills: [
+      ['Turn a vague request into a clear metric', 'Someone asks "how are sales?" and you can say exactly what to count, for which period and which rows to leave out.', [['datathink', 5], ['datathink', 25]]],
+      ['Know the business and your client', 'You understand what the company sells and what the person asking really needs to decide.', [['datathink', 4], ['datathink', 3]]],
+      ['Read a table before you count', 'You can tell what one row stands for and spot what looks odd before you calculate anything.', [['datathink', 2], ['datathink', 8]]],
+      ['Filter and sort data', 'You keep only the rows that matter and put them in a useful order.', [['sql', 12], ['sql', 13], ['excel', 7]]],
+      ['Totals by group', 'You can get totals, counts and averages for every city, month or product.', [['sql', 23], ['excel', 14]]],
+      ['Combine data from two tables', 'You can bring columns from another table next to your rows without losing or doubling rows.', [['sql', 40], ['excel', 23], ['sql', 91]]],
+      ['Decisions with conditions', 'You can label rows by rules, like "big order" when the amount is over 100.', [['sql', 31], ['excel', 11]]],
+      ['Rates and shares', 'You know which total to divide by which, and why the average of percentages is usually wrong.', [['datathink', 39], ['math', 4], ['sql', 64]]],
+      ['Clean messy data', 'You find and fix duplicates, empty values and the same value written in different ways.', [['datathink', 10], ['datathink', 11], ['excel', 26]]],
+      ['Work with dates and periods', 'You can take the month from a date, compare periods and count days between dates.', [['sql', 51], ['excel', 28]]],
+      ['Basic statistics', 'You know when to use the mean or the median, and what a big spread means.', [['math', 0], ['math', 2]]],
+      ['Sales and customer metrics', 'You can calculate revenue, average order value, repeat customers and similar numbers correctly.', [['datathink', 41], ['datathink', 42]]],
+      ['Check your numbers before sending', 'You compare your result with a second number and catch mistakes before your manager does.', [['sql', 107], ['excel', 37], ['datathink', 34]]],
+      ['Choose the right chart', 'You pick the chart from the question: a trend, a ranking, a part of a whole.', [['dataviz', 1], ['dataviz', 6]]],
+      ['Explain the result', 'You can write the answer in two sentences a manager can act on.', [['datathink', 6]]]
+    ],
+    tools: [
+      ['excel', 'Formulas, lookups and PivotTables for everyday checks and reports.', [['excel', 14], ['excel', 23], ['excel', 32]]],
+      ['sql', 'Reading, filtering, joining and totalling data from the company database.', [['sql', 23], ['sql', 40], ['sql', 61]]],
+      ['bigquery', 'Running SQL on very big data in the cloud, without spending too much.', [['bigquery', 0], ['bigquery', 1]]],
+      ['looker', 'Free dashboards that update themselves and can be shared.', [['looker', 0], ['looker', 1]]],
+      ['git', 'Saving versions of your queries and sharing them with the team.', [['git', 0], ['git', 1]]]
+    ] },
+  { skills: [
+      ['Define KPIs the way the business does', 'You agree with the business what each number means before you put it on a dashboard.', [['datathink', 40], ['datathink', 5]]],
+      ['Sales and customer metrics', 'You can calculate revenue, average order value, repeat customers and similar numbers correctly.', [['datathink', 41], ['datathink', 42]]],
+      ['Ratios at every level', 'You know that a ratio must be total divided by total, not an average of ratios.', [['math', 4], ['looker', 1]]],
+      ['Know what one row means', 'You can tell the level of detail of a table (one row per order, per item, per day).', [['datathink', 8], ['datathink', 21]]],
+      ['Totals by group', 'You can get totals, counts and averages for every city, month or product.', [['sql', 23], ['excel', 32]]],
+      ['Combine data from two tables', 'You can join tables without losing rows or counting them twice.', [['sql', 40], ['sql', 91]]],
+      ['Choose the right chart', 'You pick the chart from the question: a trend, a ranking, a part of a whole.', [['dataviz', 1], ['dataviz', 2], ['dataviz', 3]]],
+      ['KPI cards and tables', 'You know when one big number or a table works better than a chart.', [['dataviz', 4], ['dataviz', 5]]],
+      ['Clean chart design', 'Clear titles and labels, few colours, nothing that distracts.', [['dataviz', 6], ['dataviz', 19]]],
+      ['Lay out a dashboard', 'You put the most important numbers first and keep the page easy to read.', [['dataviz', 16], ['excel', 51]]],
+      ['Compare periods', 'You can show week over week, month over month and year over year changes.', [['sql', 109], ['excel', 9]]],
+      ['Check data before you publish', 'You check totals and look for strange changes before a report goes out.', [['sql', 107], ['datathink', 35]]],
+      ['Automate recurring reports', 'You build a report once so it refreshes by itself instead of copying it every week.', [['datathink', 46], ['excel', 52]]],
+      ['Data model: facts and dimensions', 'You can connect a table of events (orders) with tables that describe them (customers, products).', [['powerbi', 0], ['excel', 46]]],
+      ['Explain the result', 'You can write what the dashboard shows in two sentences a manager can act on.', [['datathink', 6]]]
+    ],
+    tools: [
+      ['excel', 'PivotTables and report-ready sheets.', [['excel', 32], ['excel', 33], ['excel', 36]]],
+      ['sql', 'Preparing clean data for the dashboards.', [['sql', 23], ['sql', 40], ['sql', 61]]],
+      ['looker', 'Free, shareable dashboards.', [['looker', 0], ['looker', 2]]],
+      ['powerbi', 'The dashboard tool most often asked for in job ads.', [['powerbi', 0], ['powerbi', 1], ['powerbi', 2]]],
+      ['tableau', 'Visual analysis and dashboards in larger companies.', [['tableau', 0], ['tableau', 2]]]
+    ] },
+  { skills: [
+      ['Marketing mix and segmentation', 'You know how marketing splits customers into groups and plans for each.', [['marketing', 0]]],
+      ['Funnel and conversion', 'You can follow people from visit to purchase and see where they drop off.', [['marketing', 1], ['sql', 111]]],
+      ['Campaign metrics: CAC, ROAS, CLV', 'You can calculate what a customer costs to win, what a campaign earns back and what a customer is worth.', [['marketing', 2]]],
+      ['Margin, not only revenue', 'You know that a campaign with high sales can still lose money.', [['bizecon', 0], ['bizecon', 1]]],
+      ['Customer metrics', 'New and returning customers, repeat rate, average order value.', [['datathink', 42], ['sql', 110]]],
+      ['Group customers by behaviour', 'You can split customers by how recently, how often and how much they buy.', [['datathink', 43], ['sql', 114]]],
+      ['Cohorts and retention', 'You can follow a group of customers over months and see how many come back.', [['sql', 112]]],
+      ['A/B testing', 'You can compare two versions of a page or email fairly.', [['datathink', 36], ['datathink', 37]]],
+      ['Rates and shares', 'You know which total to divide by which.', [['datathink', 39], ['math', 4]]],
+      ['Personal data and GDPR', 'You know what customer data you may use, and how.', [['privacy', 0], ['privacy', 1]]],
+      ['Traffic sources and UTM tags', 'You know where visitors came from and which campaign gets the credit.', [['ga4', 3]]],
+      ['Website events and engagement', 'You know what an event, a session and an engaged user are.', [['ga4', 1], ['ga4', 2]]],
+      ['Time zones in event data', 'You convert times before grouping by day, so nights do not fall on the wrong date.', [['datathink', 15], ['sql', 104]]],
+      ['Choose the right chart', 'You pick the chart from the question: a trend, a ranking, a part of a whole.', [['dataviz', 1], ['dataviz', 3]]],
+      ['Explain the result', 'You can tell marketing in two sentences where the money works.', [['datathink', 6]]]
+    ],
+    tools: [
+      ['excel', 'Quick campaign tables and checks.', [['excel', 14], ['excel', 32]]],
+      ['sql', 'Pulling campaign and customer data.', [['sql', 23], ['sql', 40], ['sql', 61]]],
+      ['ga4', 'Google\'s website analytics: visits, events and traffic sources.', [['ga4', 0], ['ga4', 4]]],
+      ['bigquery', 'Querying the raw GA4 data in the cloud.', [['bigquery', 0], ['bigquery', 4]]],
+      ['looker', 'Free marketing dashboards.', [['looker', 0], ['looker', 1]]]
+    ] },
+  { skills: [
+      ['Turn a vague request into a clear metric', 'You can say exactly what to count, for which period and which rows to leave out.', [['datathink', 5]]],
+      ['KPIs and clear goals', 'You can set goals that are specific and measurable, and pick the numbers to follow.', [['management', 0], ['datathink', 40]]],
+      ['Prioritise work', 'You decide what to do first when everything looks urgent.', [['management', 1]]],
+      ['Plan a project and its timeline', 'You find which steps decide the end date and flag risks early.', [['management', 2]]],
+      ['Costs, margins and break-even', 'You know how many units must sell before a product stops losing money.', [['bizecon', 0]]],
+      ['Unit economics', 'You know what one order or one customer earns after costs.', [['bizecon', 2]]],
+      ['The few products that matter most', 'You can find the small group of products that brings most of the sales.', [['datathink', 44], ['sql', 115]]],
+      ['Spot unusual values', 'You can find numbers that are far too high or too low and decide if they are errors.', [['datathink', 45], ['sql', 117]]],
+      ['Totals by group', 'You can get totals per store, product or week.', [['sql', 23], ['excel', 14]]],
+      ['Combine data from two tables', 'You can bring product or store details next to your stock rows.', [['excel', 23], ['sql', 40]]],
+      ['Work with dates and periods', 'You can count days between dates and compare weeks.', [['excel', 28], ['sql', 53]]],
+      ['Show days with no sales', 'You can list every day, including the ones with zero sales, to see gaps in stock.', [['sql', 86]]],
+      ['When a difference is worth checking', 'You know which gaps between plan and actual are normal and which need a look.', [['datathink', 35]]],
+      ['Find and fix data issues', 'You have a method to find missing, double and wrong values.', [['datathink', 10], ['datathink', 13]]],
+      ['Explain the result', 'You turn store and stock data into clear priorities.', [['datathink', 6]]]
+    ],
+    tools: [
+      ['excel', 'Stock lists, lookups and weekly reports.', [['excel', 14], ['excel', 23], ['excel', 32]]],
+      ['sql', 'Pulling stock and sales data.', [['sql', 23], ['sql', 40], ['sql', 53]]],
+      ['vba', 'Automating the same Excel steps every week.', [['vba', 0], ['vba', 19]]],
+      ['powerbi', 'Dashboards for stores and stock.', [['powerbi', 0], ['powerbi', 2]]],
+      ['looker', 'Free shareable dashboards.', [['looker', 0], ['looker', 2]]]
+    ] },
+  { skills: [
+      ['The three financial statements', 'You can read a profit and loss statement, a balance sheet and a cash flow statement.', [['finance', 0]]],
+      ['Financial ratios', 'You can judge a company with margins, liquidity and debt ratios.', [['finance', 1]]],
+      ['Time value of money and NPV', 'You know why money today is worth more than the same money later, and use it to judge an investment.', [['finance', 2]]],
+      ['Double entry', 'You know how every transaction changes two accounts.', [['acct', 0]]],
+      ['When revenue and costs count', 'You know that income and costs are recorded when they are earned or used, not when cash moves.', [['acct', 1]]],
+      ['Inventory, cost of goods and depreciation', 'You know how stock and equipment become costs over time.', [['acct', 2]]],
+      ['Costs, margins and break-even', 'You can separate gross from net and find the break-even point.', [['bizecon', 0]]],
+      ['Pricing: markup, margin and discounts', 'You know why a 20% markup is not a 20% margin.', [['bizecon', 1]]],
+      ['Unit economics', 'You know what one order or one customer earns after costs.', [['bizecon', 2]]],
+      ['Supply, demand and price sensitivity', 'You know how a price change moves the amount people buy.', [['micro', 0]]],
+      ['Inflation and real growth', 'You can tell real growth from growth that only comes from higher prices.', [['macro', 1]]],
+      ['Interest and exchange rates', 'You know how rates and currencies change a company\'s results.', [['macro', 2]]],
+      ['Percentages and change', 'You calculate growth, shares and percentage points without mistakes.', [['excel', 9], ['datathink', 39]]],
+      ['What-if and forecasts', 'You can test scenarios and project numbers forward.', [['excel', 48], ['excel', 49]]],
+      ['Reconcile two sources', 'You can match two lists of numbers and explain every difference.', [['sql', 108], ['excel', 37]]]
+    ],
+    tools: [
+      ['excel', 'Clean financial models others can check.', [['excel', 14], ['excel', 23], ['excel', 48]]],
+      ['sql', 'Pulling sales and cost data yourself.', [['sql', 23], ['sql', 40], ['sql', 108]]],
+      ['powerbi', 'Finance dashboards.', [['powerbi', 0], ['powerbi', 1]]],
+      ['vba', 'Automating month-end Excel work.', [['vba', 0], ['vba', 19]]],
+      ['python', 'Handling data too big or messy for Excel.', [['python', 0], ['python', 1]]]
+    ] },
+  { skills: [
+      ['Keys and clean data', 'You know which column identifies a row and how tables link through keys.', [['datathink', 9], ['sql', 38]]],
+      ['Know what one row means', 'You can tell the level of detail of a table and keep it the same in every step.', [['datathink', 8]]],
+      ['Design tables: one fact in one place', 'You know when to split data into tables and when analysts need it together.', [['datathink', 18], ['dataeng', 2]]],
+      ['Where company data lives', 'You know the difference between a database, a warehouse and a data lake.', [['datathink', 20], ['dataeng', 0]]],
+      ['Pipelines: extract, transform, load', 'You can describe how data moves from the source to the reports.', [['dataeng', 1]]],
+      ['Data quality checks', 'You build checks that stop bad data before it reaches reports.', [['dataeng', 3], ['datathink', 10]]],
+      ['Scheduling and running jobs in order', 'You know how to run steps automatically and in the right order.', [['dataeng', 4], ['datathink', 29]]],
+      ['File types for data', 'You know CSV, Excel, JSON and Parquet and when each is used.', [['datathink', 22]]],
+      ['Data types and conversions', 'You choose the right type for every column and convert safely.', [['sqleng', 9], ['datathink', 14]]],
+      ['Create and change tables safely', 'You can create a table and change it without losing data.', [['sqleng', 1], ['sqleng', 5]]],
+      ['Transactions and backups', 'You can undo a change that went wrong and keep a safe copy.', [['sqleng', 13], ['sqleng', 14]]],
+      ['Fast queries', 'You know how indexes help and how to read a query plan.', [['sqleng', 15], ['sqleng', 16]]],
+      ['Protect personal data', 'You handle customer data safely and follow the security basics.', [['privacy', 2], ['privacy', 5]]],
+      ['Test and production environments', 'You know why changes are tried in a test copy first, and who may access what.', [['datathink', 19], ['datathink', 30]]],
+      ['Code standards and teamwork', 'You write code others can read, review and rerun.', [['datathink', 32], ['datathink', 33]]]
+    ],
+    tools: [
+      ['sql', 'Reading and checking data.', [['sql', 23], ['sql', 40], ['sql', 61]]],
+      ['sqleng', 'Creating, changing and protecting tables.', [['sqleng', 1], ['sqleng', 3], ['sqleng', 13]]],
+      ['python', 'Loading and cleaning data with code.', [['python', 0], ['python', 2]]],
+      ['bigquery', 'A cloud warehouse: cost, partitions and big tables.', [['bigquery', 1], ['bigquery', 2]]],
+      ['git', 'Versions, branches and code review.', [['git', 1], ['git', 2]]]
+    ] }
+];
+const SC_KEY = 'hristalic-levelcheck-v1';
+const SC_LEVELS = ['', 'Never used it', 'Heard of it, need a lot of help', 'Can do it with notes or examples', 'Can do it alone', 'Could teach it to someone'];
+let SC = lsGet(SC_KEY) || {};
+let scRun = null; // the "prove it" questions in progress: { r, qs: [{id, q, ord, pick}] }
+let scEdit = {}; // roles whose answers are open for editing
+function scSave() { lsSet(SC_KEY, SC); }
+function scItems(r) {
+  const s = SELF[r];
+  return [...s.skills.map(([n, d, l], i) => ({ id: 's' + i, kind: 'Skill', n, d, l })),
+    ...s.tools.map(([k, d, l], i) => ({ id: 't' + i, kind: 'Tool', k, n: TRACKS[k].name, d, l }))];
+}
+function scState(r) { return SC[r] || (SC[r] = { rate: {}, note: {}, proof: {}, hist: [] }); }
+const scAvg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+function scShown(p) { return p && p.t ? Math.round(1 + 4 * p.c / p.t) : null; }
+function scQuestions(it) {
+  const qs = [];
+  it.l.forEach(([k, i]) => (TRACKS[k].lessons[i].quiz || []).forEach(q => { if (!q.code && q.o) qs.push(q); }));
+  return shuffle(qs.length).slice(0, 2).map(j => qs[j]);
+}
+const scLinks = it => `<div class="row" style="gap:6px">${it.l.map(lessonLink).join('')}${it.k ? `<a class="small" href="#${it.k}-theory">All ${esc(it.n)} lessons →</a>` : ''}</div>`;
+
+function viewCheckPick() {
+  return `<div class="stack"><span class="eyebrow">Check your level</span><h1>Do you think you know it already? Let's check your level.</h1>
+<p class="lede">Choose the job you want. You will see the 15 skills and 5 tools that job needs most. Rate how sure you feel about each one from 1 to 5 and add a note for yourself if you like. At the end you can prove it with short questions and see if your feeling was too high or too low.</p></div>
+<section class="grid3">${ROLES.map((r, i) => { const s = SC[i], done = s && s.done; return `<div class="card" style="border-top:6px solid ${r.color}">
+  <h3 style="margin:0">${esc(r.name)}</h3><p class="muted small" style="margin:0">${esc(r.what)}</p>
+  ${done ? `<span class="pill ok" style="align-self:flex-start">Done ${esc(s.done)}</span>` : ''}
+  <a class="btn" style="align-self:flex-start;margin-top:auto" href="#check${i}">${done ? 'See my result' : 'Check my level'} →</a></div>`; }).join('')}</section>
+<p class="small muted">About 3 minutes · Your answers are saved in this browser only, so you can come back and retake it.</p>`;
+}
+
+function viewCheck(r) {
+  const role = ROLES[r]; if (!role) return viewCheckPick();
+  const s = scState(r), items = scItems(r);
+  const head = `<a class="link-btn" href="#check" style="align-self:flex-start;text-decoration:none">← All jobs</a>`;
+  if (scRun && scRun.r === r) return head + viewCheckProve(r, items);
+  if (!s.done || scEdit[r]) return head + viewCheckRate(r, s, items);
+  return head + viewCheckResult(r, s, items);
+}
+
+function viewCheckRate(r, s, items) {
+  const prev = s.hist.length ? s.hist[s.hist.length - 1].rate : {};
+  const rated = items.filter(it => s.rate[it.id]).length;
+  const block = (title, list) => `<section class="stack"><h2 style="margin:0">${title}</h2>${list.map(it => `
+<div class="card sc-item" data-id="${it.id}" style="gap:8px">
+  <div class="row" style="justify-content:space-between;gap:8px"><b>${esc(it.n)}</b>${prev[it.id] ? `<span class="pill">Last time: ${prev[it.id]}</span>` : ''}</div>
+  <p class="small muted" style="margin:0">${esc(it.d)}</p>
+  <div class="sc-rate" role="radiogroup" aria-label="How sure are you: ${esc(it.n)}">${[1, 2, 3, 4, 5].map(v => `<button type="button" role="radio" aria-checked="${s.rate[it.id] === v}" class="sc-v${s.rate[it.id] === v ? ' on' : ''}" data-act="sc-rate" data-r="${r}" data-id="${it.id}" data-v="${v}" title="${SC_LEVELS[v]}">${v}</button>`).join('')}<span class="small muted sc-lbl">${s.rate[it.id] ? SC_LEVELS[s.rate[it.id]] : ''}</span></div>
+  <textarea class="sc-note" data-r="${r}" data-id="${it.id}" rows="1" placeholder="My note (optional): what I already did with it, what feels hard…">${esc(s.note[it.id] || '')}</textarea>
+  <div class="row small" style="gap:6px;align-items:flex-start"><b class="muted">Learn it:</b>${scLinks(it)}</div>
+</div>`).join('')}</section>`;
+  return `<div class="stack"><span class="eyebrow">Check your level · ${esc(ROLES[r].name)}</span><h1>How sure do you feel?</h1>
+<p class="lede">There are no wrong answers here: this step is only about your own feeling. Rate each skill and tool from 1 to 5.</p>
+<div class="card" style="padding:12px 16px;gap:4px">${[1, 2, 3, 4, 5].map(v => `<span class="small"><b>${v}</b> · ${SC_LEVELS[v]}</span>`).join('')}</div></div>
+${block('15 key skills', items.filter(it => it.kind === 'Skill'))}
+${block('5 tools', items.filter(it => it.kind === 'Tool'))}
+<div class="card row sc-bar" style="justify-content:space-between;position:sticky;bottom:12px;z-index:5"><span><b id="sc-count">${rated}</b> of ${items.length} rated</span>
+<button class="btn" data-act="sc-finish" data-r="${r}" ${rated < items.length ? 'disabled' : ''}>See my result →</button></div>`;
+}
+
+function scBar(v, color) { return `<span class="sc-meter" aria-hidden="true">${[1, 2, 3, 4, 5].map(x => `<i style="background:${x <= v ? color : 'var(--sunk)'}"></i>`).join('')}</span>`; }
+function scVerdict(felt, shown) {
+  if (shown === null) return '';
+  const d = shown - felt;
+  return d >= 2 ? '<span class="pill ok">You know more than you think</span>' : d <= -2 ? '<span class="pill bad">Felt more than you showed</span>' : '<span class="pill">Close to your feeling</span>';
+}
+
+function viewCheckResult(r, s, items) {
+  const role = ROLES[r];
+  const level = it => { const sh = scShown(s.proof[it.id]); return sh === null ? s.rate[it.id] : Math.min(s.rate[it.id], sh); };
+  const strong = items.filter(it => level(it) >= 4), mid = items.filter(it => level(it) === 3), weak = items.filter(it => level(it) <= 2);
+  const proved = items.filter(it => s.proof[it.id]);
+  const felt = scAvg(items.map(it => s.rate[it.id])), shownAvg = proved.length ? scAvg(proved.map(it => scShown(s.proof[it.id]))) : null;
+  const row = it => { const sh = scShown(s.proof[it.id]); return `<tr><td><b>${esc(it.n)}</b> <span class="small muted">${it.kind}</span>${s.note[it.id] ? `<div class="small muted">Your note: ${esc(s.note[it.id])}</div>` : ''}</td>
+  <td>${scBar(s.rate[it.id], 'var(--accent)')} <span class="small">${s.rate[it.id]}</span></td>
+  <td>${sh === null ? '<span class="small muted">not checked</span>' : `${scBar(sh, 'var(--star)')} <span class="small">${sh} (${s.proof[it.id].c}/${s.proof[it.id].t})</span><div>${scVerdict(s.rate[it.id], sh)}</div>`}</td></tr>`; };
+  const group = (title, list, cls) => list.length ? `<div class="stack" style="gap:6px"><b>${title} <span class="pill ${cls}">${list.length}</span></b><div class="row" style="gap:6px">${list.map(it => `<span class="pill ${cls}">${esc(it.n)}</span>`).join('')}</div></div>` : '';
+  const path = [...weak, ...mid].sort((a, b) => level(a) - level(b));
+  const unproved = items.filter(it => !s.proof[it.id]);
+  return `<div class="stack"><span class="eyebrow">Your result · ${esc(role.name)} · ${esc(s.done)}</span><h1>Your skill map</h1>
+<p class="lede">Average feeling: <b>${felt.toFixed(1)} of 5</b>${shownAvg !== null ? ` · Average shown in the check: <b>${shownAvg.toFixed(1)} of 5</b> (${proved.length} items checked)` : ''}.</p></div>
+<section class="card stack">${group('Strong (4 or 5)', strong, 'ok')}${group('Middle (3)', mid, '')}${group('To learn (1 or 2)', weak, 'bad')}
+<p class="small muted" style="margin:0">Where you took the check, the lower of the two numbers decides the group.</p></section>
+<section class="card stack" style="border-left:4px solid var(--star)">
+  <h2 style="margin:0">${proved.length ? 'Prove more?' : 'Would you like to prove it?'}</h2>
+  <p style="margin:0">Your feeling can be too high, or too low: many people know more than they think. Answer 2 short questions for each item you choose and you will see <b>you felt</b> next to <b>you showed</b>.</p>
+  ${unproved.length || proved.length ? `<details ${proved.length ? '' : 'open'}><summary class="small">Choose what to check</summary><div class="stack" style="gap:4px;margin-top:8px">
+  <div class="row small" style="gap:12px"><button class="link-btn" data-act="sc-sel" data-v="all">Select all</button><button class="link-btn" data-act="sc-sel" data-v="none">Select none</button></div>
+  ${items.map(it => `<label class="small row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" class="sc-pick" value="${it.id}" ${s.proof[it.id] ? '' : 'checked'}> ${esc(it.n)} <span class="muted">· you felt ${s.rate[it.id]}${s.proof[it.id] ? ` · showed ${scShown(s.proof[it.id])}` : ''}</span></label>`).join('')}</div></details>` : ''}
+  <div class="row"><button class="btn" data-act="sc-prove" data-r="${r}">Yes, check me →</button><span class="small muted">About 30 seconds per item. Questions come from the lessons linked to each item.</span></div>
+</section>
+<section class="stack"><h2 style="margin:0">You felt vs you showed</h2><div class="tbl-wrap"><table class="data sc-table"><thead><tr><th>Skill or tool</th><th>You felt</th><th>You showed</th></tr></thead><tbody>${items.map(row).join('')}</tbody></table></div></section>
+<section class="stack"><h2 style="margin:0">Your personal study path</h2>
+${path.length ? `<p class="muted" style="margin:0">Start from the top: the weakest items come first. Every item links to the lessons that teach it.</p>
+<ol class="stack" style="gap:10px;padding-left:20px">${path.map(it => `<li><div class="stack" style="gap:6px"><span><b>${esc(it.n)}</b> <span class="pill ${level(it) <= 2 ? 'bad' : ''}">level ${level(it)}</span></span>${scLinks(it)}</div></li>`).join('')}</ol>`
+  : `<div class="msg ok">Everything is at 4 or 5. Try the real-looking tasks in the job guideline to keep it sharp.</div>`}
+<p class="small"><a href="#role${r}" data-act="open-role" data-i="${r}">Open the full guideline for ${esc(role.name)} →</a></p></section>
+<div class="row"><button class="btn ghost" data-act="sc-edit" data-r="${r}">Change my answers</button><button class="btn ghost" data-act="sc-again" data-r="${r}">Start again</button><a class="btn ghost" href="#check">Check another job</a></div>`;
+}
+
+function viewCheckProve(r, items) {
+  const byId = Object.fromEntries(items.map(it => [it.id, it]));
+  let n = 0, last = null;
+  const answered = scRun.qs.filter(x => x.pick !== undefined).length;
+  const html = scRun.qs.map((x, qi) => {
+    const it = byId[x.id], head = x.id !== last ? `<h3 style="margin:12px 0 0">${esc(it.n)} <span class="small muted">· you felt ${scState(r).rate[x.id]}</span></h3>` : '';
+    last = x.id; n++;
+    const done = x.pick !== undefined, ok = x.pick === x.q.a;
+    return `${head}<div class="q card" style="gap:8px"><b>${n}. ${esc(x.q.q).replace(/\n/g, '<br>')}</b>
+<div class="opts">${x.ord.map(o => `<button class="opt ${done ? (o === x.q.a ? 'right' : o === x.pick ? 'wrong' : '') : ''}" data-act="sc-ans" data-q="${qi}" data-o="${o}" ${done ? 'disabled' : ''}>${esc(x.q.o[o])}</button>`).join('')}</div>
+${done ? `<div class="msg ${ok ? 'ok' : 'bad'}">${ok ? 'Correct.' : 'Not this one.'} ${esc(x.q.e || '')}</div>` : ''}</div>`;
+  }).join('');
+  return `<div class="stack"><span class="eyebrow">Prove it · ${esc(ROLES[r].name)}</span><h1>Show what you know</h1>
+<p class="lede">Two questions per item. Take your time; you see the right answer after each one.</p></div>${html}
+<div class="card row sc-bar" style="justify-content:space-between;position:sticky;bottom:12px;z-index:5"><span><b>${answered}</b> of ${scRun.qs.length} answered</span>
+<span class="row" style="gap:8px"><button class="btn ghost" data-act="sc-cancel">Stop</button><button class="btn" data-act="sc-done" data-r="${r}" ${answered < scRun.qs.length ? 'disabled' : ''}>See you felt vs you showed →</button></span></div>`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act^="sc-"]'); if (!b) return;
+  const act = b.dataset.act, r = +b.dataset.r;
+  if (act === 'sc-rate') {
+    const s = scState(r), v = +b.dataset.v; s.rate[b.dataset.id] = v; scSave();
+    const box = b.closest('.sc-rate');
+    box.querySelectorAll('.sc-v').forEach(x => { const on = +x.dataset.v === v; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    box.querySelector('.sc-lbl').textContent = SC_LEVELS[v];
+    const total = scItems(r).length, rated = scItems(r).filter(it => s.rate[it.id]).length;
+    $('#sc-count').textContent = rated; $('[data-act="sc-finish"]').disabled = rated < total;
+    return;
+  }
+  if (act === 'sc-finish') { const s = scState(r); s.done = today(); scEdit[r] = false; scSave(); route(); window.scrollTo(0, 0); return; }
+  if (act === 'sc-edit') { scEdit[r] = true; route(); window.scrollTo(0, 0); return; }
+  if (act === 'sc-again') {
+    const s = scState(r); if (s.done) s.hist.push({ date: s.done, rate: s.rate, note: s.note, proof: s.proof });
+    SC[r] = { rate: {}, note: {}, proof: {}, hist: s.hist }; scEdit[r] = false; scSave(); route(); window.scrollTo(0, 0); return;
+  }
+  if (act === 'sc-sel') { document.querySelectorAll('.sc-pick').forEach(x => { x.checked = b.dataset.v === 'all'; }); return; }
+  if (act === 'sc-prove') {
+    const ids = [...document.querySelectorAll('.sc-pick')].filter(x => x.checked).map(x => x.value);
+    const pick = ids.length ? ids : scItems(r).map(it => it.id);
+    const items = scItems(r).filter(it => pick.includes(it.id)), qs = [];
+    items.forEach(it => scQuestions(it).forEach(q => qs.push({ id: it.id, q, ord: shuffle(q.o.length) })));
+    scRun = { r, qs }; route(); window.scrollTo(0, 0); return;
+  }
+  if (act === 'sc-ans') {
+    const x = scRun.qs[+b.dataset.q]; if (x.pick !== undefined) return; x.pick = +b.dataset.o;
+    const y = window.scrollY; route(); window.scrollTo(0, y); return;
+  }
+  if (act === 'sc-cancel') { scRun = null; route(); window.scrollTo(0, 0); return; }
+  if (act === 'sc-done') {
+    const s = scState(r), per = {};
+    scRun.qs.forEach(x => { const p = per[x.id] || (per[x.id] = { c: 0, t: 0 }); p.t++; if (x.pick === x.q.a) p.c++; });
+    Object.entries(per).forEach(([id, p]) => { s.proof[id] = Object.assign(p, { date: today() }); });
+    scRun = null; scSave(); route(); window.scrollTo(0, 0);
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.classList || !t.classList.contains('sc-note')) return;
+  const s = scState(+t.dataset.r); s.note[t.dataset.id] = t.value.slice(0, 500); scSave();
+});
 
 function viewHow() {
   return `<div class="stack"><h1>How it works</h1><p class="lede">Every subject follows the same three steps, and the Job simulator puts them together in real-looking tasks.</p></div>
@@ -13399,6 +13732,8 @@ function route() {
   else if (h === 'progress') { nav = 'progress'; html = viewProgress(); }
   else if (h === 'admin') { nav = 'admin'; html = viewAdmin(); }
   else if (h === 'how') { nav = 'how'; html = viewHow(); }
+  else if (h === 'check') { nav = 'home'; html = viewCheckPick(); }
+  else if (/^check\d+$/.test(h)) { nav = 'home'; html = viewCheck(+h.slice(5)); }
   else if (/^role\d+$/.test(h)) { nav = 'jobs'; html = viewCat('jobs', +h.slice(4)); }
   else html = viewHome();
   app.innerHTML = html;
