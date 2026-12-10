@@ -193,6 +193,22 @@ function catCount(c) {
   return CATS[c].items.map(k => (TRACKS[k] || GROUPS[k]).name).join(' · ');
 }
 
+function homeOffer() {
+  const keys = [...CATS.foundations.items, ...CATS.tools.items].flatMap(k => GROUPS[k] ? GROUPS[k].items : [k]).filter(k => TRACKS[k]);
+  const lessons = keys.reduce((n, k) => n + (TRACKS[k].lessons || []).length, 0);
+  const tasks = Object.values(TRACKS).reduce((n, t) => n + (t.tasks || []).length, 0);
+  const items = [
+    ['Level check', `${ROLES.length} jobs, 15 skills and 5 tools each`],
+    ['Foundations', `${CATS.foundations.items.length} subjects: data thinking, statistics, business`],
+    ['Tools', `${CATS.tools.items.length} tools: Excel, SQL, Power BI, Python and more`],
+    ['Job simulator', `${tasks} workplace tasks from a fictional online shop`]
+  ];
+  return `<section class="offer" aria-label="What the platform offers">
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="eyebrow">What you get</span><span class="small muted">${lessons} lessons · Available now: <b>Data analytics</b> · Coming soon: more fields</span></div>
+  <div class="offer-grid">${items.map(([n, d]) => `<div class="offer-item"><b>${n}</b><span class="small muted">${d}</span></div>`).join('')}</div>
+</section>`;
+}
+
 function viewHome() {
   return `
 <section class="hero">
@@ -212,6 +228,7 @@ function viewHome() {
   <a class="start" href="#jobs"><span class="start-icon" aria-hidden="true">✉</span><span class="start-name">Follow a job path</span><span class="start-blurb">Step-by-step plan for your target job.</span><span class="btn ghost">See jobs</span></a>
   <div class="start"><span class="start-icon" aria-hidden="true">Σ</span><span class="start-name">Explore freely</span><span class="start-blurb">Pick any subject or tool.</span><span class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost" href="#foundations">Subjects</a><a class="btn ghost" href="#tools">Tools</a></span></div>
 </section>
+${homeOffer()}
 <p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · Your progress is saved in this browser only.</p>`;
 }
 

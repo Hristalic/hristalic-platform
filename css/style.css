@@ -245,6 +245,11 @@ a.start:hover { border-color: var(--accent); }
 .start-name { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.15; }
 .start-blurb { color: var(--muted); }
 .start .btn, .start .row { margin-top: auto; align-self: flex-start; }
+.offer { display: flex; flex-direction: column; gap: 10px; }
+.offer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .offer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .offer-grid { grid-template-columns: 1fr; } }
+.offer-item { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; }
 .door-n { font-family: var(--font-mono); font-weight: 700; color: var(--accent); }
 .sc-rate { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .sc-v { width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; }
