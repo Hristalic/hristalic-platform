@@ -6,14 +6,29 @@ The first field is **data analytics**. It covers foundations such as data thinki
 
 ## Run it
 
-The whole site is one file, `index.html`. Open it in a browser, or visit the live site (GitHub Pages).
+Open `index.html` in a browser, or visit the live site (GitHub Pages). There is no build step: the files below are the source.
 
 - SQL practice runs in the browser with [sql.js](https://sql.js.org) (loaded from jsDelivr).
 - Progress is saved in the browser (localStorage). There are no accounts yet.
 
 ## Files
 
-- `index.html`: the full platform (content, practice engine and styles)
+- `index.html`: the page shell (top menu and the list of scripts)
+- `css/style.css`: all styles
+- `js/data.js`: the ShopLine practice data, the MySQL setup script and the dataset pages
+- `js/catalog.js`: every subject with its lesson list (titles, summaries, levels), tests, logic situations and job tasks, plus the loader for subject content
+- `js/core.js`: progress, account and small helpers
+- `js/sql-engine.js`: the SQL practice engine (sql.js made to behave like MySQL)
+- `js/excel-engine.js`: the Excel formula engine for the practice sheet
+- `js/app.js`: the pages, level check, lessons, admin, router and button actions
+- `js/sql-colour.js`: SQL syntax colouring
+- `content/<subject>.js`: one file per subject with the long lesson texts (explanation, syntax, Try it, quiz) and the worked examples. A subject's file loads only when someone opens that subject.
 - `data/shopline_mysql.zip`: the ShopLine practice dataset as a MySQL script
+
+### Where to change what
+
+- A lesson's title, summary or level: `js/catalog.js`. Its explanation, syntax, Try it, quiz or example: `content/<subject>.js`, under the lesson's id.
+- A new lesson needs an entry in both: the short fields in `js/catalog.js` and the long ones in `content/<subject>.js` with the same id. Its "Used for" list (`USE`) is in `js/app.js`.
+- Tests, logic situations and job tasks of a subject: `js/catalog.js`.
 
 All company and customer data in ShopLine is fictional.
