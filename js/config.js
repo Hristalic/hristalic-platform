@@ -3,8 +3,8 @@
    database's row level security rules allow (each person reads and changes only their own progress).
    Never put the secret / service_role key here or anywhere in this repository. */
 window.HRISTALIC_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://bpvwxtkpqqvcansozxrb.supabase.co',
+  supabaseKey: 'sb_publishable_T2P70SdPUZIlPw3RT-QuQg_O3Ht7WOR',
   /* Supabase needs an email behind each login. We ask only for a username, so internally
      the login is <username>@<userDomain>. No email is ever sent to these addresses. */
   userDomain: 'users.hristalic.app',
