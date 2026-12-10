@@ -229,7 +229,12 @@ input.numans { width: 160px; max-width: 100%; font-family: var(--font-mono); fon
 .cat-blurb { color: var(--muted); }
 .cat-meta { font-size: 0.82rem; font-weight: 600; color: var(--tc); margin-top: auto; padding-top: 6px; }
 .cat-go { font-weight: 600; color: var(--accent); }
-.doors { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+.doors { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+.door-3 { margin-top: 16px; gap: 14px; }
+.cats-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cats-3 .cat { padding: 18px; background: var(--bg, var(--sunk)); }
+.cats-3 .cat-name { font-size: 1.3rem; }
+@media (max-width: 760px) { .cats-3 { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .doors { grid-template-columns: 1fr; } }
 .door { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; min-width: 0; }
 a.door:hover { border-color: var(--accent); }
@@ -11874,15 +11879,16 @@ function viewHome() {
 <div class="doors">
   <a class="door door-main" href="#check"><span class="door-n">1</span><span class="cat-name">Do you think you know it already?</span><span class="cat-blurb">Let's check your level: choose the job, rate how sure you feel about its 15 key skills and 5 tools, then prove it with short questions if you like. You get your skill map and a personal study path.</span><span class="cat-go">Check my level →</span></a>
   <a class="door" href="#jobs"><span class="door-n">2</span><span class="cat-name">Or start with our guideline by job</span><span class="cat-blurb">Pick a job and follow its study path: subjects first, then tools, with the tasks employers expect.</span><span class="cat-go">See the jobs →</span></a>
-  <div class="door"><span class="door-n">3</span><span class="cat-name">Or choose every step yourself</span><span class="cat-blurb">Open any subject or tool and learn in your own order.</span><span class="row" style="gap:14px;margin-top:auto"><a class="cat-go" href="#foundations">Foundations →</a><a class="cat-go" href="#tools">Tools →</a></span></div>
-</div></section>
-<section class="cats" aria-label="Choose a section">
+</div>
+<div class="door door-3"><div class="stack" style="gap:4px"><span class="door-n">3</span><span class="cat-name">Or choose every step yourself</span><span class="cat-blurb">Open any section and learn in your own order.</span></div>
+<div class="cats cats-3" aria-label="Choose a section">
   ${Object.entries(CATS).map(([c, x]) => `<a class="cat" href="#${c}" style="--tc:${x.color}">
     <span class="cat-icon" aria-hidden="true">${x.icon}</span>
     <span class="cat-name">${x.name}</span>
     <span class="cat-blurb">${x.blurb}</span>
     <span class="cat-go">Choose →</span>
   </a>`).join('')}
+</div></div>
 </section>
 <p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · Your progress is saved in this browser only.</p>`;
 }
