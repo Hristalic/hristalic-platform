@@ -197,10 +197,9 @@ function viewHome() {
   return `
 <section class="hero">
   <div class="stack">
-    <span class="eyebrow">Job practice platform</span>
-    <h1>Practice the job: to get it, and to grow in it.</h1>
-    <p class="lede">Preparing for your first job, or already working and want to level up? Learn the theory, train on the tools employers ask for, and solve real-looking workplace tasks. We start with data analytics; more professions will follow, built together with specialists from each field.</p>
-    <p class="small muted" style="margin:0">Available now: <b>Data analytics</b> · Coming later: more fields</p>
+    <span class="pill field-tag">Data analytics · more fields soon</span>
+    <h1>Practice the real job.</h1>
+    <p class="lede">Learn, practice and solve real workplace tasks.</p>
   </div>
   <div class="brief" aria-label="Example job task">
     <div class="brief-head"><span class="avatar">AR</span><div><b>Ana Rotaru</b><div class="meta">Head of Sales, ShopLine · Mon 09:12</div></div></div>
@@ -208,20 +207,10 @@ function viewHome() {
     <a class="small" href="#jobs">Open the Job simulator →</a>
   </div>
 </section>
-<section class="stack" aria-label="Where to start"><span class="eyebrow">Where do you want to start?</span>
-<div class="doors">
-  <a class="door door-main" href="#check"><span class="door-n">1</span><span class="cat-name">Do you think you know it already?</span><span class="cat-blurb">Let's check your level: choose the job, rate how sure you feel about its 15 key skills and 5 tools, then prove it with short questions if you like. You get your skill map and a personal study path.</span><span class="cat-go">Check my level →</span></a>
-  <a class="door" href="#jobs"><span class="door-n">2</span><span class="cat-name">Or start with our guideline by job</span><span class="cat-blurb">Pick a job and follow its study path: subjects first, then tools, with the tasks employers expect.</span><span class="cat-go">See the jobs →</span></a>
-</div>
-<div class="door door-3"><div class="stack" style="gap:4px"><span class="door-n">3</span><span class="cat-name">Or choose every step yourself</span><span class="cat-blurb">Open any section and learn in your own order.</span></div>
-<div class="cats cats-3" aria-label="Choose a section">
-  ${Object.entries(CATS).map(([c, x]) => `<a class="cat" href="#${c}" style="--tc:${x.color}">
-    <span class="cat-icon" aria-hidden="true">${x.icon}</span>
-    <span class="cat-name">${x.name}</span>
-    <span class="cat-blurb">${x.blurb}</span>
-    <span class="cat-go">Choose →</span>
-  </a>`).join('')}
-</div></div>
+<section class="starts" aria-label="Where to start">
+  <a class="start start-main" href="#check"><span class="start-icon" aria-hidden="true">✓</span><span class="start-name">Check my level</span><span class="start-blurb">Find your gaps in 3 minutes.</span><span class="btn">Start test</span></a>
+  <a class="start" href="#jobs"><span class="start-icon" aria-hidden="true">✉</span><span class="start-name">Follow a job path</span><span class="start-blurb">Step-by-step plan for your target job.</span><span class="btn ghost">See jobs</span></a>
+  <div class="start"><span class="start-icon" aria-hidden="true">Σ</span><span class="start-name">Explore freely</span><span class="start-blurb">Pick any subject or tool.</span><span class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost" href="#foundations">Subjects</a><a class="btn ghost" href="#tools">Tools</a></span></div>
 </section>
 <p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · Your progress is saved in this browser only.</p>`;
 }
