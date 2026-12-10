@@ -1393,9 +1393,68 @@ function accountForm(p, edit) {
   <div class="row"><button class="btn" data-act="save-profile" ${pfComplete(p, edit) ? '' : 'disabled'}>${edit ? 'Save my details' : 'Create my account'}</button>${edit ? '<button class="btn ghost" data-act="edit-cancel">Cancel</button>' : ''}</div>
   <div id="pf-out" aria-live="polite"></div></div>`;
 }
+/* Blocks that are planned but not built yet: shown greyed out, cannot be clicked or typed in. */
+function plannedBlock(title, text, inner) {
+  return `<div class="planned" aria-disabled="true"><div class="planned-tag">🚧 Planned: coming soon</div>
+  <div class="card stack" style="max-width:560px"><h3 style="margin:0">${title}</h3><p class="small muted" style="margin:0">${text}</p></div>
+  <div inert>${inner}</div></div>`;
+}
+function plannedEmailLogin() {
+  return plannedBlock('Log in with email', 'Later you will be able to add your email to your account, log in with it and get a new password if you forget yours.',
+  `<div class="card stack pf" style="max-width:560px">
+  <label><b>Email</b><input type="email" disabled placeholder="name@mail.com" tabindex="-1"></label>
+  <label><b>Password</b><input type="password" disabled tabindex="-1"></label>
+  <div class="row"><button class="btn" disabled tabindex="-1">Log in with email</button><button class="link-btn" disabled tabindex="-1">Forgot my password</button></div></div>`);
+}
+function plannedFullProfile() {
+  return plannedBlock('Full profile', 'Later you will be able to add your email (to recover your password), your name as in your ID (for certificates), and your work status and the job you want.',
+    accountForm(null, false).replace(/<p class="small muted" style="margin:0">Your account uses your Claude sign-in[^]*?<\/p>/, '').replace('>Create my account<', '>Save my profile<'));
+}
+function sbAuthView() {
+  const down = SB.down || !SB.client ? '<div class="msg bad">Online accounts cannot be reached right now. Check your internet connection and reload the page.</div>' : '';
+  if (!ACC.creating) return `<div class="stack"><h1>Log in</h1><p class="lede">Log in to open every lesson, take quizzes and tests, solve practice tasks and keep your progress on any device.</p></div>${down}
+<form class="card stack pf" style="max-width:560px" data-form="sb-login" novalidate>
+  <label for="li-user"><b>Username</b><input id="li-user" name="username" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" required autofocus></label>
+  <label for="li-pass"><b>Password</b><input id="li-pass" name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+  <div class="row"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Log in</button></div>
+  <div id="sb-out" aria-live="polite"></div>
+  <p class="small muted" style="margin:0">New here? <button type="button" class="link-btn" data-act="show-create">Create your account</button></p>
+</form>
+${plannedEmailLogin()}`;
+  return `<div class="stack"><h1>Create your account</h1><p class="lede">You only need a username and a password. With an account you open every lesson, take quizzes and tests, solve practice tasks and your progress is saved online.</p>
+  <p class="small muted" style="margin:0">Already have an account? <button class="link-btn" data-act="show-login">Log in</button></p></div>${down}
+<form class="card stack pf" style="max-width:560px" data-form="sb-signup" novalidate>
+  <label for="su-user"><b>Username</b><span class="req" aria-hidden="true">*</span> <span class="small muted">3 to 20 letters, digits, dots, dashes or underscores, no spaces. Others may see it later (for example in competitions), so don't use your full name.</span><input id="su-user" name="username" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" required autofocus></label>
+  <label for="su-pass"><b>Password</b><span class="req" aria-hidden="true">*</span> <span class="small muted">at least 9 characters, with at least 1 symbol such as ! ? # or %</span><input id="su-pass" name="password" type="password" autocomplete="new-password" maxlength="72" required></label>
+  <label for="su-pass2"><b>Repeat the password</b><span class="req" aria-hidden="true">*</span><input id="su-pass2" type="password" autocomplete="new-password" maxlength="72" required></label>
+  <div class="msg warn"><b>⚠️ Save your password now</b>, for example in your browser's password manager or a notebook. We don't ask for your email yet, so <b>a forgotten password cannot be recovered</b> and you would lose your progress.</div>
+  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-saved" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I have saved my password somewhere safe.</span></label>
+  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-ok" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I agree that Hristalic keeps my username and my progress to run my account. I can delete my account at any time under My progress.</span></label>
+  <div class="row"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Create my account</button></div>
+  <div id="sb-out" aria-live="polite"></div>
+</form>
+${plannedFullProfile()}`;
+}
+async function sbSubmit(form) {
+  const out = form.querySelector('#sb-out'), btn = form.querySelector('button[type=submit]');
+  const err = m => { out.innerHTML = `<div class="msg bad">${esc(m)}</div>`; };
+  const user = form.username.value.trim(), pass = form.password.value;
+  if (!USERNAME_RE.test(user)) return err('Username: 3 to 20 letters, digits, dots, dashes or underscores, no spaces.');
+  if (form.dataset.form === 'sb-signup') {
+    if (pass.length < 9 || !/[^A-Za-z0-9]/.test(pass)) return err('Password: at least 9 characters, with at least 1 symbol such as ! ? # or %.');
+    if (pass !== $('#su-pass2').value) return err('The two passwords are not the same.');
+    if (!$('#su-saved').checked) return err('Please save your password, then tick the box. It cannot be recovered yet.');
+    if (!$('#su-ok').checked) return err('Tick the box to agree, so we can keep your progress.');
+  } else if (!pass) return err('Type your password.');
+  btn.disabled = true; out.innerHTML = `<div class="msg info">${form.dataset.form === 'sb-signup' ? 'Creating your account…' : 'Logging in…'}</div>`;
+  try { await (form.dataset.form === 'sb-signup' ? sbSignUp(user, pass) : sbLogIn(user, pass)); route(); window.scrollTo(0, 0); }
+  catch (e) { btn.disabled = false; err(e.message || 'Something went wrong. Try again in a moment.'); }
+}
+document.addEventListener('submit', e => { const f = e.target.closest('form[data-form^="sb-"]'); if (f) { e.preventDefault(); sbSubmit(f); } });
 function viewProgress() {
   if (!ACC.ready) return `<div class="stack"><h1>My progress</h1><p class="lede">Checking your account…</p></div>`;
-  const where = ACC.mode === 'cloud' ? 'Your profile uses your Claude sign-in, so there is no separate password. Your progress is saved to your account and follows you to other devices.' : 'This profile is saved in this browser only. Progress on other devices will not appear here.';
+  if (sbOn() && !SB.user) return sbAuthView();
+  const where = sbOn() ? 'Your progress is saved to your account and follows you to other devices.' : ACC.mode === 'cloud' ? 'Your profile uses your Claude sign-in, so there is no separate password. Your progress is saved to your account and follows you to other devices.' : 'This profile is saved in this browser only. Progress on other devices will not appear here.';
   if (!ACC.profile && !ACC.creating) return `<div class="stack"><h1>Log in</h1><p class="lede">Log in to open every lesson, take quizzes and tests, solve practice tasks and keep your progress.</p></div>
 <div class="card stack pf" style="max-width:560px">
   <p style="margin:0">Hristalic uses your Claude sign-in, so there is no separate password yet. Press Log in and we look for your account.</p>
@@ -1405,7 +1464,7 @@ function viewProgress() {
 </div>`;
   if (!ACC.profile) return `<div class="stack"><h1>Create your account</h1>${ACC.noAccount ? '<div class="msg info">We did not find an account for your sign-in. Create one below: it takes a minute.</div>' : '<p class="lede">With an account you open every lesson, take quizzes and tests, solve practice tasks and keep your progress.</p>'}
   <p class="small muted" style="margin:0">Already have an account? <button class="link-btn" data-act="show-login">Log in</button></p></div>${accountForm(null, false)}`;
-  if (ACC.signedIn && (!ACC.profile.email || ACC.editing)) return `<div class="stack"><h1>${ACC.profile.email ? 'My details' : 'Complete your account'}</h1>${ACC.profile.email ? '' : '<p class="lede">We now ask a few more details. Your progress is kept.</p>'}</div>${accountForm(ACC.profile, !!ACC.profile.email)}`;
+  if (!sbOn() && ACC.signedIn && (!ACC.profile.email || ACC.editing)) return `<div class="stack"><h1>${ACC.profile.email ? 'My details' : 'Complete your account'}</h1>${ACC.profile.email ? '' : '<p class="lede">We now ask a few more details. Your progress is kept.</p>'}</div>${accountForm(ACC.profile, !!ACC.profile.email)}`;
   if (!ACC.signedIn) return `<div class="stack"><h1>Sign in</h1><p class="lede">Welcome back, <b>${esc(ACC.profile.name)}</b>. Sign in to see your progress.</p></div>
 <div class="row"><button class="btn" data-act="sign-in">Log in as ${esc(ACC.profile.name)}</button></div><p class="small muted">${where}</p>`;
   const block = k => { const t = TRACKS[k], s = trackStats(k); return `
@@ -1427,7 +1486,7 @@ function viewProgress() {
   ${ACC.err ? `<div class="msg bad">${esc(ACC.err)}</div>` : ''}</div>
 ${keys.length ? `<div class="grid3">${keys.map(block).join('')}</div>` : `<div class="card stack"><h3>You haven't collected any subjects yet</h3><p class="muted">Open <a href="#foundations">Foundations</a> or <a href="#tools">Tools</a> and press <b>+ Add to my subjects</b> on the ones you study. Only those appear here.</p></div>`}
 <p class="small muted">Add more from <a href="#foundations">Foundations</a>, <a href="#economics">Economics</a> or <a href="#tools">Tools</a>. ${where}</p>
-<div class="row"><button class="btn ghost" data-act="edit-profile">Edit my details</button><button class="btn ghost" data-act="reset-ask">Reset my progress</button><span id="reset-box"></span><button class="btn ghost" data-act="delete-profile-ask">Delete my profile</button><span id="del-box"></span></div>
+<div class="row">${sbOn() ? '<span class="planned-inline" title="Planned: coming soon"><button class="btn ghost" disabled tabindex="-1">Edit my details</button> <span class="small muted">🚧 planned</span></span>' : '<button class="btn ghost" data-act="edit-profile">Edit my details</button>'}<button class="btn ghost" data-act="reset-ask">Reset my progress</button><span id="reset-box"></span><button class="btn ghost" data-act="delete-profile-ask">${sbOn() ? 'Delete my account' : 'Delete my profile'}</button><span id="del-box"></span></div>
 `;
 }
 
@@ -1617,6 +1676,7 @@ document.addEventListener('click', async e => {
   }
   if (act === 'toggle-mine' && !hasAccount()) { location.hash = '#progress'; return; }
   if (act === 'toggle-mine') { const kk = b.dataset.k; P.mine = isMine(kk) ? P.mine.filter(x => x !== kk) : [...(P.mine || []), kk]; save(); route(); return; }
+  if (act === 'sign-out' && sbOn()) { b.disabled = true; await sbLogOut(); location.hash = '#progress'; route(); return; }
   if (act === 'sign-out') { ACC.signedIn = false; lsSet(OUT_KEY, true); route(); return; }
   if (act === 'sign-in') { ACC.signedIn = true; lsSet(OUT_KEY, null); route(); return; }
   if (act === 'show-create') { ACC.creating = true; ACC.noAccount = false; route(); return window.scrollTo(0, 0); }
@@ -1668,6 +1728,12 @@ document.addEventListener('click', async e => {
       ACC.err = 'Your account could not be saved online (you may only have view access to this page), so it is saved in this browser only.';
       route();
     }
+    return;
+  }
+  if (act === 'delete-profile-ask' && sbOn()) { $('#del-box').innerHTML = '<span class="small">Delete your account and all your saved progress? This cannot be undone. </span><button class="btn" data-act="delete-profile">Yes, delete</button>'; return; }
+  if (act === 'delete-profile' && sbOn()) {
+    b.disabled = true;
+    try { await sbDeleteAccount(); route(); } catch (e) { b.disabled = false; $('#del-box').innerHTML = `<span class="small" style="color:var(--bad)">${esc(e.message)}</span>`; }
     return;
   }
   if (act === 'delete-profile-ask') { $('#del-box').innerHTML = '<span class="small">Delete your account details? Your progress stays in this browser. </span><button class="btn" data-act="delete-profile">Yes, delete</button>'; return; }

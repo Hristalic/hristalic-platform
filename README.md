@@ -32,3 +32,11 @@ Open `index.html` in a browser, or visit the live site (GitHub Pages). There is 
 - Tests, logic situations and job tasks of a subject: `js/catalog.js`.
 
 All company and customer data in ShopLine is fictional.
+
+## Online accounts (Supabase)
+
+On the public website, people sign up and log in with a username and a password only (no email yet).
+Progress is saved per person in a Supabase table `progress` with row level security (each person reads and changes only their own row).
+Settings are in `js/config.js`: the project URL and the publishable (anon) key, which are meant to be public.
+Never commit the secret or service_role key. The Supabase browser library is vendored in `js/vendor/` (MIT licence).
+Inside Claude, the page keeps using the Claude sign-in instead.
