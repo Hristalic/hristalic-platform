@@ -1416,12 +1416,22 @@ function plannedFullProfile() {
   return plannedBlock('Full profile', 'Later you will be able to add your email (to recover your password), your name as in your ID (for certificates), and your work status and the job you want.',
     accountForm(null, false).replace(/<p class="small muted" style="margin:0">Your account uses your Claude sign-in[^]*?<\/p>/, '').replace('>Create my account<', '>Save my profile<'));
 }
+/* Password box with an eye button that shows or hides what was typed. */
+const EYE_ON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.5 10.5 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A9.6 9.6 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+const pwInput = attrs => `<span class="pw-wrap"><input type="password" ${attrs}><button type="button" class="pw-eye" data-pw-eye aria-label="Show password" aria-pressed="false" title="Show password">${EYE_ON}</button></span>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pw-eye]'); if (!b) return;
+  const inp = b.parentElement.querySelector('input'), show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password'; b.innerHTML = show ? EYE_OFF : EYE_ON;
+  const t = show ? 'Hide password' : 'Show password'; b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(show));
+});
 function sbAuthView() {
   const down = SB.down || !SB.client ? '<div class="msg bad">Online accounts cannot be reached right now. Check your internet connection and reload the page.</div>' : '';
   if (!ACC.creating) return `<div class="stack"><h1>Log in</h1><p class="lede">Log in to open every lesson, take quizzes and tests, solve practice tasks and keep your progress on any device.</p></div>${down}
 <form class="card stack pf" style="max-width:560px" data-form="sb-login" novalidate>
   <label for="li-user"><b>Username</b><input id="li-user" name="username" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" required autofocus></label>
-  <label for="li-pass"><b>Password</b><input id="li-pass" name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+  <label for="li-pass"><b>Password</b>${pwInput('id="li-pass" name="password" autocomplete="current-password" maxlength="72" required')}</label>
   <div class="row"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Log in</button></div>
   <div id="sb-out" aria-live="polite"></div>
   <p class="small muted" style="margin:0">New here? <button type="button" class="link-btn" data-act="show-create">Create your account</button></p>
@@ -1431,8 +1441,8 @@ ${plannedEmailLogin()}`;
   <p class="small muted" style="margin:0">Already have an account? <button class="link-btn" data-act="show-login">Log in</button></p></div>${down}
 <form class="card stack pf" style="max-width:560px" data-form="sb-signup" novalidate>
   <label for="su-user"><b>Username</b><span class="req" aria-hidden="true">*</span> <span class="small muted">3 to 20 letters, digits, dots, dashes or underscores, no spaces. Others may see it later (for example in competitions), so don't use your full name.</span><input id="su-user" name="username" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" required autofocus></label>
-  <label for="su-pass"><b>Password</b><span class="req" aria-hidden="true">*</span> <span class="small muted">at least 9 characters, with at least 1 symbol such as ! ? # or %</span><input id="su-pass" name="password" type="password" autocomplete="new-password" maxlength="72" required></label>
-  <label for="su-pass2"><b>Repeat the password</b><span class="req" aria-hidden="true">*</span><input id="su-pass2" type="password" autocomplete="new-password" maxlength="72" required></label>
+  <label for="su-pass"><b>Password</b><span class="req" aria-hidden="true">*</span> <span class="small muted">at least 9 characters, with at least 1 symbol such as ! ? # or %</span>${pwInput('id="su-pass" name="password" autocomplete="new-password" maxlength="72" required')}</label>
+  <label for="su-pass2"><b>Repeat the password</b><span class="req" aria-hidden="true">*</span>${pwInput('id="su-pass2" autocomplete="new-password" maxlength="72" required')}</label>
   <div class="msg warn"><b>⚠️ Save your password now</b>, for example in your browser's password manager or a notebook. We don't ask for your email yet, so <b>a forgotten password cannot be recovered</b> and you would lose your progress.</div>
   <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-saved" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I have saved my password somewhere safe.</span></label>
   <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-ok" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I agree that Hristalic keeps my username and my progress to run my account. I can delete my account at any time under My progress.</span></label>
