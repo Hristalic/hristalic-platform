@@ -364,3 +364,26 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .pw-eye { position: absolute; right: 6px; top: calc(50% + 2px); transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
 .pw-eye:hover { color: var(--ink); background: var(--sunk); }
 .pw-eye:focus-visible { outline: 2px solid var(--accent); }
+
+/* ---------------- Phones (added 2026-12-11) ----------------
+   Short top bar with a menu row that swipes sideways, tab rows that swipe instead of wrapping,
+   16px text in typing boxes (smaller text makes iPhones zoom in when you tap the box),
+   and room at the bottom so the floating lesson buttons never cover the last lines. */
+@media (max-width: 640px) {
+  .topbar-in { gap: 4px 12px; padding-block: 8px 6px; }
+  .brand { font-size: 1.05rem; }
+  nav.main { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding-inline: 4px; scroll-padding-inline: 16px; }
+  nav.main::-webkit-scrollbar, .tabs::-webkit-scrollbar, .lsteps::-webkit-scrollbar { display: none; }
+  nav.main a { flex: 0 0 auto; padding: 6px 11px; font-size: 0.92rem; }
+  nav.main, .tabs, .lsteps { -webkit-mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 22px), transparent); }
+  .tabs, .lsteps { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .tabs a, .lsteps button { flex: 0 0 auto; white-space: nowrap; }
+  .tabs a { padding: 10px 12px; }
+  main { padding-block: 20px 48px; gap: 22px; }
+  main:has(.stepbar) { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .card { padding: 16px; }
+  .stepbar { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); max-width: none; justify-content: flex-end; }
+  .stepbar .btn { min-height: 44px; }
+  textarea.sql, input.formula, input.numans, .search input,
+  .hl-wrap > .hl-layer, .hl-wrap > textarea.sql { font-size: 16px; }
+}
