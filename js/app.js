@@ -1542,6 +1542,11 @@ function route() {
   const cs = app.querySelector('#cat-search'); if (cs && cs.value) cs.dispatchEvent(new Event('input', { bubbles: true }));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === nav));
   navAcc();
+  /* On phones the menu, subject tabs and lesson steps scroll sideways: keep the current one in view. */
+  document.querySelectorAll('#nav a.on, #app .tabs a.on, #app .lsteps button.on').forEach(el => {
+    const p = el.parentElement; if (p.scrollWidth <= p.clientWidth) return;
+    p.scrollLeft = el.offsetLeft - p.offsetLeft - (p.clientWidth - el.offsetWidth) / 2;
+  });
   const af = app.querySelector('[autofocus]'); if (af) af.focus();
   if (scrollToRole !== null) { const el = document.getElementById('role-' + scrollToRole); scrollToRole = null; if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
   if (scrollToTask) { scrollToTask = false; const el = $('#job-task'); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
