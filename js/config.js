@@ -8,5 +8,7 @@ window.HRISTALIC_CONFIG = {
   /* Supabase needs an email behind each login. We ask only for a username, so internally
      the login is <username>@<userDomain>. No email is ever sent to these addresses. */
   userDomain: 'users.hristalic.app',
+  /* Shown on the privacy policy and terms pages. */
+  contactEmail: '',
   supabaseJs: 'js/vendor/supabase-2.120.0.js'
 };

@@ -271,6 +271,10 @@ const setupZip = () => zipStore([['shopline_mysql.sql', MYSQL_SCRIPT], ...Object
 async function offerDownload(filename, data, out) {
   let dl = null;
   try { dl = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
+  if (!dl && !(window.claude && typeof window.claude.use === 'function')) {
+    /* Public website: a normal browser download. */
+    try { const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/octet-stream' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); out.innerHTML = `<div class="msg ok">${esc(filename)} is ready. Check your Downloads folder.</div>`; return; } catch (e) {}
+  }
   if (!dl) { const ta = document.getElementById('mysql-script'); out.innerHTML = `<div class="msg info">Downloads are not available in this view.${ta ? ' Copy the script from the box below instead.' : ''}</div>`; if (ta) ta.closest('details').open = true; return; }
   try { await dl.save({ filename, data }); out.innerHTML = `<div class="msg ok">${esc(filename)} is ready. Check your Downloads folder.</div>`; }
   catch (e) { out.innerHTML = e && e.code === 'declined' ? '<div class="msg info">Download cancelled.</div>' : '<div class="msg bad">The file could not be saved here. Copy the script from the box below instead.</div>'; }
