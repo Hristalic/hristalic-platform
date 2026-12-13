@@ -89,7 +89,8 @@ a { color: var(--accent); }
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
-.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bar-bg); border-bottom: 1px solid var(--bar-bg); }
+.topbar.bar-hidden { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px))); }
+.topbar { transition: transform .25s ease; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bar-bg); border-bottom: 1px solid var(--bar-bg); }
 .topbar .brand { color: var(--bar-ink); } .topbar .brand-mark span:first-child { background: var(--bar-on-bg); }
 .topbar-in { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }

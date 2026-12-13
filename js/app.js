@@ -1841,3 +1841,21 @@ document.addEventListener('keydown', e => {
 });
 route();
 initAccount();
+
+/* Top bar hides while scrolling down (more room for reading, mostly on phones) and comes back
+   when scrolling up, at the top of the page, or when the top edge of the screen is tapped. */
+(() => {
+  const bar = document.querySelector('.topbar'); if (!bar) return;
+  let lastY = window.scrollY, ticking = false;
+  const update = () => {
+    const y = window.scrollY, d = y - lastY;
+    if (y < 80 || d < -6) bar.classList.remove('bar-hidden');
+    else if (d > 6 && !bar.contains(document.activeElement)) bar.classList.add('bar-hidden');
+    if (Math.abs(d) > 6) lastY = y;
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.addEventListener('click', e => { if (e.clientY < 48 && bar.classList.contains('bar-hidden')) bar.classList.remove('bar-hidden'); });
+  bar.addEventListener('focusin', () => bar.classList.remove('bar-hidden'));
+  window.addEventListener('hashchange', () => bar.classList.remove('bar-hidden'));
+})();
