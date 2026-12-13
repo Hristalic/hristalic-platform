@@ -1,13 +1,13 @@
 /* Layout: sticky top bar, one centered column; track pages use tabs (Theory / Test / Practice) above a working area. */
 :root {
-  --bg: #f3f6f5;
-  --surface: #ffffff;
-  --sunk: #e8eeec;
-  --ink: #13211e;
-  --muted: #586a65;
-  --line: #d6dfdc;
-  --accent: #0c5e62;
-  --accent-ink: #ffffff;
+  --bg: #f3ece2;
+  --surface: #fffcf7;
+  --sunk: #eae1d4;
+  --ink: #2f3529;
+  --muted: #646d59;
+  --line: #ddd3c4;
+  --accent: #3e4737;
+  --accent-ink: #fffcf7;
   --sql: #3a48c4;
   --sql-soft: #e7e9fb;
   --sqleng: #6b3fb8;
@@ -51,11 +51,11 @@
   --mkt-soft: #fbe4f1;
   --fin: #355a82;
   --fin-soft: #e4ecf5;
-  --star: #d99a00;
-  --ok: #1f7a3f;
-  --ok-soft: #e0f3e6;
-  --bad: #b3261e;
-  --bad-soft: #fbe5e3;
+  --star: #c9a04a;
+  --ok: #47663a;
+  --ok-soft: #e3ead8;
+  --bad: #9a3f35;
+  --bad-soft: #f5e1dc;
   --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -63,15 +63,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e1615; --surface: #152120; --sunk: #1c2a28; --ink: #e4eeeb; --muted: #95a8a3; --line: #2a3b38;
-    --accent: #4dbdb3; --accent-ink: #062322; --sql: #95a0ff; --sql-soft: #222a52; --sqleng: #c3a5f5; --sqleng-soft: #33264f; --git: #f59a6b; --git-soft: #45241a; --ga4: #f2b766; --ga4-soft: #3f2c12; --bq: #8db8f5; --bq-soft: #1b2c47; --excel: #5ccb8f; --excel-soft: #173a29; --math: #d59be6; --math-soft: #3a2242; --mgmt: #f39467; --mgmt-soft: #40241a; --econ: #c4d45c; --econ-soft: #2c3312; --py: #7cbcf0; --py-soft: #16304a; --pbi: #f0c350; --pbi-soft: #3b2f10; --tab: #ff8fa5; --tab-soft: #44202a; --de: #e0ab7c; --de-soft: #3b2a1b; --mkt: #f28cc8; --mkt-soft: #42192f; --fin: #9db8dc; --fin-soft: #1c2b3d; --dt: #5cc8d6; --dt-soft: #12343a; --viz: #7cc8e6; --viz-soft: #143240; --viz-2: #f0a656; --viz-3: #8ccf6e; --viz-4: #c3a5f0; --sec: #f08a98; --sec-soft: #431a20; --acc: #e3b46a; --acc-soft: #3a2b14; --lks: #8fb0ff; --lks-soft: #1d2a4d;
-    --star: #f2b92c; --ok: #6fd393; --ok-soft: #153824; --bad: #ff8a80; --bad-soft: #43201d; color-scheme: dark;
+    --bg: #1e221b; --surface: #272c23; --sunk: #30362b; --ink: #eee6da; --muted: #b3b8a6; --line: #3c4335;
+    --accent: #a9bc93; --accent-ink: #1e221b; --sql: #95a0ff; --sql-soft: #222a52; --sqleng: #c3a5f5; --sqleng-soft: #33264f; --git: #f59a6b; --git-soft: #45241a; --ga4: #f2b766; --ga4-soft: #3f2c12; --bq: #8db8f5; --bq-soft: #1b2c47; --excel: #5ccb8f; --excel-soft: #173a29; --math: #d59be6; --math-soft: #3a2242; --mgmt: #f39467; --mgmt-soft: #40241a; --econ: #c4d45c; --econ-soft: #2c3312; --py: #7cbcf0; --py-soft: #16304a; --pbi: #f0c350; --pbi-soft: #3b2f10; --tab: #ff8fa5; --tab-soft: #44202a; --de: #e0ab7c; --de-soft: #3b2a1b; --mkt: #f28cc8; --mkt-soft: #42192f; --fin: #9db8dc; --fin-soft: #1c2b3d; --dt: #5cc8d6; --dt-soft: #12343a; --viz: #7cc8e6; --viz-soft: #143240; --viz-2: #f0a656; --viz-3: #8ccf6e; --viz-4: #c3a5f0; --sec: #f08a98; --sec-soft: #431a20; --acc: #e3b46a; --acc-soft: #3a2b14; --lks: #8fb0ff; --lks-soft: #1d2a4d;
+    --star: #d9b25c; --ok: #a9c98f; --ok-soft: #2c3a24; --bad: #ee9c90; --bad-soft: #45241f; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e1615; --surface: #152120; --sunk: #1c2a28; --ink: #e4eeeb; --muted: #95a8a3; --line: #2a3b38;
-  --accent: #4dbdb3; --accent-ink: #062322; --sql: #95a0ff; --sql-soft: #222a52; --sqleng: #c3a5f5; --sqleng-soft: #33264f; --git: #f59a6b; --git-soft: #45241a; --ga4: #f2b766; --ga4-soft: #3f2c12; --bq: #8db8f5; --bq-soft: #1b2c47; --excel: #5ccb8f; --excel-soft: #173a29; --math: #d59be6; --math-soft: #3a2242; --mgmt: #f39467; --mgmt-soft: #40241a; --econ: #c4d45c; --econ-soft: #2c3312; --py: #7cbcf0; --py-soft: #16304a; --pbi: #f0c350; --pbi-soft: #3b2f10; --tab: #ff8fa5; --tab-soft: #44202a; --de: #e0ab7c; --de-soft: #3b2a1b; --mkt: #f28cc8; --mkt-soft: #42192f; --fin: #9db8dc; --fin-soft: #1c2b3d; --dt: #5cc8d6; --dt-soft: #12343a; --viz: #7cc8e6; --viz-soft: #143240; --viz-2: #f0a656; --viz-3: #8ccf6e; --viz-4: #c3a5f0; --sec: #f08a98; --sec-soft: #431a20; --acc: #e3b46a; --acc-soft: #3a2b14; --lks: #8fb0ff; --lks-soft: #1d2a4d;
-  --star: #f2b92c; --ok: #6fd393; --ok-soft: #153824; --bad: #ff8a80; --bad-soft: #43201d; color-scheme: dark;
+  --bg: #1e221b; --surface: #272c23; --sunk: #30362b; --ink: #eee6da; --muted: #b3b8a6; --line: #3c4335;
+  --accent: #a9bc93; --accent-ink: #1e221b; --sql: #95a0ff; --sql-soft: #222a52; --sqleng: #c3a5f5; --sqleng-soft: #33264f; --git: #f59a6b; --git-soft: #45241a; --ga4: #f2b766; --ga4-soft: #3f2c12; --bq: #8db8f5; --bq-soft: #1b2c47; --excel: #5ccb8f; --excel-soft: #173a29; --math: #d59be6; --math-soft: #3a2242; --mgmt: #f39467; --mgmt-soft: #40241a; --econ: #c4d45c; --econ-soft: #2c3312; --py: #7cbcf0; --py-soft: #16304a; --pbi: #f0c350; --pbi-soft: #3b2f10; --tab: #ff8fa5; --tab-soft: #44202a; --de: #e0ab7c; --de-soft: #3b2a1b; --mkt: #f28cc8; --mkt-soft: #42192f; --fin: #9db8dc; --fin-soft: #1c2b3d; --dt: #5cc8d6; --dt-soft: #12343a; --viz: #7cc8e6; --viz-soft: #143240; --viz-2: #f0a656; --viz-3: #8ccf6e; --viz-4: #c3a5f0; --sec: #f08a98; --sec-soft: #431a20; --acc: #e3b46a; --acc-soft: #3a2b14; --lks: #8fb0ff; --lks-soft: #1d2a4d;
+  --star: #d9b25c; --ok: #a9c98f; --ok-soft: #2c3a24; --bad: #ee9c90; --bad-soft: #45241f; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
