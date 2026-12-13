@@ -193,43 +193,76 @@ function catCount(c) {
   return CATS[c].items.map(k => (TRACKS[k] || GROUPS[k]).name).join(' · ');
 }
 
-function homeOffer() {
-  const keys = [...CATS.foundations.items, ...CATS.tools.items].flatMap(k => GROUPS[k] ? GROUPS[k].items : [k]).filter(k => TRACKS[k]);
-  const lessons = keys.reduce((n, k) => n + (TRACKS[k].lessons || []).length, 0);
-  const tasks = Object.values(TRACKS).reduce((n, t) => n + (t.tasks || []).length, 0);
-  const items = [
-    ['Level check', `${ROLES.length} jobs, 15 skills and 5 tools each`],
-    ['Foundations', `${CATS.foundations.items.length} subjects: data thinking, statistics, business`],
-    ['Tools', `${CATS.tools.items.length} tools: Excel, SQL, Power BI, Python and more`],
-    ['Job simulator', `${tasks} workplace tasks from a fictional online shop`]
-  ];
-  return `<section class="offer" aria-label="What the platform offers">
-  <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="eyebrow">What you get</span><span class="small muted">${lessons} lessons · Available now: <b>Data analytics</b> · Coming soon: more fields</span></div>
-  <div class="offer-grid">${items.map(([n, d]) => `<div class="offer-item"><b>${n}</b><span class="small muted">${d}</span></div>`).join('')}</div>
-</section>`;
-}
-
+/* Home: one main action (level check), one quiet link (browse lessons), the mascot and one sample task.
+   Visitors can open the sample task without an account (see DEMO_TASK). Keep this page short. */
 function viewHome() {
+  const tk = TRACKS[DEMO_TASK.k].tasks[DEMO_TASK.i];
   return `
-<section class="hero">
-  <div class="stack">
+<section class="home-hero">
+  <div class="stack home-copy">
     <span class="pill field-tag">Data analytics · more fields soon</span>
     <h1>Practice the real job.</h1>
-    <p class="lede">Learn, practice and solve real workplace tasks.</p>
+    <p class="lede">Learn the skills, then solve the tasks a manager would give you on your first day.</p>
+    <div class="home-actions"><a class="btn btn-big" href="#check">Check my level · 3 min</a><a class="home-sec" href="#learn">or browse lessons →</a></div>
   </div>
-  <div class="brief" aria-label="Example job task">
-    <div class="brief-head"><span class="avatar">AR</span><div><b>Ana Rotaru</b><div class="meta">Head of Sales, ShopLine · Mon 09:12</div></div></div>
-    <p>Hi! For tomorrow's sales review I need the top 3 cities by revenue in October. Only delivered orders count.</p>
-    <a class="small" href="#jobs">Open the Job simulator →</a>
+  <div class="home-visual">
+    <div class="home-guide">
+      <picture><source srcset="img/mascot-happy.webp" type="image/webp"><img class="home-mascot" src="img/mascot-happy.jpg" alt="Ada, your guide at Hristalic" width="420" height="420"></picture>
+      <div class="home-bubble" role="status">${homeGreeting()}</div>
+    </div>
+  </div>
   </div>
 </section>
-<section class="starts" aria-label="Where to start">
-  <a class="start start-main" href="#check"><span class="start-icon" aria-hidden="true">✓</span><span class="start-name">Check my level</span><span class="start-blurb">Find your gaps in 3 minutes.</span><span class="btn">Start test</span></a>
-  <a class="start" href="#jobs"><span class="start-icon" aria-hidden="true">✉</span><span class="start-name">Follow a job path</span><span class="start-blurb">Step-by-step plan for your target job.</span><span class="btn ghost">See jobs</span></a>
-  <div class="start"><span class="start-icon" aria-hidden="true">Σ</span><span class="start-name">Explore freely</span><span class="start-blurb">Pick any subject or tool.</span><span class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost" href="#foundations">Subjects</a><a class="btn ghost" href="#tools">Tools</a></span></div>
+<section class="home-how" aria-label="How it works">
+  <div><b class="home-n">1</b><div><strong>Check your level</strong><span>Rate yourself for a job and see your gaps.</span></div></div>
+  <div><b class="home-n">2</b><div><strong>Learn what's missing</strong><span>Short lessons with quizzes. Excel and SQL run in your browser.</span></div></div>
+  <div><b class="home-n">3</b><div><strong>Solve real tasks</strong><span>Requests from managers at a fictional online shop.</span></div></div>
 </section>
-${homeOffer()}
-<p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>`;
+<p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
+${homeWorkplace(tk)}`;
+}
+
+/* Ada's greeting on the home page: visitors are invited to log in, logged-in learners are greeted by nickname. */
+function homeGreeting() {
+  const nick = hasAccount() && ACC.profile && (ACC.profile.nickname || ACC.profile.username || ACC.profile.name);
+  return nick
+    ? `<b>Hi, ${esc(nick)}!</b> Ready for a new quest?<span class="small muted">Thank you for helping us test Hristalic.</span>`
+    : `<b>Hi, adventurer!</b> New here? Log in or create a free account to enter Hristalic.<a class="small" href="#progress">Log in or sign up →</a>`;
+}
+
+/* Workplace inbox card on the home page. Visitors: can read one sample task (DEMO_TASK); solving needs an account.
+   Logged-in learners: their next open task and a door to the Job simulator ("work laptop", a full laptop view is planned). */
+function homeWorkplace(demo) {
+  const all = Object.keys(TRACKS).flatMap(k => (TRACKS[k].tasks || []).map((t, i) => ({ k, i, t })));
+  const open = all.filter(x => !P.tasks[x.t.id]);
+  const logged = hasAccount();
+  const next = logged ? (open.find(x => x.t.id === demo.id) || open[0]) : all.find(x => x.t.id === demo.id);
+  const first = (next && next.t.from || '').split(' ')[0], dept = next ? next.t.role.split(',')[0] : '';
+  const msg = next ? `<div class="wp-msg">
+      <img class="wp-ada" src="img/mascot-happy.jpg" alt="" width="40" height="40">
+      <div><div class="wp-from"><b>Ada</b><span class="meta">your guide</span></div>
+      <p class="wp-text">${logged ? 'Your next task is ready.' : 'Welcome! Your first task is ready.'} ${esc(first)} (${esc(dept)}) asks: <b>${esc(next.t.title)}</b></p></div></div>` : '<p class="small muted">All tasks are done. New ones are on the way.</p>';
+  const head = `<div class="wp-head"><span aria-hidden="true">✉</span><b>Your workplace</b><span class="meta">ShopLine office</span>
+      <span class="pill wp-count">${logged ? `${open.length} open tasks` : '1 new message'}</span></div>`;
+  const actions = logged
+    ? `<div class="wp-actions"><a class="btn" href="#jobs">Open your work laptop →</a>${next ? `<button class="link-btn" data-act="open-task" data-k="${next.k}" data-i="${next.i}">Open this task</button>` : ''}</div>`
+    : `<div class="wp-actions"><button class="btn" data-act="open-task" data-k="${DEMO_TASK.k}" data-i="${DEMO_TASK.i}">Read the task →</button><span class="small muted">Free account needed to solve it</span></div>`;
+  const laptop = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>';
+  return `<div class="wp-dock">
+  <div class="brief home-task" id="wp-panel" aria-label="Your workplace inbox" hidden>${head}${msg}${actions}</div>
+  <button class="wp-launch" data-act="wp-toggle" aria-expanded="false" aria-controls="wp-panel">${laptop}<span>${logged ? 'My work laptop' : 'Turn on your work laptop'}</span><b class="wp-dot">${logged ? open.length : 1}</b></button>
+</div>`;
+}
+
+/* Learn: one menu item for Foundations (subjects) and Tools (software). */
+function viewLearn() {
+  const door = c => { const x = CATS[c]; return `<a class="start" href="#${c}" style="--tc:${x.color}">
+  <span class="start-icon" aria-hidden="true">${x.icon}</span><span class="start-name">${x.name}</span>
+  <span class="start-blurb">${c === 'foundations' ? 'The thinking behind the job: data thinking, statistics, business and how companies work.' : 'The software you will use: Excel, SQL, Power BI, Python and more.'}</span>
+  <span class="small muted">${x.items.length} ${c === 'foundations' ? 'subjects' : 'tools'}</span>
+  <span class="btn ghost">Open ${x.name}</span></a>`; };
+  return `<div class="stack"><h1>Learn</h1><p class="lede">Pick what to learn. Not sure where to start? <a href="#check">Check your level</a> first.</p></div>
+<section class="starts learn-doors">${door('foundations')}${door('tools')}</section>`;
 }
 
 /* ---------------- Level check: rate yourself per job, then prove it ---------------- */
@@ -609,7 +642,7 @@ function viewCat(c, role) {
       : x.groups.map(g => `<section class="stack"><span class="eyebrow">${g.name}</span><div class="grid3">${g.ks.map(jobCard).join('')}${g.soon.map(soonCard).join('')}</div></section>`).join(''));
   } else body = (c === 'tools' ? `<section class="stack"><span class="eyebrow">Suggested study paths in Jobs</span><div class="row" style="gap:8px">${ROLES.map((r, i) => `<a class="btn ghost" href="#role${i}" data-act="open-role" data-i="${i}">${esc(r.name)} →</a>`).join('')}</div></section>` : '') + `<section class="stack"><span class="eyebrow">Choose a subject</span><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${x.items.map(k => GROUPS[k] ? groupCard(k) : trackCard(k)).join('')}</div></section>`;
   return `<div class="stack" style="--tc:${x.color}">
-  <a class="link-btn" href="#home" style="align-self:flex-start;text-decoration:none">← All sections</a>
+  <a class="link-btn" href="#${c === 'jobs' ? 'home' : 'learn'}" style="align-self:flex-start;text-decoration:none">← ${c === 'jobs' ? 'Home' : 'Learn'}</a>
   <h1>${x.name}</h1><p class="lede">${x.blurb}</p></div>
 ${searchBox(c)}
 <div id="cat-body" class="stack">
@@ -1276,15 +1309,47 @@ function viewRun(k) {
 }
 
 function viewPractice(k) {
-  if (!hasAccount()) return trackHeader(k, 'practice') + gateCard('Practice needs an account', 'Create a free account to solve the logic situations and the job tasks.');
-  const t = TRACKS[k], ti = taskSel[k] || 0, tk = t.tasks[ti], solved = P.tasks[tk.id];
+  const gate = gateCard('Practice needs an account', 'Create a free account to solve the logic situations and the job tasks.');
+  /* Demo: visitors may READ the first SQL job task (the one in the home inbox); solving it needs an account (Hristina 2026-12-13). */
+  if (!hasAccount()) return trackHeader(k, 'practice') + (k === DEMO_TASK.k && !taskSel[k] ? jobTaskSection(k, DEMO_TASK.i, true) : gate);
+  const t = TRACKS[k];
   const logic = t.logic.map((x, i) => { const ord = shuffle(x.o.length), done = P.logic[k + '-' + i]; return `
   <div class="card q" data-q="logic-${k}-${i}" data-a="${x.a}" data-key="${k}-${i}">
     <div class="row" style="justify-content:space-between"><span class="eyebrow">Situation ${i + 1}</span>${done ? '<span class="pill ok">Solved</span>' : ''}</div>
     <b>${esc(x.s)}</b><p class="small muted">${t.logicQ ? t.logicQ : t.num ? 'Which method answers this?' : `Which ${t.sqlEngine ? 'SQL' : 'Excel'} tool gets you this result?`}</p>
     <div class="opts">${ord.map(o => `<button class="opt" data-act="logic-ans" data-o="${o}">${esc(x.o[o])}</button>`).join('')}</div>
     <div class="fb" aria-live="polite"></div></div>`; }).join('');
-  const work = t.num
+  return trackHeader(k, 'practice') + `<section class="stack" style="--tc:${t.color}">
+  <div class="stack"><h2>Pick the right tool</h2><p class="muted">Sample situations. These will be replaced with real examples from the course author.</p></div>
+  <div class="grid2">${logic}</div>
+</section>
+${k === 'sql' ? drillSection() : ''}
+${jobTaskSection(k, taskSel[k] || 0)}`;
+}
+
+
+const DEMO_TASK = { k: 'sql', i: 0 };
+function jobTaskSection(k, ti, demo) {
+  const t = TRACKS[k], tk = t.tasks[ti], solved = P.tasks[tk.id];
+  const work = demo ? '' : workHtml(k, tk);
+  return `<section class="stack" id="job-task" style="--tc:${t.color}">
+  <div class="row" style="justify-content:space-between"><h2>${demo ? "Try a real task" : `Job task${t.tasks.length > 1 ? "s" : ""}`}</h2>${solved ? '<span class="pill ok">Solved</span>' : demo ? '' : `<span class="pill">Task ${ti + 1} of ${t.tasks.length}</span>`}</div>
+  ${!demo && t.tasks.length > 1 ? `<div class="tabs" role="tablist">${t.tasks.map((x, i) => `<a href="#${k}-practice" role="tab" data-act="pick-task" data-i="${i}" class="${i === ti ? 'on' : ''}">${i + 1}. ${esc(x.title)}${P.tasks[x.id] ? ' ✓' : ''}</a>`).join('')}</div>` : ''}
+  <div class="card">
+    <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role} · ${tk.time}</div></div></div>
+    <h3>${tk.title}</h3>${tk.level ? `<span class="pill" style="align-self:flex-start">${tk.level}</span>` : ''}<p>${tk.brief}</p>
+    <details><summary>Need a hint?</summary><ol class="small">${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
+    ${helpLinks(tk.id, 'Lessons that help with this task')}
+  </div>
+  ${demo ? gateCard('Solve this task with a free account', 'Anyone can read the task. To write your query, check your answer and save your progress, log in or create a free account. It takes a minute: just a username and a password.') : `<div class="card">${work}<div id="task-out" aria-live="polite"></div>
+    <details id="sol" ${solved ? '' : 'hidden'}><summary>Model solution</summary><pre class="code" style="white-space:pre-wrap">${esc(tk.solution)}</pre></details>
+  </div>`}
+  ${demo ? '<p class="small muted">ShopLine is a fictional online shop and all data is made up.</p>' : '<p class="small muted">More ShopLine tasks are on the way.</p>'}
+</section>`;
+}
+function workHtml(k, tk) {
+  const t = TRACKS[k];
+  return t.num
     ? `${tk.table ? tk.table() : `<div class="tbl-wrap"><table class="data"><thead><tr><th>order_id</th><th>category</th><th>amount (€)</th><th>status</th></tr></thead><tbody>
        ${ORDERS.map(r => `<tr><td class="num">${r[0]}</td><td>${r[4]}</td><td class="num">${r[5]}</td><td>${r[6]}</td></tr>`).join('')}</tbody></table></div>`}
        <div class="ansrow">${tk.fields.map(f => f.o ? `<label for="task-${f.id}">${f.label}<select class="numans" id="task-${f.id}"><option value="">Choose…</option>${[...f.o.keys()].sort((a, b) => f.o[a].localeCompare(f.o[b])).map(j => `<option value="${j}">${esc(f.o[j])}</option>`).join('')}</select></label>` : `<label for="task-${f.id}">${f.label}<input class="numans" id="task-${f.id}" inputmode="decimal" autocomplete="off"></label>`).join('')}
@@ -1294,25 +1359,6 @@ function viewPractice(k) {
        <div class="row"><button class="btn ghost" data-act="run-sql" data-src="task-sql" data-out="task-out">Run query</button><button class="btn" data-act="check-sql">Check my answer</button></div>`
     : `${sheetHtml()}<div class="fx"><label for="task-fx">fx</label><input class="formula" id="task-fx" placeholder="=SUMIFS(…)" spellcheck="false"></div>
        <div class="row"><button class="btn" data-act="check-fx">Check my answer</button></div>`;
-  return trackHeader(k, 'practice') + `<section class="stack" style="--tc:${t.color}">
-  <div class="stack"><h2>Pick the right tool</h2><p class="muted">Sample situations. These will be replaced with real examples from the course author.</p></div>
-  <div class="grid2">${logic}</div>
-</section>
-${k === 'sql' ? drillSection() : ''}
-<section class="stack" id="job-task" style="--tc:${t.color}">
-  <div class="row" style="justify-content:space-between"><h2>Job task${t.tasks.length > 1 ? 's' : ''}</h2>${solved ? '<span class="pill ok">Solved</span>' : `<span class="pill">Task ${ti + 1} of ${t.tasks.length}</span>`}</div>
-  ${t.tasks.length > 1 ? `<div class="tabs" role="tablist">${t.tasks.map((x, i) => `<a href="#${k}-practice" role="tab" data-act="pick-task" data-i="${i}" class="${i === ti ? 'on' : ''}">${i + 1}. ${esc(x.title)}${P.tasks[x.id] ? ' ✓' : ''}</a>`).join('')}</div>` : ''}
-  <div class="card">
-    <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role} · ${tk.time}</div></div></div>
-    <h3>${tk.title}</h3>${tk.level ? `<span class="pill" style="align-self:flex-start">${tk.level}</span>` : ''}<p>${tk.brief}</p>
-    <details><summary>Need a hint?</summary><ol class="small">${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
-    ${helpLinks(tk.id, 'Lessons that help with this task')}
-  </div>
-  <div class="card">${work}<div id="task-out" aria-live="polite"></div>
-    <details id="sol" ${solved ? '' : 'hidden'}><summary>Model solution</summary><pre class="code" style="white-space:pre-wrap">${esc(tk.solution)}</pre></details>
-  </div>
-  <p class="small muted">More ShopLine tasks are on the way.</p>
-</section>`;
 }
 
 /* ---------------- Admin: quiz results of all learners ---------------- */
@@ -1528,7 +1574,8 @@ function route() {
   let html, nav = 'home';
   if (TRACKS[k] && (['theory', 'test', 'practice'].includes(tab) || (tab === 'setup' && TRACKS[k].setup) || (tab === 'data' && TRACKS[k].datasets))) {
     nav = catOf(k); html = tab === 'setup' ? TRACKS[k].setup(k) : tab === 'data' ? TRACKS[k].datasets(k) : tab === 'theory' ? viewTheory(k) : tab === 'test' ? viewTest(k) : viewPractice(k);
-  } else if (CATS[h]) { nav = h; html = viewCat(h); }
+  } else if (h === 'learn') { nav = 'learn'; html = viewLearn(); }
+  else if (CATS[h]) { nav = h; html = viewCat(h); }
   else if (GROUPS[h]) { nav = catOf(GROUPS[h].items[0]); html = viewGroup(h); }
   else if (h === 'progress') { nav = 'progress'; html = viewProgress(); }
   else if (h === 'admin') { nav = 'admin'; html = viewAdmin(); }
@@ -1539,6 +1586,7 @@ function route() {
   else if (/^check\d+$/.test(h)) { nav = 'home'; html = viewCheck(+h.slice(5)); }
   else if (/^role\d+$/.test(h)) { nav = 'jobs'; html = viewCat('jobs', +h.slice(4)); }
   else html = viewHome();
+  if (nav === 'foundations' || nav === 'tools') nav = 'learn';
   app.innerHTML = html;
   if (app.querySelector('[data-exsql]')) fillExamples();
   const cs = app.querySelector('#cat-search'); if (cs && cs.value) cs.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1570,6 +1618,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, [k] = (location.hash || '#home').slice(1).split('-'), t = TRACKS[k];
+  if (act === 'wp-toggle') { const pnl = $('#wp-panel'), on = pnl.hidden; pnl.hidden = !on; b.setAttribute('aria-expanded', String(on)); return; }
   if (act === 'open-task') { scrollToTask = true; taskSel[b.dataset.k] = +b.dataset.i || 0; location.hash = b.dataset.k + '-practice'; return; }
   if (act === 'open-role') { e.preventDefault(); location.hash = 'role' + b.dataset.i; return; }
   if (act === 'jobs-view') { e.preventDefault(); jobsView = b.dataset.v; route(); return; }
@@ -1792,3 +1841,21 @@ document.addEventListener('keydown', e => {
 });
 route();
 initAccount();
+
+/* Top bar hides while scrolling down (more room for reading, mostly on phones) and comes back
+   when scrolling up, at the top of the page, or when the top edge of the screen is tapped. */
+(() => {
+  const bar = document.querySelector('.topbar'); if (!bar) return;
+  let lastY = window.scrollY, ticking = false;
+  const update = () => {
+    const y = window.scrollY, d = y - lastY;
+    if (y < 80 || d < -6) bar.classList.remove('bar-hidden');
+    else if (d > 6 && !bar.contains(document.activeElement)) bar.classList.add('bar-hidden');
+    if (Math.abs(d) > 6) lastY = y;
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.addEventListener('click', e => { if (e.clientY < 48 && bar.classList.contains('bar-hidden')) bar.classList.remove('bar-hidden'); });
+  bar.addEventListener('focusin', () => bar.classList.remove('bar-hidden'));
+  window.addEventListener('hashchange', () => bar.classList.remove('bar-hidden'));
+})();
