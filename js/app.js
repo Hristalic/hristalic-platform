@@ -210,7 +210,6 @@ function viewHome() {
       <picture><source srcset="img/mascot-happy.webp" type="image/webp"><img class="home-mascot" src="img/mascot-happy.jpg" alt="Ada, your guide at Hristalic" width="420" height="420"></picture>
       <div class="home-bubble" role="status">${homeGreeting()}</div>
     </div>
-    ${homeWorkplace(tk)}
   </div>
   </div>
 </section>
@@ -219,7 +218,8 @@ function viewHome() {
   <div><b class="home-n">2</b><div><strong>Learn what's missing</strong><span>Short lessons with quizzes. Excel and SQL run in your browser.</span></div></div>
   <div><b class="home-n">3</b><div><strong>Solve real tasks</strong><span>Requests from managers at a fictional online shop.</span></div></div>
 </section>
-<p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>`;
+<p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
+${homeWorkplace(tk)}`;
 }
 
 /* Ada's greeting on the home page: visitors are invited to log in, logged-in learners are greeted by nickname. */
@@ -247,7 +247,11 @@ function homeWorkplace(demo) {
   const actions = logged
     ? `<div class="wp-actions"><a class="btn" href="#jobs">Open your work laptop →</a>${next ? `<button class="link-btn" data-act="open-task" data-k="${next.k}" data-i="${next.i}">Open this task</button>` : ''}</div>`
     : `<div class="wp-actions"><button class="btn" data-act="open-task" data-k="${DEMO_TASK.k}" data-i="${DEMO_TASK.i}">Try this task free →</button><span class="small muted">No account needed</span></div>`;
-  return `<div class="brief home-task" aria-label="Your workplace inbox">${head}${msg}${actions}</div>`;
+  const laptop = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>';
+  return `<div class="wp-dock">
+  <div class="brief home-task" id="wp-panel" aria-label="Your workplace inbox" hidden>${head}${msg}${actions}</div>
+  <button class="wp-launch" data-act="wp-toggle" aria-expanded="false" aria-controls="wp-panel">${laptop}<span>${logged ? 'My work laptop' : 'Turn on your work laptop'}</span><b class="wp-dot">${logged ? open.length : 1}</b></button>
+</div>`;
 }
 
 /* Learn: one menu item for Foundations (subjects) and Tools (software). */
@@ -1614,6 +1618,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, [k] = (location.hash || '#home').slice(1).split('-'), t = TRACKS[k];
+  if (act === 'wp-toggle') { const pnl = $('#wp-panel'), on = pnl.hidden; pnl.hidden = !on; b.setAttribute('aria-expanded', String(on)); return; }
   if (act === 'open-task') { scrollToTask = true; taskSel[b.dataset.k] = +b.dataset.i || 0; location.hash = b.dataset.k + '-practice'; return; }
   if (act === 'open-role') { e.preventDefault(); location.hash = 'role' + b.dataset.i; return; }
   if (act === 'jobs-view') { e.preventDefault(); jobsView = b.dataset.v; route(); return; }
