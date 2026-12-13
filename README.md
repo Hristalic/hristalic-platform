@@ -35,7 +35,8 @@ All company and customer data in Hristalic Corporation is fictional.
 
 ## Online accounts (Supabase)
 
-On the public website, people sign up and log in with a username and a password only (no email yet).
+On the public website, people sign up with an email, a username and a password, and log in with their email.
+Account emails (confirm sign-up, reset password) are sent through Resend, set as custom SMTP in Supabase.
 Progress is saved per person in a Supabase table `progress` with row level security (each person reads and changes only their own row).
 Settings are in `js/config.js`: the project URL and the publishable (anon) key, which are meant to be public.
 Never commit the secret or service_role key. The Supabase browser library is vendored in `js/vendor/` (MIT licence).
