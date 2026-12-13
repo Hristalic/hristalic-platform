@@ -197,6 +197,7 @@ function catCount(c) {
    Visitors can open the sample task without an account (see DEMO_TASK). Keep this page short. */
 function viewHome() {
   const tk = TRACKS[DEMO_TASK.k].tasks[DEMO_TASK.i];
+  if (hasAccount()) return viewHomeBack(tk);
   return `
 <section class="home-hero">
   <div class="stack home-copy">
@@ -220,6 +221,46 @@ function viewHome() {
 <div class="home-actions"><a class="btn btn-big" href="#check">Check my level · 3 min</a><a class="btn btn-big ghost" href="#learn">Browse lessons</a></div>
 <p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
 ${homeWorkplace(tk)}`;
+}
+
+/* Where a returning learner should continue: the last opened lesson if not finished yet, else the next unfinished
+   lesson in that subject; without history, the first unfinished lesson of their first subject (or SQL). */
+function continueLesson() {
+  const ok = (k, i) => TRACKS[k] && TRACKS[k].lessons[i];
+  const next = (k, from) => { const ls = TRACKS[k].lessons; for (let j = from; j < ls.length; j++) if (!P.lessons[ls[j].id]) return { k, i: j }; return null; };
+  if (P.last && ok(P.last.k, P.last.i)) return next(P.last.k, P.last.i) || null;
+  const k = (P.mine || []).find(x => TRACKS[x]) || 'sql';
+  return next(k, 0);
+}
+
+/* Home for logged-in learners: Ada's greeting, Continue lesson, next task, quiet links. */
+function viewHomeBack(demo) {
+  const c = continueLesson(), t = c && TRACKS[c.k], l = c && t.lessons[c.i], st = c && trackStats(c.k);
+  const started = !!(P.last && c && P.last.k === c.k);
+  const cont = c ? `<div class="card back-main" style="--tc:${t.color}">
+    <span class="eyebrow">${started ? 'Continue where you stopped' : 'Start here'}</span>
+    <h2>${esc(t.name)} · Lesson ${c.i + 1}</h2>
+    <p class="muted">${esc(l.title)}</p>
+    <div class="back-bar" role="img" aria-label="${st.pct}% of ${esc(t.name)} done"><i style="width:${st.pct}%"></i></div>
+    <span class="small muted">${st.lessons}/${st.n} lessons · ${st.pct}% of ${esc(t.name)}</span>
+    <div class="row"><a class="btn btn-big" href="#${c.k}-theory-${c.i + 1}">${started ? 'Continue lesson' : 'Start lesson'} →</a></div>
+  </div>` : `<div class="card back-main"><span class="eyebrow">All done here</span><h2>You finished this subject.</h2><div class="row"><a class="btn btn-big" href="#learn">Pick a new subject →</a></div></div>`;
+  return `
+<section class="home-hero back-hero">
+  <div class="stack home-copy">
+    <span class="pill field-tag">Data analytics · more fields soon</span>
+    <h1>Welcome back.</h1>
+  </div>
+  <div class="home-visual">
+    <div class="home-guide">
+      <picture><source srcset="img/mascot-happy.webp" type="image/webp"><img class="home-mascot" src="img/mascot-happy.jpg" alt="Ada, your guide at Hristalic" width="420" height="420"></picture>
+      <div class="home-bubble" role="status">${homeGreeting()}</div>
+    </div>
+  </div>
+</section>
+${cont}
+<div class="home-actions back-links"><a class="btn ghost" href="#check">Check my level</a><a class="btn ghost" href="#learn">Browse lessons</a></div>
+${homeWorkplace(demo)}`;
 }
 
 /* Ada's greeting on the home page: visitors are invited to log in, logged-in learners are greeted by nickname. */
@@ -1216,6 +1257,8 @@ function viewLesson(k, i) {
   const t = TRACKS[k], l = t.lessons[i], st = Math.min(4, Math.max(0, (view.sub && view.sub.step) || 0));
   if (!lessonOpen(t, i)) return `<div class="stack" style="--tc:${t.color}"><button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
   <span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span><h2>${l.title}</h2>${gateCard('This lesson needs a free account', 'Without an account you can read the Basic lessons of every subject. Create an account to open all lessons, take quizzes and save your progress.')}</div>`;
+  /* Remember the last opened lesson for the "Welcome back" home page. */
+  if (!P.last || P.last.k !== k || P.last.i !== i) { P.last = { k, i, at: Date.now() }; save(); }
   const tryArea = t.num && l.tryq.o
     ? `<p>${esc(l.tryq.q)}</p><div class="opts">${shuffle(l.tryq.o.length).map(o => `<button class="opt" data-act="try-opt" data-o="${o}">${esc(l.tryq.o[o])}</button>`).join('')}</div><div id="try-out" aria-live="polite"></div>`
     : t.num
