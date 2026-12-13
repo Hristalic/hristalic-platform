@@ -202,7 +202,7 @@ function viewHome() {
   <div class="stack home-copy">
     <span class="pill field-tag">Data analytics · more fields soon</span>
     <h1>Practice the real job.</h1>
-    <p class="lede">Learn the skills, then solve the tasks a manager would give you on your first day.</p>
+    <p class="lede">Learn the skills, then solve the tasks.</p>
   </div>
   <div class="home-visual">
     <div class="home-guide">
