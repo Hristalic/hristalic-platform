@@ -254,7 +254,16 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt-modal h4 { font-size: 18px; }
 .lt-mbody { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
 .lt-mbody .desc { font-size: 13.5px; } .lt-mbody .desc p { margin: 6px 0 0; } .lt-mbody .det { font-size: 13px; }
-.lt-mq { font-size: 12.5px; margin: 0; white-space: pre-wrap; background: #fff; border: 1px solid var(--lline); border-radius: 8px; padding: 8px 10px; }
+.lt .lt-mq { font-size: 12.5px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border: 1px solid var(--lline); border-radius: 8px; padding: 8px 10px; }
 .lt-modal .lt-notes { min-height: 70px; }
 @keyframes ltFade { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 640px) { .lt-modal-bg { padding: 0; align-items: stretch; } .lt-modal { width: 100%; border-radius: 0; max-height: none; } }
+/* Task attachments */
+.lt-atts { display: flex; flex-direction: column; gap: 6px; background: #f6f8f2; border-radius: 8px; padding: 8px; }
+.lt-att { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--lline); border-radius: 8px; padding: 6px 8px; }
+.lt-fic.sm { width: 32px; height: 32px; font-size: 10px; }
+.lt-attbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.lt-picks { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; }
+.lt-pick { text-align: left; background: #fff; border: 1px solid var(--lline); border-radius: 8px; padding: 6px 10px; color: var(--link); } .lt-pick:hover { border-color: var(--forest); }
+.lt-pick small { display: block; color: var(--lmut); font-size: 11.5px; }
+.lt-attach .lbtn { margin-left: 8px; }
