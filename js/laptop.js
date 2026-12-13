@@ -170,7 +170,7 @@ const LT_VIEW = {
     const cols = [['progress', 'In progress'], ['qc', 'QC'], ['ready', 'Ready to send'], ['done', 'Complete']];
     const empty = { progress: 'No tasks yet. Take one from a manager\'s mail.', qc: 'Ada checks your result here.', ready: 'Passed QC. Send it to the manager.', done: 'Approved work.' };
     const taken = LT_TASKS.filter(t => ltState(t.id));
-    return `<div class="lt-board">${cols.map(([k, n]) => { const here = taken.filter(t => ltState(t.id).status === k); return `<div class="lt-col"><h3>${n}<span>${here.length}</span></h3>${here.length ? here.map(ltCard).join('') : `<div class="hint">${empty[k]}</div>`}</div>`; }).join('')}</div>`;
+    return `<div class="lt-board">${cols.map(([k, n]) => { const here = taken.filter(t => ltState(t.id).status === k); return `<div class="lt-col"><h3>${n}<span>${here.length}</span></h3>${here.length ? here.map(ltCard).join('') : `<div class="hint">${empty[k]}</div>`}</div>`; }).join('')}</div>${LT.taskOpen && ltState(LT.taskOpen) ? ltTaskModal(ltTask(LT.taskOpen)) : ''}`;
   },
   db() {
     const open = ltOpen().filter(t => ltState(t.id).status === 'progress');
@@ -229,7 +229,17 @@ function ltMailBody(m) {
   if (m.id.startsWith('ok-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>${esc(t.thanks)}</p><p>${esc(t.first)}</p><div class="lt-mact"><span class="lpill ok">✓ Task approved</span></div>`;
   return '';
 }
+/* Board card: only who asked, the title, the deadline and a short status. Everything else opens in a pop-up. */
 function ltCard(t) {
+  const st = ltState(t.id), k = st.status;
+  const flag = k === 'qc' ? '<span class="lt-cflag"><span class="lt-spin"></span>Ada is checking…</span>'
+    : st.comments.length && k === 'progress' ? `<span class="lt-cflag warn">💬 ${st.comments.length} comment${st.comments.length > 1 ? 's' : ''} from Ada</span>`
+    : k === 'ready' ? '<span class="lt-cflag ok">✓ Passed QC</span>' : k === 'done' ? '<span class="lt-cflag ok">✓ Approved</span>' : '';
+  return `<button class="tcard tmini" style="--tc:${t.color}" data-a="task-open" data-k="${t.id}" title="Open the task"><span class="meta">${ltAv(t)}${esc(t.from)}</span>
+    <h4>${esc(t.title)}</h4><span class="meta">Due ${t.due}</span>${flag}<span class="tmore">Open task →</span></button>`;
+}
+/* Full task in a pop-up over the board: description, details, notes, comments, actions */
+function ltTaskModal(t) {
   const st = ltState(t.id), k = st.status;
   const det = t.asks.filter(a => a.key).map(a => st.asked.includes(a.id) ? `<span class="y">✓ ${esc(a.fact)}</span>` : `<span class="n">○ ${esc(a.miss)} <i>Ask ${esc(t.first)}</i></span>`).join('');
   let acts = '';
@@ -237,15 +247,20 @@ function ltCard(t) {
     <button class="lbtn sm" data-a="qc" data-k="${t.id}" ${st.sql ? '' : 'disabled title="Attach a query from the Database first"'}>Send to QC</button>`;
   if (k === 'qc') acts = `<div class="lt-checking"><span class="lt-spin"></span>Ada is checking your result…</div>`;
   if (k === 'ready') acts = `<button class="lbtn sm gold" data-a="send" data-k="${t.id}">Send result to ${esc(t.first)}</button>`;
-  return `<article class="tcard" style="--tc:${t.color}"><div class="meta">${ltAv(t)}${esc(t.from)}<span class="lpill" style="margin-left:auto">SQL · ${t.level}</span></div>
+  const stName = { progress: 'In progress', qc: 'QC', ready: 'Ready to send', done: 'Complete' }[k];
+  return `<div class="lt-modal-bg"><div class="lt-modal tcard" style="--tc:${t.color}" role="dialog" aria-modal="true" aria-label="${esc(t.title)}">
+    <div class="lt-mhead"><div class="meta">${ltAv(t)}${esc(t.from)}<span class="lpill">SQL · ${t.level}</span><span class="lpill">${stName}</span></div><button class="lt-close" data-a="task-close" aria-label="Close task">✕<span class="lt-long"> Close</span></button></div>
     <h4>${esc(t.title)}</h4><div class="meta">Due ${t.due}</div>
-    <details class="desc" ${k === 'progress' && !st.sql && !st.comments.length ? 'open' : ''}><summary>Description · from ${esc(t.first)}'s mail</summary><p>${esc(t.desc)}</p><p><b>Deliver:</b> ${esc(t.deliver)}</p></details>
-    ${k !== 'done' ? `<div class="det"><b>Details from ${esc(t.first)} (${ltKeyAsked(t, st)} of ${ltKeys(t)})</b>${det}</div>` : ''}
-    ${k === 'progress' ? `<label class="small muted" for="lt-notes-${t.id}">My notes</label><textarea class="lt-notes" id="lt-notes-${t.id}" data-notes="${t.id}" placeholder="Your plan or reminders…">${esc(st.notes || '')}</textarea>` : st.notes ? `<div class="small"><b>My notes:</b> ${esc(st.notes)}</div>` : ''}
-    ${st.sql && k !== 'done' ? `<div class="small muted">📎 Query attached (${st.rows} rows)</div>` : ''}
-    ${st.comments.map(c => `<div class="lt-com ${c.ok ? 'ok' : ''}"><img src="${LT_ADA}" alt=""><span><b>Ada</b> ${c.t}</span></div>`).join('')}
-    ${k === 'done' ? `<div class="lt-com ok">${ltAv(t)}<span><b>${esc(t.first)}</b> ${esc(t.thanks.split('!')[0])}!</span></div><span class="lpill ok">✓ Approved</span>` : ''}
-    <div class="acts">${acts}</div></article>`;
+    <div class="lt-mbody">
+      <section class="desc"><b>Description · from ${esc(t.first)}'s mail</b><p>${esc(t.desc)}</p><p><b>Deliver:</b> ${esc(t.deliver)}</p></section>
+      ${k !== 'done' ? `<div class="det"><b>Details from ${esc(t.first)} (${ltKeyAsked(t, st)} of ${ltKeys(t)})</b>${det}</div>` : ''}
+      ${st.sql ? `<div class="small muted">📎 Query attached (${st.rows} rows)</div><pre class="code sql-hl lt-mq">${esc(st.sql)}</pre>` : ''}
+      <label class="small muted" for="lt-notes-${t.id}">My notes</label><textarea class="lt-notes" id="lt-notes-${t.id}" data-notes="${t.id}" placeholder="Your plan or reminders…">${esc(st.notes || '')}</textarea>
+      ${st.comments.length || k === 'done' ? '<b class="small">Comments</b>' : ''}
+      ${st.comments.map(c => `<div class="lt-com ${c.ok ? 'ok' : ''}"><img src="${LT_ADA}" alt=""><span><b>Ada</b> ${c.t}</span></div>`).join('')}
+      ${k === 'done' ? `<div class="lt-com ok">${ltAv(t)}<span><b>${esc(t.first)}</b> ${esc(t.thanks.split('!')[0])}!</span></div>` : ''}
+    </div>
+    <div class="acts">${acts}</div></div></div>`;
 }
 const LT_TYPING = name => `<div class="lt-b them lt-typing" aria-label="${esc(name)} is typing"><span></span><span></span><span></span></div>`;
 function ltThread(t) {
@@ -325,8 +340,8 @@ async function ltAct(a, k, b) {
   if (a === 'off') { LT.busy = 'off'; LT.tip = null; ltRender(); await wait(1300); LT.busy = null; }
   if (a === 'boot') { s.on = true; LT.app = null; save(); LT.tip = s.tips.desk ? null : 'Welcome to your desktop! These are your work apps. Start with <b>Mail</b>: I sent you a welcome message.'; s.tips.desk = 1; }
   else if (a === 'off') { s.on = false; LT.app = null; LT.tip = null; save(); }
-  else if (a === 'app') ltOpenApp(k);
-  else if (a === 'close') { LT.app = null; LT.tip = null; }
+  else if (a === 'app') { ltOpenApp(k); LT.taskOpen = null; }
+  else if (a === 'close') { LT.app = null; LT.tip = null; LT.taskOpen = null; }
   else if (a === 'tip-ok') LT.tip = null;
   else if (a === 'ada-help') { LT.app = 'chat'; LT.person = 'ada'; LT.talking = true; LT.tip = null; }
   else if (a === 'folder') { LT.folder = k; LT.mail = null; }
@@ -339,8 +354,10 @@ async function ltAct(a, k, b) {
   }
   else if (a === 'person') { LT.person = k; LT.talking = true; }
   else if (a === 'chat-back') LT.talking = false;
-  else if (a === 'ask-open') { ltOpenApp('chat'); LT.person = k; LT.talking = true; }
-  else if (a === 'db-open') { ltOpenApp('db'); LT.forTask = k; }
+  else if (a === 'task-open') LT.taskOpen = k;
+  else if (a === 'task-close') LT.taskOpen = null;
+  else if (a === 'ask-open') { LT.taskOpen = null; ltOpenApp('chat'); LT.person = k; LT.talking = true; }
+  else if (a === 'db-open') { LT.taskOpen = null; ltOpenApp('db'); LT.forTask = k; }
   else if (a === 'ask') { const t = ltTask(LT.person), st = ltState(t.id); if (LT.typing || st.asked.includes(k)) return; st.asked.push(k); save();
     await ltType(t.id + ':' + k, t.asks.find(x => x.id === k).a);
     if (t.asks.find(x => x.id === k).key && ltKeyAsked(t, st) === ltKeys(t)) LT.tip = 'You have all the key details. Now open the <b>Database</b> and write your query.'; }
@@ -375,12 +392,14 @@ async function ltAct(a, k, b) {
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('#lt')) return;
+  if (e.target.classList.contains('lt-modal-bg')) return ltAct('task-close');
   const b = e.target.closest('[data-a]'); if (b && !b.disabled) { e.preventDefault(); ltAct(b.dataset.a, b.dataset.k, b); }
 });
 document.addEventListener('input', e => { const id = e.target.dataset && e.target.dataset.notes; if (id && ltState(id)) { ltState(id).notes = e.target.value; save(); } });
 let ltDraftT = null;
 document.addEventListener('input', e => { if (e.target.id !== 'lt-q') return; LT.query = e.target.value; clearTimeout(ltDraftT); ltDraftT = setTimeout(() => { ltS().draft = LT.query.slice(0, 8000); save(); }, 700); });
 document.addEventListener('change', e => { if (e.target.id === 'lt-for') LT.forTask = e.target.value; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && LT.taskOpen && document.querySelector('#lt .lt-modal')) ltAct('task-close'); });
 document.addEventListener('keydown', e => { if (e.target.id === 'lt-ren' && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); ltAct(e.key === 'Enter' ? 'ren-save' : 'ren-cancel', e.target.dataset.k); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'lt-q' && (e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); ltAct('run'); } });
 

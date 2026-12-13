@@ -8,8 +8,8 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt .muted { color: var(--lmut); }
 .lt-note { width: 100%; flex: none; max-width: 1180px; margin: 0 auto; padding: 12px 20px 0; display: flex; gap: 14px; align-items: center; font-size: 13.5px; }
 .lt-note a { color: var(--link); font-weight: 600; text-decoration: none; border: 1px solid var(--lline); border-radius: 999px; padding: 5px 14px; background: #fff; }
-.lt-laptop { flex: none; width: min(1400px, calc(100vw - 40px), calc((100dvh - 84px) * 1.6)); aspect-ratio: 16 / 10; margin: auto; display: flex; flex-direction: column; }
-@supports not (height: 100dvh) { .lt-laptop { width: min(1400px, calc(100vw - 40px), calc((100vh - 84px) * 1.6)); } }
+.lt-laptop { flex: none; width: min(1400px, calc(100vw - 40px), calc((100dvh - 84px) * 1.6)); height: min(875px, calc((100vw - 40px) * .625), calc(100dvh - 84px)); overflow: hidden; margin: auto; display: flex; flex-direction: column; }
+@supports not (height: 100dvh) { .lt-laptop { width: min(1400px, calc(100vw - 40px), calc((100vh - 84px) * 1.6)); height: min(875px, calc((100vw - 40px) * .625), calc(100vh - 84px)); } }
 .lt-bezel { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #1b1f18; border-radius: 18px; padding: 14px; box-shadow: 0 20px 50px rgba(30,34,27,.35); }
 .lt-screen { position: relative; flex: 1; min-height: 0; border-radius: 6px; overflow: hidden; background: var(--forest2); display: flex; flex-direction: column; }
 .lt-deck { display: none; flex: none; height: 18px; margin: 0 -40px; background: linear-gradient(#c9cfbf, #a9b19c); border-radius: 0 0 22px 22px; position: relative; }
@@ -141,7 +141,7 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt-lesson .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #eef2e7; font-weight: 700; flex: none; }
 .lt-lesson small { display: block; color: var(--lmut); } .lt-lesson .go { margin-left: auto; font-weight: 600; font-size: 13px; white-space: nowrap; }
 /* Ada tip */
-.lt-tip { position: absolute; right: 16px; bottom: 74px; z-index: 4; max-width: 340px; display: flex; gap: 10px; align-items: flex-start; background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.35); border: 2px solid var(--gold); animation: lt-pop .35s ease; }
+.lt-tip { position: absolute; right: 16px; bottom: 74px; z-index: 8; max-width: 340px; display: flex; gap: 10px; align-items: flex-start; background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.35); border: 2px solid var(--gold); animation: lt-pop .35s ease; }
 .lt-tip img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); flex: none; }
 .lt-tip .nm { display: block; font-size: 13px; font-weight: 700; } .lt-tip p { margin: 2px 0 8px; font-size: 13.5px; }
 @keyframes lt-pop { from { transform: translateY(12px); opacity: 0; } }
@@ -150,7 +150,7 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 /* phones */
 @media (max-width: 760px) {
   .lt-note { padding: 6px 12px; font-size: 12.5px; } .lt-long { display: none; }
-  .lt-laptop { width: 100%; aspect-ratio: auto; padding: 0; margin: 0; flex: 1; min-height: 0; }
+  .lt-laptop { width: 100%; height: auto; aspect-ratio: auto; padding: 0; margin: 0; flex: 1; min-height: 0; }
   .lt-bezel { border-radius: 0; padding: 0; box-shadow: none; background: none; height: 100%; }
   .lt-deck { display: none; }
   .lt-screen { aspect-ratio: auto; min-height: 0; height: 100%; border-radius: 0; }
@@ -238,3 +238,23 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt-ren .lt-fname { flex: 1 1 220px; } .lt-in { width: 100%; max-width: 320px; font: inherit; padding: 6px 9px; border: 1px solid var(--lline); border-radius: 8px; margin-top: 3px; display: block; }
 .lt-ren .bad { color: #b5534a; }
 @media (max-width: 760px) { .lt-in { font-size: 16px; } }
+
+/* Visible scroll bars inside the apps */
+.lt-wbody, .lt-mlist, .lt-mread, .lt-schema, .lt-editor, .lt-people, .lt-msgs, .lt-mbody, .lt-hist ul { scrollbar-width: thin; scrollbar-color: #a9b39b transparent; }
+.lt ::-webkit-scrollbar { width: 10px; height: 10px; } .lt ::-webkit-scrollbar-thumb { background: #b3bca6; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; } .lt ::-webkit-scrollbar-thumb:hover { background-color: #8e9a7e; } .lt ::-webkit-scrollbar-track { background: transparent; }
+/* Compact board cards + task pop-up */
+.lt-win { position: relative; }
+.tcard.tmini { text-align: left; cursor: pointer; font: inherit; color: var(--link); gap: 6px; transition: box-shadow .15s, transform .15s; }
+.tcard.tmini:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); transform: translateY(-1px); }
+.tcard.tmini .tmore { font-size: 12px; font-weight: 600; color: var(--forest); }
+.lt-cflag { font-size: 12px; display: inline-flex; gap: 6px; align-items: center; color: var(--lmut); } .lt-cflag.warn { color: #9a5b12; } .lt-cflag.ok { color: #2f7a45; }
+.lt-modal-bg { position: absolute; inset: 0; z-index: 5; background: rgba(27,31,24,.45); display: flex; align-items: center; justify-content: center; padding: 18px; animation: ltFade .15s ease-out; }
+.lt-modal { width: min(640px, 100%); max-height: 100%; min-height: 0; padding: 16px 18px; gap: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.lt-mhead { display: flex; align-items: center; gap: 8px; } .lt-mhead .meta { flex: 1; } .lt-mhead .lt-close { margin-left: auto; }
+.lt-modal h4 { font-size: 18px; }
+.lt-mbody { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.lt-mbody .desc { font-size: 13.5px; } .lt-mbody .desc p { margin: 6px 0 0; } .lt-mbody .det { font-size: 13px; }
+.lt-mq { font-size: 12.5px; margin: 0; white-space: pre-wrap; background: #fff; border: 1px solid var(--lline); border-radius: 8px; padding: 8px 10px; }
+.lt-modal .lt-notes { min-height: 70px; }
+@keyframes ltFade { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 640px) { .lt-modal-bg { padding: 0; align-items: stretch; } .lt-modal { width: 100%; border-radius: 0; max-height: none; } }
