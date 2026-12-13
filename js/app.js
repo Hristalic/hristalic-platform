@@ -258,7 +258,10 @@ function viewHomeBack(demo) {
     </div>
   </div>
 </section>
-${cont}
+<section class="stack" style="gap:10px" aria-label="What would you like to do today?">
+  <h2 class="back-ask">What would you like to do today?</h2>
+  <div class="back-pair">${cont}${homeWorkCard()}</div>
+</section>
 <div class="home-actions back-links"><a class="btn ghost" href="#check">Check my level</a><a class="btn ghost" href="#learn">Browse lessons</a></div>
 ${homeWorkplace(demo)}`;
 }
@@ -269,6 +272,24 @@ function homeGreeting() {
   return nick
     ? `<b>Hi, ${esc(nick)}!</b> Ready for a new quest?<span class="small muted">Thank you for helping us test Hristalic.</span>`
     : `<b>Hi, adventurer!</b> New here? Log in or create a free account to enter Hristalic.<a class="small" href="#progress">Log in or sign up →</a>`;
+}
+
+/* Welcome back, right half: the work side. Shows the next open task and how many tasks are done,
+   so it also reminds the learner of work they left. The full work laptop view is being built (Dec 2026). */
+function homeWorkCard() {
+  const all = Object.keys(TRACKS).flatMap(k => (TRACKS[k].tasks || []).map((t, i) => ({ k, i, t })));
+  const done = all.filter(x => P.tasks[x.t.id]).length, next = all.find(x => !P.tasks[x.t.id]);
+  const pct = all.length ? Math.round(done / all.length * 100) : 0;
+  if (!next) return `<div class="card back-main back-work"><span class="eyebrow">Your work laptop</span><h2>All tasks done.</h2><p class="muted">New ShopLine tasks are on the way.</p></div>`;
+  const first = (next.t.from || '').split(' ')[0], dept = (next.t.role || '').split(',')[0];
+  return `<div class="card back-main back-work">
+    <span class="eyebrow">${done ? 'Back to work' : 'Your work laptop'}</span>
+    <h2>${esc(next.t.title)}</h2>
+    <p class="muted">${esc(first)} (${esc(dept)}) is waiting for this task.</p>
+    <div class="back-bar" role="img" aria-label="${done} of ${all.length} tasks done"><i style="width:${pct}%"></i></div>
+    <span class="small muted">${done}/${all.length} tasks done at ShopLine</span>
+    <div class="row"><button class="btn btn-big" data-act="open-task" data-k="${next.k}" data-i="${next.i}">${done ? 'Continue working' : 'Start working'} →</button></div>
+  </div>`;
 }
 
 /* Workplace inbox card on the home page. Visitors: can read one sample task (DEMO_TASK); solving needs an account.
