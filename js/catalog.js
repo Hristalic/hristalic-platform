@@ -7,7 +7,7 @@ const TRACKS = {
     datasets: viewDatasets,
     sqlEngine: true,
     name: 'SQL for analysis', color: 'var(--sql)', tag: 't-sql',
-    intro: 'Ask questions of a database: the SQL that analysts, reporting and business people use every day. You will work with ShopLine\'s real-looking orders and customers tables. This subject works with tables that <b>already exist</b>: you read, filter, combine and total their data. Creating tables and changing data (CREATE TABLE, INSERT, UPDATE, DELETE), servers, procedures, security and performance live in <a href="#sqleng-theory">SQL for engineering</a>.',
+    intro: 'Ask questions of a database: the SQL that analysts, reporting and business people use every day. You will work with Hristalic Corporation\'s real-looking orders and customers tables. This subject works with tables that <b>already exist</b>: you read, filter, combine and total their data. Creating tables and changing data (CREATE TABLE, INSERT, UPDATE, DELETE), servers, procedures, security and performance live in <a href="#sqleng-theory">SQL for engineering</a>.',
     levelsGuide: [
       ['Basic', 'Read data: tables and types, SELECT, filters, sorting, number functions, totals, NULL, GROUP BY and HAVING. Enough for most everyday questions.'],
       ['Advanced', 'Combine and decide: IF and CASE, totals with a condition, COALESCE and NULLIF, CAST, keys and every kind of JOIN, text and date functions, pivots, UNION, subqueries, CTEs and team style.'],
@@ -201,7 +201,7 @@ const TRACKS = {
       { s: '"Label each order Large, Medium or Small."', o: ['CASE WHEN … THEN … ELSE … END', 'GROUP BY amount', 'WHERE amount IN (…)', 'COALESCE(amount)'], a: 0, e: 'A label per row is a decision function.' }
     ],
     task: {
-      id: 'sql-t1', from: 'Ana Rotaru', role: 'Head of Sales, ShopLine', init: 'AR', time: 'Mon 09:12',
+      id: 'sql-t1', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Mon 09:12',
       title: 'Top cities for the October review',
       brief: `Hi! For tomorrow's sales review I need the <b>top 3 cities by revenue in October</b>. Only <b>Delivered</b> orders count, returns and cancellations don't. Please send city and revenue, biggest first. Thanks!`,
       hints: ['Start from the orders table and filter on status.', 'You need one row per city with a total: GROUP BY and SUM.', 'Sort by the total, largest first, and keep 3 rows.'],
@@ -211,7 +211,7 @@ const TRACKS = {
       okMsg: 'Correct! This is exactly what Ana needs. Compare your query with the model solution below.'
     },
     moreTasks: [
-      { id: 'sql-t2', from: 'Diana Munteanu', role: 'Analytics Lead, ShopLine', init: 'DM', time: 'Tue 10:02', level: 'Harder',
+      { id: 'sql-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Tue 10:02', level: 'Harder',
         title: 'Customer summary for the CRM team',
         brief: `The CRM team wants to send personal offers. For <b>every customer with at least one Delivered order</b>, give me: <b>name</b>, <b>number of delivered orders</b>, <b>total delivered spend</b> and their <b>favourite category</b> (the category where they spent the most on delivered orders; if two are tied, take the one first in the alphabet). Sort by spend, highest first.`,
         hints: ['Start with delivered orders only. Returned and cancelled orders don\'t count anywhere.', 'In one CTE, total spend per customer and category. In another, rank the categories per customer with ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY spend DESC, category).', 'Join the per-customer totals, the rank-1 category and customers (for the name).'],
@@ -219,7 +219,7 @@ const TRACKS = {
         ordered: true,
         starter: `-- Tip: build it step by step with WITH … AS ( … )\nSELECT *\nFROM orders\nWHERE status = 'Delivered';`,
         okMsg: 'Correct! Diana can hand this straight to the CRM team. Compare your query with the model solution below.' },
-      { id: 'sql-t3', from: 'Ion Bivol', role: 'Category Manager, ShopLine', init: 'IB', time: 'Thu 15:47', level: 'Harder',
+      { id: 'sql-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Thu 15:47', level: 'Harder',
         title: 'Electronics range review',
         brief: `For the range review I need <b>every Electronics product in our catalogue</b>, including the ones that never sold, with: <b>units sold</b> in Delivered orders, <b>units returned</b> (orders with status Returned) and <b>revenue</b> from delivered units. Show 0, not empty, where there is nothing. Sort by revenue, highest first, then by product name A to Z.`,
         hints: ['Start from products (so unsold products stay in), then LEFT JOIN order_items and orders.', 'SUM(CASE WHEN o.status = \'Delivered\' THEN oi.qty ELSE 0 END) counts delivered units. Do the same for Returned.', 'Wrap the sums in COALESCE(…, 0): products with no order lines give NULL otherwise.'],
@@ -319,7 +319,7 @@ const TRACKS = {
       { s: '"Our search box must be safe from attackers."', o: ['Prepared statements with ? placeholders', 'Gluing the text into SQL', 'Hiding the search box', 'Using UPPER()'], a: 0, e: 'The typed text is sent as a value, never as code.' }
     ],
     task: {
-      id: 'sqleng-t1', from: 'Victoria Popa', role: 'Operations Director, ShopLine', init: 'VP', time: 'Wed 08:40',
+      id: 'sqleng-t1', from: 'Victoria Popa', role: 'Operations Director, Hristalic Corporation', init: 'VP', time: 'Wed 08:40',
       title: 'Morning row-count check',
       brief: `Before the nightly jobs are changed, engineering wants a simple health check to run every morning: <b>one row per table</b> (customers, employees, order_items, orders, products) with the <b>table name</b> and its <b>number of rows</b>, sorted by table name A to Z. If a number suddenly drops, we will know a job deleted too much.`,
       hints: ['One SELECT per table: SELECT \'orders\' AS table_name, COUNT(*) AS row_count FROM orders.', 'Stack the five results with UNION ALL.', 'One ORDER BY at the very end sorts the whole stacked result.'],
@@ -372,7 +372,7 @@ const TRACKS = {
       { s: '"My colleague and I edited the same WHERE line."', o: ['Resolve the merge conflict together', 'Delete one of the branches', 'git push --force', 'Start a new repo'], a: 0, e: 'Choose the right version and commit.' }
     ],
     task: {
-      id: 'git-t1', from: 'Diana Munteanu', role: 'Analytics Lead, ShopLine', init: 'DM', time: 'Tue 09:30',
+      id: 'git-t1', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Tue 09:30',
       title: 'Clean up before your first pull request',
       brief: `Welcome to the team! Before you open your first pull request, check what <code>git status</code> shows below. Tell me <b>how many files should be committed</b> and <b>how many must go into .gitignore</b> instead (data, outputs and secrets).`,
       table: () => `<pre class="code">Changes not staged for commit:\n  modified:   sql/city_report.sql\n  modified:   README.md\nUntracked files:\n  sql/returns_check.sql\n  notebooks/retention.ipynb   (outputs cleared)\n  data/customers_2026-11.csv\n  .env\n  outputs/city_report.xlsx</pre>`,
@@ -425,7 +425,7 @@ const TRACKS = {
       { s: '"I need every event of last year, joined with our orders table."', o: ['Query the GA4 BigQuery export with SQL', 'Free form exploration', 'Standard reports', 'Export a PDF'], a: 0, e: 'Raw events and joins live in BigQuery.' }
     ],
     task: {
-      id: 'ga4-t1', from: 'Elena Rusu', role: 'CRM Manager, ShopLine', init: 'ER', time: 'Mon 10:05',
+      id: 'ga4-t1', from: 'Elena Rusu', role: 'CRM Manager, Hristalic Corporation', init: 'ER', time: 'Mon 10:05',
       title: 'Did the Black Friday email work?',
       brief: `Here is the GA4 data for sessions that came from our Black Friday email (utm_campaign=black_friday_2026). Give me the <b>engagement rate</b> and the <b>session conversion rate</b> (sessions with a purchase ÷ sessions), both in %.`,
       table: () => `<pre class="code">source / medium:        newsletter / email\ncampaign:               black_friday_2026\nsessions:               4,000\nengaged sessions:       2,600\nsessions with purchase:   180\npurchase revenue:      €21,600</pre>`,
@@ -479,7 +479,7 @@ const TRACKS = {
       { s: '"Page views per page for October from GA4, exact, no sampling."', o: ['Query the GA4 export: events_* with _TABLE_SUFFIX and UNNEST(event_params)', 'Standard GA4 report', 'Funnel exploration', 'Ask Google'], a: 0, e: 'Raw events in BigQuery.' }
     ],
     task: {
-      id: 'bq-t1', from: 'Mihai Grosu', role: 'CEO, ShopLine', init: 'MG', time: 'Thu 16:20',
+      id: 'bq-t1', from: 'Mihai Grosu', role: 'CEO, Hristalic Corporation', init: 'MG', time: 'Thu 16:20',
       title: 'Why is our BigQuery bill so high?',
       brief: `Finance flagged our BigQuery bill. The morning dashboard runs the query below <b>30 times a month</b>. The orders table is <b>3 TB</b>, partitioned by day over 1,000 days of equal size, and the query reads every column. Assume $6.25 per TiB and ignore the free tier (treat 1 TB as 1 TiB). Tell me <b>what it costs per month now</b>, and <b>what it would cost</b> if it read only the last 30 days and only 4 of the table's 20 equally sized columns.`,
       table: () => `<pre class="code">SELECT *\nFROM \`shopline.sales.orders\`\nORDER BY order_date DESC\nLIMIT 1000;</pre>`,
@@ -493,7 +493,7 @@ const TRACKS = {
 
   excel: {
     name: 'Excel', color: 'var(--excel)', tag: 't-excel',
-    intro: 'Work with Excel the way analysts do every day: clean tables, formulas, lookups, pivots and reports. The practice sheet holds ShopLine\'s October data on four sheets (Orders, Products, Customers, OrderItems) and calculates real formulas, nested functions included.',
+    intro: 'Work with Excel the way analysts do every day: clean tables, formulas, lookups, pivots and reports. The practice sheet holds Hristalic Corporation\'s October data on four sheets (Orders, Products, Customers, OrderItems) and calculates real formulas, nested functions included.',
     levelsGuide: [
       ['Basic', 'From an empty sheet to a small summary: cells and ranges, data types, clean tables, formulas and references, SUM to MAX, sort and filter, formats, percentages, rounding, IF, AND/OR, COUNTIF to SUMIFS, text, dates, a first chart and reading errors.'],
       ['Advanced', 'What a mid-level analyst uses every week: Excel Tables, IFS and IFERROR, VLOOKUP, XLOOKUP and INDEX/MATCH, cleaning text, dates for reports, UNIQUE, FILTER and SORT, SUMPRODUCT, PivotTables, conditional formatting, dropdowns, report charts and checking your numbers.'],
@@ -645,7 +645,7 @@ const TRACKS = {
       { s: "\"Revenue by city and category, with a slicer for status, for many tables linked by keys.\"", o: ["Data model with relationships and DAX measures", "Twenty SUMIFS", "VLOOKUP chains", "A macro"], a: 0, e: "Relationships replace lookups; measures follow slicers." }
     ],
     task: {
-      id: 'excel-t1', from: 'Ion Bivol', role: 'Category Manager, ShopLine', init: 'IB', time: 'Tue 14:40',
+      id: 'excel-t1', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Tue 14:40',
       title: 'What did Electronics really earn?',
       brief: `Hey, quick one. The dashboard says Electronics made over €1,900 in October, but I think it counts returns. Can you get me the figure for <b>Electronics, Delivered orders only</b>? Please write it as a formula so I can reuse it next month.`,
       hints: ['You need one total with two conditions.', 'Category is in column D, status in column F, amounts in column E.', 'SUMIFS(sum_range, criteria_range1, criteria1, criteria_range2, criteria2)'],
@@ -653,7 +653,7 @@ const TRACKS = {
       expect: 1640
     },
     moreTasks: [
-      { id: 'excel-t2', from: 'Ana Rotaru', role: 'Head of Sales, ShopLine', init: 'AR', time: 'Wed 09:40', level: 'Harder',
+      { id: 'excel-t2', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Wed 09:40', level: 'Harder',
         title: 'Average delivered order in Chisinau',
         brief: `For the Chisinau store review I need the <b>average value of a Delivered order in Chisinau</b> in October. Returned and cancelled orders must not pull the average down. One formula please, two decimals is fine.`,
         hints: ['An average with two conditions: city and status.', 'AVERAGEIFS(average_range, criteria_range1, criteria1, criteria_range2, criteria2)', 'City is in column C, status in F, amounts in E.'],
@@ -661,7 +661,7 @@ const TRACKS = {
         expect: 226.6667, tol: 0.01,
         okMsg: 'Correct! About €226.67: (420 + 150 + 110) / 3. The two Chisinau returns are left out.',
         badHint: 'Check that both conditions are there: Chisinau and Delivered. The answer is about 226.67.' },
-      { id: 'excel-t3', from: 'Diana Munteanu', role: 'Analytics Lead, ShopLine', init: 'DM', time: 'Fri 17:05', level: 'Harder',
+      { id: 'excel-t3', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Fri 17:05', level: 'Harder',
         title: 'How far are we from target?',
         brief: `Management sets the October target <b>without VAT</b>. The sheet has the names <code>Target</code> (the target) and <code>VAT_rate</code> (0.2), and amounts include VAT. How far is <b>Delivered revenue without VAT</b> from the target? Use the names, not typed numbers, so the formula still works when VAT or the target change. LET is welcome.`,
         hints: ['Delivered revenue: SUMIFS on the Status column.', 'Without VAT: divide by (1 + VAT_rate).', 'Gap = Target − net revenue. LET(net, …, Target − net) keeps it readable.'],
@@ -747,7 +747,7 @@ const TRACKS = {
       { s: "\"Send each regional manager their PDF report every month.\"", o: ["ExportAsFixedFormat per region + Outlook draft with .Display", ".Send in a loop without checks", "Copy into emails by hand", "A Worksheet_Change event"], a: 0, e: "Prepare drafts; a person checks and sends." }
     ],
     task: {
-      id: 'vba-t1', from: 'Marina Ceban', role: 'Finance Analyst, ShopLine', init: 'MC', time: 'Wed 11:05',
+      id: 'vba-t1', from: 'Marina Ceban', role: 'Finance Analyst, Hristalic Corporation', init: 'MC', time: 'Wed 11:05',
       title: 'Check my macro before I run it',
       brief: `Hi! I wrote this macro to mark priority orders for the courier team. Before I run it on the real file, can you read it and tell me <b>how many rows it will mark</b> and <b>what total the message will show</b>?`,
       table: () => `<pre class="code">Dim i As Long, n As Long, total As Double
@@ -768,7 +768,7 @@ MsgBox n & " priority orders, " & total & " EUR"</pre>
       badHint: 'Go row by row: the If needs Delivered AND an amount of 300 or more.'
     },
     moreTasks: [
-      { id: 'vba-t2', from: 'Diana Munteanu', role: 'Analytics Lead, ShopLine', init: 'DM', time: 'Thu 16:20', level: 'Harder',
+      { id: 'vba-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Thu 16:20', level: 'Harder',
         title: 'Why are cancelled rows still there?',
         brief: `Someone ran this clean-up macro on a test sheet with 8 orders (rows 2 to 9). It should keep only Delivered orders, but some others survived. Work out <b>how many data rows are left</b> after it ran, and <b>how many of them are not Delivered</b>.`,
         table: () => `<pre class="code">For i = 2 To 9
@@ -780,7 +780,7 @@ Next i</pre>
         fields: [{ id: 'left', label: 'Data rows left', a: 5, tol: 0.01 }, { id: 'bad', label: 'Of them not Delivered', a: 2, tol: 0.01 }],
         okMsg: 'Correct! Deleting forward skips the row that moves up. Looping from the bottom (Step -1) fixes it.',
         badHint: 'Simulate it: after each delete, the rows below move up one place, and i still goes up by 1.' },
-      { id: 'vba-t3', from: 'Ion Bivol', role: 'Category Manager, ShopLine', init: 'IB', time: 'Fri 10:15', level: 'Harder',
+      { id: 'vba-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Fri 10:15', level: 'Harder',
         title: 'Customer totals from the dictionary',
         brief: `I am testing a macro that builds a customer summary. It loops over the 12 October orders and adds delivered amounts to a dictionary by CustomerID. Before it writes the result, tell me <b>how many customers will be in the dictionary</b> and <b>the total for the best customer</b>.`,
         table: () => `<pre class="code">Set d = CreateObject("Scripting.Dictionary")
@@ -843,7 +843,7 @@ Debug.Print d.Count</pre>
       { s: '"Are our delivery times stable, or all over the place?"', o: ['Standard deviation', 'The mean alone', 'The sum', 'The count'], a: 0, e: 'Spread is measured with the standard deviation.' }
     ],
     task: {
-      id: 'math-t1', from: 'Mihai Grosu', role: 'CEO, ShopLine', init: 'MG', time: 'Wed 11:05',
+      id: 'math-t1', from: 'Mihai Grosu', role: 'CEO, Hristalic Corporation', init: 'MG', time: 'Wed 11:05',
       title: 'What is a typical order worth?',
       brief: `Investors keep asking what a typical order is worth. Finance gives me the average, but I've heard the median is safer. Could you give me <b>both the mean and the median of Delivered orders in October</b>, and tell me which one I should quote?`,
       hints: ['Keep only the rows with status Delivered. There are 9.', 'Mean: add the 9 amounts and divide by 9. Round to 2 decimals.', 'Median: sort the 9 amounts and take the 5th one.'],
@@ -892,7 +892,7 @@ Debug.Print d.Count</pre>
       { s: '"The new team argues in every meeting since it was formed last month."', o: ['Recognise the storming stage and agree team norms', 'Replace the whole team', 'Cancel all meetings', 'Add more KPIs'], a: 0, e: 'Storming is normal; clear norms move a team to norming.' }
     ],
     task: {
-      id: 'management-t1', from: 'Victoria Popa', role: 'Operations Director, ShopLine', init: 'VP', time: 'Thu 16:20',
+      id: 'management-t1', from: 'Victoria Popa', role: 'Operations Director, Hristalic Corporation', init: 'VP', time: 'Thu 16:20',
       title: 'Can we launch the Black Friday campaign on time?',
       brief: `We need to plan the Black Friday campaign. Below are the tasks, how long each takes and what has to finish first. Tell me <b>the minimum number of working days</b> the whole thing takes, and <b>how many days banner design (C) can slip</b> without delaying the launch.`,
       table: () => `<div class="tbl-wrap"><table class="data"><thead><tr><th>Task</th><th>What</th><th>Days</th><th>Starts after</th></tr></thead><tbody>
@@ -948,7 +948,7 @@ Debug.Print d.Count</pre>
       { s: '"Are customers from January still buying in June?"', o: ['Cohort retention analysis', 'CTR', 'A/B test', 'USP'], a: 0, e: 'Follow one starting group over time.' }
     ],
     task: {
-      id: 'marketing-t1', from: 'Marcel Ungureanu', role: 'Marketing Lead, ShopLine', init: 'MU', time: 'Mon 12:10',
+      id: 'marketing-t1', from: 'Marcel Ungureanu', role: 'Marketing Lead, Hristalic Corporation', init: 'MU', time: 'Mon 12:10',
       title: 'Which channel gets next month\'s budget?',
       brief: `October results for our two paid channels are below. Every order came from a new customer. Before I move budget, tell me <b>Facebook's CAC</b> and <b>Google's ROAS</b>, and which channel you would give more money to.`,
       table: () => dataTable(['Channel', 'Spend (€)', 'Clicks', 'Orders', 'Revenue (€)'], [['Facebook ads', 800, 2000, 40, 2400], ['Google search', 600, 900, 36, 2700]]),
@@ -959,7 +959,7 @@ Debug.Print d.Count</pre>
       badHint: 'CAC divides spend by customers; ROAS divides revenue by spend.'
     },
     moreTasks: [
-      { id: 'marketing-t2', from: 'Marcel Ungureanu', role: 'Marketing Lead, ShopLine', init: 'MU', time: 'Mon 09:30', level: 'Harder',
+      { id: 'marketing-t2', from: 'Marcel Ungureanu', role: 'Marketing Lead, Hristalic Corporation', init: 'MU', time: 'Mon 09:30', level: 'Harder',
         title: 'Black Friday campaign review',
         brief: `Black Friday is over and I have to report on our four campaigns. Our average gross margin is <b>30%</b>. Tell me the <b>overall ROAS</b> of all four together and <b>how many campaigns lost money</b> once you take the margin into account.`,
         table: () => dataTable(['Campaign', 'Spend (€)', 'Revenue (€)'], [['Email to past buyers', 200, 3000], ['Facebook ads', 1500, 4500], ['Google search', 1000, 5000], ['Influencer video', 800, 1200]]),
@@ -968,7 +968,7 @@ Debug.Print d.Count</pre>
         fields: [{ id: 'roas', label: 'Overall ROAS', a: 3.914, tol: 0.01 }, { id: 'lose', label: 'Campaigns that lost money', a: 2, tol: 0.01 }],
         okMsg: 'Correct! Open the model solution to see why a good total ROAS can hide losing campaigns.',
         badHint: 'Divide total revenue by total spend, then compare each campaign\'s 30% gross profit with its spend.' },
-      { id: 'marketing-t3', from: 'Elena Rusu', role: 'CRM Manager, ShopLine', init: 'ER', time: 'Wed 15:05',
+      { id: 'marketing-t3', from: 'Elena Rusu', role: 'CRM Manager, Hristalic Corporation', init: 'ER', time: 'Wed 15:05',
         title: 'How loyal are our customers?',
         brief: `I want to pitch a loyalty programme to the CEO. Using the 2026 summary below, tell me our <b>repeat customer rate</b> (customers with 2 or more orders) and <b>what share of revenue comes from repeat customers</b>, both in %.`,
         table: () => dataTable(['Orders in 2026', 'Customers', 'Revenue (€)'], [['1 order', 1200, 84000], ['2–3 orders', 550, 99000], ['4 or more', 250, 117000]]),
@@ -1018,7 +1018,7 @@ Debug.Print d.Count</pre>
       { s: '"Why did marketing spend more than planned?"', o: ['Budget variance analysis', 'IRR', 'Depreciation', 'Quick ratio'], a: 0, e: 'Compare actual with budget line by line.' }
     ],
     task: {
-      id: 'finance-t1', from: 'Cristina Lupu', role: 'Finance Manager, ShopLine', init: 'CL', time: 'Wed 16:35',
+      id: 'finance-t1', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Wed 16:35',
       title: 'Should we buy the packing machine?',
       brief: `Operations wants an automatic packing machine. It costs <b>€20,000 today</b> and would save <b>€8,000 per year for 3 years</b> (then it is worn out). Our required return is <b>10%</b>. Give me the <b>NPV</b> and the <b>simple payback period in years</b>, and your recommendation.`,
       table: () => dataTable(['Year', 'Cash flow (€)', 'Discount factor at 10%'], [[0, -20000, '1.000'], [1, 8000, '1 / 1.1 = 0.909'], [2, 8000, '1 / 1.21 = 0.826'], [3, 8000, '1 / 1.331 = 0.751']]),
@@ -1029,7 +1029,7 @@ Debug.Print d.Count</pre>
       badHint: 'Discount each year\'s €8,000 separately before adding, and remember NPV can be negative.'
     },
     moreTasks: [
-      { id: 'finance-t2', from: 'Cristina Lupu', role: 'Finance Manager, ShopLine', init: 'CL', time: 'Tue 11:40', level: 'Harder',
+      { id: 'finance-t2', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Tue 11:40', level: 'Harder',
         title: 'Which category really makes money?',
         brief: `Sales say Electronics is our best category because it has the highest sales. I'm not sure. From the Q3 figures below, give me the <b>gross margin of Electronics in %</b> (gross profit ÷ net revenue) and the <b>total gross profit</b> of all three categories.`,
         table: () => dataTable(['Category', 'Gross sales (€)', 'Returns (€)', 'Cost of goods kept (€)'], [['Electronics', 50000, 6000, 35000], ['Home', 20000, 1000, 12000], ['Fashion', 30000, 6000, 15000]]),
@@ -1079,7 +1079,7 @@ Debug.Print d.Count</pre>
       { s: '"Do total debits equal total credits this month?"', o: ['Run a trial balance', 'Run a cohort analysis', 'Compute ROAS', 'Check the funnel'], a: 0, e: 'The first check of every close.' }
     ],
     task: {
-      id: 'acct-t1', from: 'Cristina Lupu', role: 'Finance Manager, ShopLine', init: 'CL', time: 'Mon 09:00',
+      id: 'acct-t1', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Mon 09:00',
       title: 'Close November: what did we really earn?',
       brief: `The CEO looked at the bank account and thinks November was a great month. Before the board meeting, give me November's <b>cost of goods sold</b> and the <b>accrual-based net profit</b> (before tax), using the items below.`,
       table: () => dataTable(['November item', 'Amount (€)'], [['Goods delivered and invoiced in November (€8,000 not yet paid)', '60,000'], ['Customer prepayments for December deliveries', '5,000'], ['Opening inventory (1 Nov)', '20,000'], ['Purchases of goods in November', '35,000'], ['Closing inventory from the stock count (30 Nov)', '18,000'], ['Rent paid on 1 Nov for Nov, Dec and Jan', '9,000'], ['November salaries, paid on 5 Dec', '8,000'], ['Packing machine bought 1 Nov (5-year life, no residual value)', '20,000']]),
@@ -1131,7 +1131,7 @@ Debug.Print d.Count</pre>
       { s: '"It is your second week and you do not know what \'net\' means in reports."', o: ['Ask once, then write it in your notes file', 'Guess', 'Avoid the reports', 'Ask every time you see it'], a: 0, e: 'Asking is expected; asking twice is not.' }
     ],
     task: {
-      id: 'workplace-t1', from: 'Mihai Lungu', role: 'Data Team Lead, ShopLine', init: 'ML', time: 'Mon 09:05',
+      id: 'workplace-t1', from: 'Mihai Lungu', role: 'Data Team Lead, Hristalic Corporation', init: 'ML', time: 'Mon 09:05',
       title: 'Plan your week: five requests, not enough hours',
       brief: `Welcome to your third week! Five requests came in for you. Your week has <b>40 hours</b>: 6 go to meetings and 4 to answering quick questions. Plan the week by priority and deadline. Tell me <b>how many hours you really have for tickets</b>, and <b>how many hours of work must move to next week</b> if you finish the urgent tickets first and start the low-priority one with the time left.`,
       table: () => dataTable(['Ticket', 'From', 'Deadline', 'Priority', 'Estimate'], [['A Monthly revenue report', 'CEO', 'Wed', 'high', '8 h'], ['B Black Friday target list', 'CRM manager', 'Thu', 'high', '6 h'], ['C Fix a dashboard filter', 'project manager', 'Fri', 'medium', '4 h'], ['D Top 10 customers', 'sales manager', 'Fri', 'medium', '2 h'], ['E New margin dashboard', 'finance manager', 'next month', 'low', '16 h']]),
@@ -1184,7 +1184,7 @@ Debug.Print d.Count</pre>
       { s: '"Testers need realistic data for the new checkout."', o: ['Give them masked or pseudonymised test data', 'Copy production with real names', 'Give them the admin password', 'Let them test on production'], a: 0, e: 'Test environments rarely need real identities.' }
     ],
     task: {
-      id: 'privacy-t1', from: 'Elena Rusu', role: 'CRM Manager, ShopLine', init: 'ER', time: 'Thu 10:20',
+      id: 'privacy-t1', from: 'Elena Rusu', role: 'CRM Manager, Hristalic Corporation', init: 'ER', time: 'Thu 10:20',
       title: 'Can we send this list to the marketing agency?',
       brief: `Our agency will run the Black Friday email campaign. From our 2,000 customers, I want to send them the list. Using the figures below, tell me <b>how many customers we may include</b> and <b>how many columns we should send</b> if the agency only needs to email people and pick the right offer by segment.`,
       table: () => dataTable(['Item', 'Value'], [['Customers in the CRM', '2,000'], ['Opted out of marketing emails', '140'], ['Asked for erasure (not yet removed from the CRM)', '35'], ['Columns in the CRM export', 'customer_id, name, email, phone, birth_date, city, total_spent, segment'], ['What the agency needs', 'send the email, choose the offer by segment']]),
@@ -1197,7 +1197,7 @@ Debug.Print d.Count</pre>
   },
   micro: {
     name: 'Microeconomics', color: 'var(--econ)', tag: 't-econ', num: true, logicQ: 'Which concept answers this?',
-    intro: 'How customers and firms make choices: demand and price, costs, competition and what it all means for prices at ShopLine.',
+    intro: 'How customers and firms make choices: demand and price, costs, competition and what it all means for prices at Hristalic Corporation.',
     lessons: [
       { id: 'economics-1', title: 'Supply, demand and price elasticity', sum: 'Predict what happens to sales when the price changes.' },
       { id: 'micro-2', title: 'Costs, marginal thinking and market structures', sum: 'Decide output and price by looking at the next unit, and know your competition.' },
@@ -1234,7 +1234,7 @@ Debug.Print d.Count</pre>
       { s: '"Students would buy more if it were cheaper for them."', o: ['Price discrimination (student discount)', 'Monopoly', 'Inflation', 'Sunk cost'], a: 0, e: 'Different prices for groups with different willingness to pay.' }
     ],
     task: {
-      id: 'micro-t1', from: 'Ion Bivol', role: 'Category Manager, ShopLine', init: 'IB', time: 'Tue 10:45',
+      id: 'micro-t1', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Tue 10:45',
       title: 'Should we cut the headphones price?',
       brief: `We sell <b>150</b> wireless headphones a month at <b>€80</b>. Our test week suggests that at <b>€72</b> (10% cheaper) we would sell <b>195</b> a month. What is the <b>price elasticity</b> (absolute value), and <b>by how many euros does monthly revenue change</b>?`,
       table: () => dataTable(['Scenario', 'Price (€)', 'Units per month'], [['Today', 80, 150], ['After cut', 72, 195]]),
@@ -1284,7 +1284,7 @@ Debug.Print d.Count</pre>
       { s: '"The government cut VAT on electronics. Will demand rise?"', o: ['Fiscal policy, plus price elasticity', 'Monetary policy', 'Sunk cost', 'Market share'], a: 0, e: 'A tax cut lowers prices; elasticity tells how much demand reacts.' }
     ],
     task: {
-      id: 'macro-t1', from: 'Cristina Lupu', role: 'Finance Manager, ShopLine', init: 'CL', time: 'Thu 09:20',
+      id: 'macro-t1', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Thu 09:20',
       title: 'What does a weaker leu cost us?',
       brief: `For the 2027 budget: we buy <b>€50,000</b> of goods from EU suppliers every quarter. Today 1 EUR = <b>19.5 MDL</b>. Our bank warns the leu could weaken by <b>4%</b>. Tell me the <b>quarterly cost in lei today</b>, and <b>how many extra lei per quarter</b> we would pay in that scenario.`,
       table: () => dataTable(['Item', 'Value'], [['EU purchases per quarter', '€50,000'], ['Exchange rate today', '19.5 MDL per EUR'], ['Scenario', 'leu weakens 4% → 19.5 × 1.04 = 20.28 MDL per EUR']]),
@@ -1334,7 +1334,7 @@ Debug.Print d.Count</pre>
       { s: '"Do small orders actually make us money after delivery?"', o: ['Unit economics: contribution per order', 'Market share', 'GDP per capita', 'Consumer surplus'], a: 0, e: 'Subtract per-order costs from the gross profit.' }
     ],
     task: {
-      id: 'economics-t1', from: 'Cristina Lupu', role: 'Finance Manager, ShopLine', init: 'CL', time: 'Fri 10:30',
+      id: 'economics-t1', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Fri 10:30',
       title: 'Will the headphones campaign pay off?',
       brief: `Marketing wants a one-month campaign for our new wireless headphones. Before I approve the budget, tell me <b>how many headphones we must sell to break even</b> and <b>what our contribution margin is in %</b>. The numbers are below.`,
       table: () => `<div class="tbl-wrap"><table class="data"><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody>
@@ -1351,7 +1351,7 @@ Debug.Print d.Count</pre>
       badHint: 'Split the costs into per-unit (variable) and one-off (fixed) first.'
     },
     moreTasks: [
-      { id: 'bizecon-t2', from: 'Victoria Popa', role: 'Operations Director, ShopLine', init: 'VP', time: 'Mon 10:15', level: 'Harder',
+      { id: 'bizecon-t2', from: 'Victoria Popa', role: 'Operations Director, Hristalic Corporation', init: 'VP', time: 'Mon 10:15', level: 'Harder',
         title: 'Are we losing sales to empty shelves?',
         brief: `Customers complain that items are often out of stock. For five key products over the last <b>30 days</b>, give me our <b>stock availability in %</b> (in-stock product-days ÷ all product-days) and an estimate of the <b>revenue we lost</b> on the days we had nothing to sell.`,
         table: () => dataTable(['Product', 'Units sold per day (when in stock)', 'Days out of stock', 'Price (€)'], [['Wireless headphones', 4, 6, 50], ['Electric kettle', 3, 0, 40], ['Phone case', 10, 3, 8], ['24" monitor', 2, 5, 150], ['Desk lamp', 5, 2, 20]]),
@@ -1360,7 +1360,7 @@ Debug.Print d.Count</pre>
         fields: [{ id: 'avail', label: 'Stock availability (%)', a: 89.333, tol: 0.01 }, { id: 'lost', label: 'Lost revenue (€)', a: 3140, tol: 0.5 }],
         okMsg: 'Correct! Open the model solution to see which two products to fix first.',
         badHint: 'Count product-days (5 × 30), and multiply units × days out × price for each product.' },
-      { id: 'bizecon-t3', from: 'Mihai Grosu', role: 'CEO, ShopLine', init: 'MG', time: 'Fri 17:20',
+      { id: 'bizecon-t3', from: 'Mihai Grosu', role: 'CEO, Hristalic Corporation', init: 'MG', time: 'Fri 17:20',
         title: 'Should we open a store in Ungheni?',
         brief: `We're thinking about a ninth store, in Ungheni. Opening it costs <b>€60,000</b>. We expect <b>€25,000 revenue per month</b> at our usual <b>32% gross margin</b>, and rent plus staff would cost <b>€5,000 per month</b>. Give me the <b>monthly profit</b> of the store and the <b>payback period in months</b>.`,
         table: () => dataTable(['Item', 'Value'], [['Opening cost (one-off)', '€60,000'], ['Expected revenue per month', '€25,000'], ['Gross margin', '32%'], ['Rent and staff per month', '€5,000']]),
@@ -1413,7 +1413,7 @@ Debug.Print d.Count</pre>
       { s: '"Keep the order IDs in the order they arrived."', o: ['list', 'dictionary', 'bool', 'int'], a: 0, e: 'Lists keep their order.' }
     ],
     task: {
-      id: 'pybasics-t1', from: 'Radu Ceban', role: 'Sales Specialist, ShopLine', init: 'RC', time: 'Fri 13:05',
+      id: 'pybasics-t1', from: 'Radu Ceban', role: 'Sales Specialist, Hristalic Corporation', init: 'RC', time: 'Fri 13:05',
       title: 'How much loyalty bonus do we pay?',
       brief: `I wrote my first Python script for the loyalty bonus, but I'm not sure it's right. Can you run it in your head and tell me <b>what it prints</b> for the bonus, and <b>how many orders get no bonus at all</b>?`,
       table: () => `<pre class="code">orders = [420, 85, 310, 150, 520, 95]\nbonus = 0\n\nfor amount in orders:\n    if amount >= 300:\n        bonus += amount * 0.05\n    elif amount >= 100:\n        bonus += 5\n\nprint(bonus)</pre>`,
@@ -1467,7 +1467,7 @@ Debug.Print d.Count</pre>
       { s: '"Refresh the dashboard only after the data has loaded and passed the tests."', o: ['Orchestrator DAG with dependencies', 'Two separate cron jobs at random times', 'A manual email', 'A bigger server'], a: 0, e: 'Dependencies guarantee the order.' }
     ],
     task: {
-      id: 'dataeng-t1', from: 'Diana Munteanu', role: 'Analytics Lead, ShopLine', init: 'DM', time: 'Mon 08:50',
+      id: 'dataeng-t1', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Mon 08:50',
       title: 'Clean the November extract before it loads',
       brief: `The first November extract from the shop API is below. Before we load it, apply our rules: <b>remove exact duplicate rows</b> (keep one copy), <b>reject rows with a missing or negative amount</b>, and <b>reject rows whose customer_id is not in customers</b> (we have C01 to C08). Keep all statuses. Tell me how many duplicate rows you removed, how many rows you rejected, and how many rows will load.`,
       table: () => dataTable(['order_id','order_date','customer_id','amount','status'], [
@@ -1484,7 +1484,7 @@ Debug.Print d.Count</pre>
   },
   python: {
     name: 'Python for Data', color: 'var(--py)', tag: 't-py', num: true, logicQ: 'Which pandas tool does this?',
-    intro: 'Analyse data with Python and pandas: load a table, filter it, group it and clean it. The examples use ShopLine\'s orders as a DataFrame called df.',
+    intro: 'Analyse data with Python and pandas: load a table, filter it, group it and clean it. The examples use Hristalic Corporation\'s orders as a DataFrame called df.',
     lessons: [
       { id: 'python-1', title: 'DataFrames: load, look, filter', sum: 'Read a file into a table and keep only the rows you need.' },
       { id: 'python-2', title: 'groupby and aggregation', sum: 'Summarise a table per group, like a pivot table in code.' },
@@ -1521,7 +1521,7 @@ Debug.Print d.Count</pre>
       { s: '"Some delivery times are blank. Use the typical value instead."', o: ['fillna with the median', 'dropna on the whole table', 'drop_duplicates', 'astype(str)'], a: 0, e: 'Fill gaps without losing rows.' }
     ],
     task: {
-      id: 'python-t1', from: 'Diana Munteanu', role: 'Analytics Lead, ShopLine', init: 'DM', time: 'Mon 14:15',
+      id: 'python-t1', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Mon 14:15',
       title: 'Check the category script before it goes to the board',
       brief: `A colleague wrote this script for the board report. Before I send it, run it in your head on the October orders below: what is the <b>sum for Electronics</b> and the <b>count for Home</b> in the result?`,
       table: () => `<pre class="code">import pandas as pd\n\ndf = pd.read_csv('orders.csv')\ndelivered = df[df['status'] == 'Delivered']\nby_cat = delivered.groupby('category')['amount'].agg(['sum', 'count'])\nprint(by_cat)</pre>` + ordersMini(),
@@ -1534,7 +1534,7 @@ Debug.Print d.Count</pre>
   },
   powerbi: {
     name: 'Power BI', color: 'var(--pbi)', tag: 't-pbi', num: true, logicQ: 'Which Power BI feature does this?',
-    intro: 'Build the reports managers open every morning: a clean data model, DAX measures and clear visuals, on ShopLine\'s orders.',
+    intro: 'Build the reports managers open every morning: a clean data model, DAX measures and clear visuals, on Hristalic Corporation\'s orders.',
     lessons: [
       { id: 'powerbi-1', title: 'Data model: facts, dimensions, relationships', sum: 'Connect tables the right way before you build any chart.' },
       { id: 'powerbi-2', title: 'DAX measures and CALCULATE', sum: 'Write the formulas behind every number on a report.' },
@@ -1571,7 +1571,7 @@ Debug.Print d.Count</pre>
       { s: '"Total revenue on every row so I can calculate each city\'s share."', o: ['CALCULATE with ALL', 'SUM only', 'COUNTROWS', 'A calculated column with text'], a: 0, e: 'ALL removes the city filter for the denominator.' }
     ],
     task: {
-      id: 'powerbi-t1', from: 'Ana Rotaru', role: 'Head of Sales, ShopLine', init: 'AR', time: 'Wed 09:40',
+      id: 'powerbi-t1', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Wed 09:40',
       title: 'Add a return-rate KPI to the sales dashboard',
       brief: `I want a new KPI card: <b>return rate by value</b> = amount of Returned orders ÷ amount of all orders (any status). Please write the DAX measure and tell me <b>the returned amount</b> and <b>the return rate in %</b> it will show for October, so I can check the card.`,
       table: () => ordersMini(),
@@ -1621,7 +1621,7 @@ Debug.Print d.Count</pre>
       { s: '"Running total of revenue through the month."', o: ['Table calculation (running total)', 'FIXED LOD', 'Parameter', 'Data blend'], a: 0, e: 'Quick table calculation → Running Total.' }
     ],
     task: {
-      id: 'tableau-t1', from: 'Marcel Ungureanu', role: 'Marketing Lead, ShopLine', init: 'MU', time: 'Thu 11:25',
+      id: 'tableau-t1', from: 'Marcel Ungureanu', role: 'Marketing Lead, Hristalic Corporation', init: 'MU', time: 'Thu 11:25',
       title: 'Numbers for the customer-value dashboard',
       brief: `I'm building a Tableau dashboard for the November campaign. Before I publish it, tell me two numbers so I can check my calculations (Delivered orders only): the <b>average order value in Orhei</b>, and <b>how many customers spent more than €300 in total</b> (use a FIXED LOD on customer).`,
       table: () => ordersMiniCust(),
@@ -1702,7 +1702,7 @@ Debug.Print d.Count</pre>
       { s: "\"Where do visitors go after the home page: product page, search, or leave?\"", o: ["Sankey diagram (or a funnel)", "Scatter plot", "Histogram", "KPI card"], a: 0, e: "Flows between stages." }
     ],
     task: {
-      id: 'dataviz-t1', from: 'Ana Cebotari', role: 'Head of Sales, ShopLine', init: 'AC', time: 'Mon 09:10',
+      id: 'dataviz-t1', from: 'Ana Cebotari', role: 'Head of Sales, Hristalic Corporation', init: 'AC', time: 'Mon 09:10',
       title: 'Pick the charts for the monthly report',
       brief: `Hi! I'm putting together the October report for the board and I have four questions on the slides. For each one, tell me <b>which chart</b> to use. Also tell me the <b>return rate</b> to put on the KPI card (returned amount ÷ all orders placed, in %).`,
       table: () => `<ol class="small" style="margin:0 0 10px;padding-left:1.2em"><li>How did revenue change month by month from May to October?</li><li>Which city brought the most revenue in October?</li><li>How did €2,535 of orders placed become €2,150 of revenue?</li><li>Are we close to the revenue target in each city?</li></ol>${ordersMini()}`,
@@ -1719,7 +1719,7 @@ Debug.Print d.Count</pre>
       badHint: 'Name the kind of each question first: over time, compare, start → end, or against target.'
     },
     moreTasks: [
-      { id: 'dataviz-t2', from: 'Pavel Grosu', role: 'Regional Manager, ShopLine', init: 'PG', time: 'Tue 14:30', level: 'Harder',
+      { id: 'dataviz-t2', from: 'Pavel Grosu', role: 'Regional Manager, Hristalic Corporation', init: 'PG', time: 'Tue 14:30', level: 'Harder',
         title: 'Why does Cahul look empty?',
         brief: `The dashboard bar chart of delivered revenue by city makes Cahul look almost empty, and my team is upset. The axis starts at €400. Tell me: <b>how many times taller</b> Chisinau's bar looks than Cahul's on that chart, how many times bigger Chisinau's revenue <b>really</b> is (two decimals), and <b>what the fix</b> is.`,
       table: () => `<p class="small muted">Delivered revenue by city, October: Chisinau €680, Orhei €590, Balti €475, Cahul €405. The value axis runs from €400 to €700.</p>${ordersMini()}`,
@@ -1728,7 +1728,7 @@ Debug.Print d.Count</pre>
         fields: [{ id: 'look', label: 'Looks taller (times)', a: 56, tol: 0.01 }, { id: 'real', label: 'Really bigger (times)', a: 1.68, tol: 0.01 }, { id: 'fix', label: 'The fix', o: ['Start the value axis at 0', 'Make the chart 3D', 'Give each bar its own colour', 'Turn it into a pie chart'], a: 0 }],
         okMsg: 'Correct! 56 times on screen, 1.68 times in reality. Bars must start at 0.',
         badHint: 'Subtract 400 from each value to get what the eye sees, then compare with the real values.' },
-      { id: 'dataviz-t3', from: 'Marina Ceban', role: 'Finance Analyst, ShopLine', init: 'MC', time: 'Thu 10:05', level: 'Harder',
+      { id: 'dataviz-t3', from: 'Marina Ceban', role: 'Finance Analyst, Hristalic Corporation', init: 'MC', time: 'Thu 10:05', level: 'Harder',
         title: 'Is the average order really €211?',
         brief: `The board slide says "the typical order is €211" (the average of October's 12 orders). I'm not sure that describes a typical order. Please build a <b>histogram</b> with bins of €100 (0–99, 100–199, …) and tell me <b>how many orders fall in the biggest bin</b>, the <b>median</b> order amount, and which number describes a typical order better.`,
         table: () => ordersMini(),
@@ -1781,7 +1781,7 @@ Debug.Print d.Count</pre>
       { id: 'datathink-9', title: 'Deviations at work: when is a difference worth investigating?', sum: 'Tolerance thresholds, materiality, and when to dig deeper or move on.',
         before: { k: 'math', i: 0, why: 'Standard deviation (how far values usually sit from the average) is the statistical base, explained in Math. This lesson is about the practical side: which differences matter at work.' } },
       { id: 'datathink-ab', title: 'A/B testing: compare two versions fairly', sum: 'Show two versions to two random groups at the same time, measure one agreed number, and check whether the difference is real or luck.' },
-      { id: 'datathink-abproj', bonus: true, title: 'Bonus: an A/B test in a real project, step by step', sum: 'A full ShopLine example, from the business question to the decision, plus other places where A/B tests are used at work.' },
+      { id: 'datathink-abproj', bonus: true, title: 'Bonus: an A/B test in a real project, step by step', sum: 'A full Hristalic Corporation example, from the business question to the decision, plus other places where A/B tests are used at work.' },
       { id: 'datathink-10', title: 'Aggregation: from many rows to one number', sum: 'What aggregating means, choosing the level, and which numbers you may add up.' },
       { id: 'datathink-rates', title: 'Rates and shares: a part of which whole?', sum: 'A percentage is a part divided by a whole. Choosing the whole decides what the number means.' },
       { id: 'datathink-kpi', title: 'Metrics part 1: metrics and KPIs', sum: 'What a metric is, when it becomes a KPI, and the five things every metric needs written down.' },
@@ -1823,7 +1823,7 @@ Debug.Print d.Count</pre>
       { s: '"The manager asks: how are we doing?"', o: ['Turn it into a metric, a period and a comparison', 'Send every table you have', 'Answer "fine"', 'Build a dashboard first'], a: 0, e: 'For example: net revenue this month vs last month.' }
     ],
     task: {
-      id: 'datathink-t1', from: 'Diana Munteanu', role: 'Analytics Lead, ShopLine', init: 'DM', time: 'Tue 09:05',
+      id: 'datathink-t1', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Tue 09:05',
       title: 'Why don\'t our AOV numbers match?',
       brief: `Two juniors calculated the average order value for the same day and got €80 and €160. Using the order lines below, tell me the correct <b>net revenue</b> (Delivered only) and the correct <b>AOV</b>, so I can explain who made the mistake.`,
       table: () => dataTable(['order_id', 'line', 'product', 'line_amount (€)', 'status'], [[2001, 1, 'Headphones', 120, 'Delivered'], [2001, 2, 'USB cable ×2', 20, 'Delivered'], [2002, 1, 'Kettle', 60, 'Delivered'], [2003, 1, 'Jacket', 150, 'Returned'], [2004, 1, 'Monitor', 240, 'Delivered'], [2004, 2, 'Mouse', 25, 'Delivered'], [2004, 3, 'Mouse pad', 15, 'Delivered']]),
@@ -1873,7 +1873,7 @@ Debug.Print d.Count</pre>
       { s: '"The CEO wants it in their inbox every Monday."', o: ['Scheduled email delivery', 'Download a PDF each week', 'A new data source', 'Calculated field'], a: 0, e: 'Set it once, it runs itself.' }
     ],
     task: {
-      id: 'looker-t1', from: 'Ana Rotaru', role: 'Head of Sales, ShopLine', init: 'AR', time: 'Thu 08:45',
+      id: 'looker-t1', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Thu 08:45',
       title: 'Check the store dashboard before I share it',
       brief: `My new Looker Studio dashboard shows an <b>"All stores AOV" of €108.75</b>, but it feels low. Using the November figures below, tell me the correct <b>overall AOV</b> and <b>Chisinau Mall's share of revenue in %</b>, so I can fix the tiles before the meeting.`,
       table: () => dataTable(['Store', 'Orders', 'Revenue (€)', 'AOV on dashboard (€)'], [['Chisinau Mall', 120, 18000, 150], ['Balti Centre', 60, 6600, 110], ['Cahul', 40, 3800, 95], ['Orhei', 30, 2400, 80]]),

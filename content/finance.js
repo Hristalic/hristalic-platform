@@ -7,7 +7,7 @@ addContent('finance', {
       body: `<p>The <b>income statement</b> (profit and loss) shows revenue minus costs over a period. The <b>balance sheet</b> shows what the company owns (assets) and owes (liabilities) on one day, and equity is the rest. The <b>cash flow statement</b> shows real cash in and out.</p>
 <p>A company can be profitable and still run out of cash, for example when customers pay late or stock piles up.</p>`,
       syntax: `Revenue\n− Cost of goods sold (COGS)\n= Gross profit\n− Operating expenses (salaries, rent, marketing)\n= Operating profit (EBIT)\n\nAssets = Liabilities + Equity`,
-      tryq: { q: 'ShopLine\'s year: revenue €200,000, cost of goods sold €120,000, operating expenses €50,000. What is the operating profit (€)?', a: 30000, tol: 0.5, e: '200,000 − 120,000 = 80,000 gross profit; 80,000 − 50,000 = €30,000.' },
+      tryq: { q: 'Hristalic Corporation\'s year: revenue €200,000, cost of goods sold €120,000, operating expenses €50,000. What is the operating profit (€)?', a: 30000, tol: 0.5, e: '200,000 − 120,000 = 80,000 gross profit; 80,000 − 50,000 = €30,000.' },
       quiz: [
           { q: 'Which statement shows assets and liabilities on one date?', o: ['Balance sheet', 'Income statement', 'Cash flow statement', 'Budget'], a: 0, e: 'A snapshot of one day.' },
           { q: 'Assets €500k, liabilities €300k. Equity is…', o: ['€200k', '€800k', '€300k', '€500k'], a: 0, e: 'Equity = assets − liabilities.' },
@@ -18,7 +18,7 @@ addContent('finance', {
       body: `<p><b>Profitability:</b> gross margin, net margin, ROE (net profit ÷ equity). <b>Liquidity:</b> current ratio = current assets ÷ current liabilities; above 1 means short-term bills can be covered. <b>Leverage:</b> debt-to-equity.</p>
 <p>A ratio alone means little. Compare it with last year, the budget or competitors.</p>`,
       syntax: `gross margin  = gross profit / revenue\nnet margin    = net profit / revenue\nROE           = net profit / equity\ncurrent ratio = current assets / current liabilities\ndebt/equity   = total debt / equity`,
-      tryq: { q: 'ShopLine has current assets of €90,000 and current liabilities of €60,000. What is the current ratio?', a: 1.5, tol: 0.01, e: '90,000 / 60,000 = 1.5: short-term debts are covered 1.5 times.' },
+      tryq: { q: 'Hristalic Corporation has current assets of €90,000 and current liabilities of €60,000. What is the current ratio?', a: 1.5, tol: 0.01, e: '90,000 / 60,000 = 1.5: short-term debts are covered 1.5 times.' },
       quiz: [
           { q: 'Net profit €20k, equity €100k. ROE is…', o: ['20%', '5%', '€120k', '80%'], a: 0, e: '20 / 100 = 20%.' },
           { q: 'A current ratio of 0.7 suggests…', o: ['Possible trouble paying short-term bills', 'Very strong liquidity', 'High profit', 'No debt'], a: 0, e: 'Current liabilities exceed current assets.' },

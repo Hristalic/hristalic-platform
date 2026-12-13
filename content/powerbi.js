@@ -20,7 +20,7 @@ addContent('powerbi', {
 <p><code>CALCULATE</code> changes the filter for one calculation: <code>CALCULATE([Revenue], orders[status] = "Delivered")</code>.</p>
 <p>Use <code>DIVIDE(a, b)</code> instead of <code>a / b</code>: it returns blank instead of an error when b is 0.</p>`,
       syntax: `Revenue           = SUM(orders[amount])\nDelivered Revenue = CALCULATE([Revenue], orders[status] = "Delivered")\nShare Delivered   = DIVIDE([Delivered Revenue], [Revenue])`,
-      tryq: { q: 'A card visual shows Delivered Revenue = CALCULATE(SUM(orders[amount]), orders[status] = "Delivered") with no other filters. What number does the card show for ShopLine\'s October?', a: 2150, tol: 0.01, e: 'The delivered orders add up to €2,150.' },
+      tryq: { q: 'A card visual shows Delivered Revenue = CALCULATE(SUM(orders[amount]), orders[status] = "Delivered") with no other filters. What number does the card show for Hristalic Corporation\'s October?', a: 2150, tol: 0.01, e: 'The delivered orders add up to €2,150.' },
       quiz: [
           { q: 'Measure or calculated column: which one is computed for the current filters of a visual?', o: ['Measure', 'Calculated column', 'Both, always', 'Neither'], a: 0, e: 'Columns are computed once per row at refresh.' },
           { q: 'Why DIVIDE instead of "/"?', o: ['It handles division by zero safely', 'It is faster to type', 'It rounds automatically', 'It only works on whole numbers'], a: 0, e: 'DIVIDE(a, b) returns blank when b is 0.' },

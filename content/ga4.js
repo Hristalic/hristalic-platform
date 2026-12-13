@@ -5,12 +5,12 @@ addContent('ga4', {
   lessons: {
     'ga4-1': {
       body: `<p><b>Google Analytics 4 (GA4)</b> is Google's free tool for measuring websites and apps. A small piece of code (the <b>Google tag</b>, often added through <b>Google Tag Manager</b>) runs in the visitor's browser and sends every action to Google.</p>
-<ul><li><b>Property:</b> one GA4 "account space" for a business, e.g. ShopLine. Reports, users and settings live here.</li>
+<ul><li><b>Property:</b> one GA4 "account space" for a business, e.g. Hristalic Corporation. Reports, users and settings live here.</li>
 <li><b>Data stream:</b> one source sending data into the property: the website, the Android app, the iOS app. One property can combine them, so a person using site and app can be followed across both.</li>
 <li><b>Event:</b> <b>everything</b> in GA4 is an event: a page view (<code>page_view</code>), a scroll, a click, an add to cart (<code>add_to_cart</code>), a purchase (<code>purchase</code>). Each event carries <b>parameters</b> with details: page address, product id, value, currency.</li></ul>
 <p>This is different from the old Universal Analytics (switched off in 2023), which was built around sessions and page views. In GA4 a session is simply a group of events from one visit.</p>
 <p><b>What analysts do with it:</b> answer "where do visitors come from, what do they do, where do they leave, which campaigns bring buyers", check that tracking works, and export raw events to BigQuery for deeper analysis.</p>`,
-      syntax: `Property        ShopLine (all data, reports, settings)\n Data streams   Web: shopline.md · App: Android · App: iOS\n  Events        page_view · scroll · add_to_cart · begin_checkout · purchase\n   Parameters   page_location · item_id · value · currency\n\nevent = what happened · parameter = details about it`,
+      syntax: `Property        Hristalic Corporation (all data, reports, settings)\n Data streams   Web: shopline.md · App: Android · App: iOS\n  Events        page_view · scroll · add_to_cart · begin_checkout · purchase\n   Parameters   page_location · item_id · value · currency\n\nevent = what happened · parameter = details about it`,
       tryq: { q: 'A visitor opens the home page, views 2 product pages, adds 1 product to the cart and buys it. Counting page_view, add_to_cart and purchase events only, how many events were sent?', a: 5, tol: 0.01, e: '3 page_view (home + 2 products) + 1 add_to_cart + 1 purchase = 5.' },
       quiz: [
           { q: 'In GA4, a page view is…', o: ['An event called page_view', 'A session', 'A property', 'A data stream'], a: 0, e: 'Everything is an event.' },

@@ -19,7 +19,7 @@ addContent('tableau', {
 <p>Ratios need care: <code>SUM([Returned]) / SUM([Total])</code> (aggregate first) is not the same as <code>SUM([Returned] / [Total])</code> (row by row, then add).</p>
 <p><b>Table calculations</b> run on the numbers in the view: running total, percent of total, rank.</p>`,
       syntax: `Order Size  = IF [Amount] >= 300 THEN "Large" ELSE "Small" END\nReturn Rate = SUM(IF [Status] = "Returned" THEN [Amount] END) / SUM([Amount])\nRunning Sum = RUNNING_SUM(SUM([Amount]))        (table calculation)`,
-      tryq: { q: 'With Order Size = IF [Amount] >= 300 THEN "Large" ELSE "Small" END, how many of ShopLine\'s 12 orders are "Large"? (Amounts: 420, 85, 60, 310, 45, 150, 520, 95, 280, 390, 70, 110.)', a: 4, tol: 0.01, e: '420, 310, 520 and 390. 280 is just below 300.' },
+      tryq: { q: 'With Order Size = IF [Amount] >= 300 THEN "Large" ELSE "Small" END, how many of Hristalic Corporation\'s 12 orders are "Large"? (Amounts: 420, 85, 60, 310, 45, 150, 520, 95, 280, 390, 70, 110.)', a: 4, tol: 0.01, e: '420, 310, 520 and 390. 280 is just below 300.' },
       quiz: [
           { q: 'Every IF in Tableau ends with…', o: ['END', 'ENDIF', ')', 'STOP'], a: 0, e: 'IF … THEN … ELSE … END.' },
           { q: 'ZN([Sales]) does what?', o: ['Turns NULL into 0', 'Rounds to zero decimals', 'Counts zeros', 'Removes the field'], a: 0, e: 'Zero if Null.' },

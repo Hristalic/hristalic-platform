@@ -62,7 +62,7 @@ function viewTerms() {
 <p class="lede">Hristalic is a free practice platform, still a prototype. Use it to learn, be fair to others, and keep your password safe.</p>
 
 <h2>The service</h2>
-<p>Hristalic gives lessons, tests and practice tasks that imitate real workplace work. All company data in the tasks (such as ShopLine) is made up. Hristalic is free during the prototype and may change, pause or stop at any time.</p>
+<p>Hristalic gives lessons, tests and practice tasks that imitate real workplace work. All company data in the tasks (such as Hristalic Corporation) is made up. Hristalic is free during the prototype and may change, pause or stop at any time.</p>
 
 <h2>Your account</h2>
 <ul>

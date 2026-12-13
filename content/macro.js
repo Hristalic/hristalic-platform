@@ -20,7 +20,7 @@ addContent('macro', {
 <p><b>Nominal</b> figures are in today's money. <b>Real</b> figures remove inflation. If revenue grew 12% but prices rose 5%, the shop really grew by about 7%.</p>
 <p><b>At work:</b> year-on-year reports can look great in nominal terms while real sales are flat. Good analysts say which one they show.</p>`,
       syntax: `real growth ≈ nominal growth − inflation        (quick rule)\nreal growth = (1 + nominal) / (1 + inflation) − 1   (exact)`,
-      tryq: { q: 'ShopLine\'s revenue grew 12% this year. Inflation was 5%. Using the quick rule, what was real growth in %?', a: 7, tol: 0.35, e: '12 − 5 = 7%. The exact formula gives 1.12 / 1.05 − 1 = 6.67%.' },
+      tryq: { q: 'Hristalic Corporation\'s revenue grew 12% this year. Inflation was 5%. Using the quick rule, what was real growth in %?', a: 7, tol: 0.35, e: '12 − 5 = 7%. The exact formula gives 1.12 / 1.05 − 1 = 6.67%.' },
       quiz: [
           { q: 'Sales grew 8% while inflation was 9%. In real terms sales…', o: ['Fell by about 1%', 'Grew by 17%', 'Grew by 8%', 'Did not change'], a: 0, e: '8 − 9 = −1%.' },
           { q: 'Inflation is usually measured with…', o: ['The consumer price index (CPI)', 'The unemployment rate', 'The stock market index', 'GDP per capita'], a: 0, e: 'CPI tracks the price of a typical basket of goods.' },
@@ -31,7 +31,7 @@ addContent('macro', {
       body: `<p>The <b>central bank</b> sets the base interest rate (<b>monetary policy</b>). Higher rates make loans dearer, cool spending and bring inflation down. The <b>government</b> uses taxes and spending (<b>fiscal policy</b>).</p>
 <p>The <b>exchange rate</b> is the price of one currency in another. If the leu weakens against the euro, goods bought from EU suppliers cost more lei, and exports become cheaper for foreigners.</p>`,
       syntax: `cost in lei = cost in euros × MDL per EUR\nleu weakens  → imports dearer, exports cheaper\nrates rise   → credit dearer, spending slows, inflation falls`,
-      tryq: { q: '1 EUR = 19.5 MDL. ShopLine buys a €400 tablet from an EU supplier. What does it cost in lei?', a: 7800, tol: 0.5, e: '400 × 19.5 = 7,800 lei.' },
+      tryq: { q: '1 EUR = 19.5 MDL. Hristalic Corporation buys a €400 tablet from an EU supplier. What does it cost in lei?', a: 7800, tol: 0.5, e: '400 × 19.5 = 7,800 lei.' },
       quiz: [
           { q: 'The central bank raises the base rate. Sales bought on credit will probably…', o: ['Fall', 'Rise', 'Not change', 'Double'], a: 0, e: 'Instalment loans get more expensive.' },
           { q: 'The government cuts VAT. This is…', o: ['Fiscal policy', 'Monetary policy', 'Exchange rate policy', 'Marketing'], a: 0, e: 'Taxes and spending are fiscal.' },
@@ -43,8 +43,8 @@ addContent('macro', {
     'macro-1': { code: `Country X: GDP 120 bn last year → 126 bn this year, population 3 million\n\ngrowth % = (126 − 120) / 120 × 100\nGDP per capita = 126,000,000,000 / 3,000,000`, out: `growth = 5%\nGDP per capita = €42,000`,
     why: `<p>The economy produced 5% more than last year. Dividing by the population shows the average output per person, which is better for comparing countries of different sizes.</p><p>If prices also rose 5%, real growth would be close to zero (next lesson).</p>` },
     'economics-3': { code: `Revenue grew 8%. Inflation was 10%.\n\nquick rule: 8% − 10%\nexact:      1.08 / 1.10 − 1`, out: `quick rule ≈ −2%\nexact       ≈ −1.8%`,
-    why: `<p>Revenue went up in euros, but prices rose faster, so ShopLine actually sold <b>less</b> in real terms. A manager who reads "+8%" as good news is misled.</p><p>When inflation is high, always compare growth with inflation before calling it growth.</p>` },
+    why: `<p>Revenue went up in euros, but prices rose faster, so Hristalic Corporation actually sold <b>less</b> in real terms. A manager who reads "+8%" as good news is misled.</p><p>When inflation is high, always compare growth with inflation before calling it growth.</p>` },
     'macro-3': { code: `Laptop from an EU supplier: €600\nJanuary: 1 EUR = 19.0 MDL   ·   June: 1 EUR = 20.0 MDL\n\ncost in lei = 600 × rate`, out: `January: 11,400 lei\nJune:    12,000 lei  (+600 lei, +5.3%)`,
-    why: `<p>The supplier's euro price did not change, but the leu weakened, so the same laptop costs ShopLine 600 lei more. Either the shop raises its price or its margin shrinks.</p><p>This is why importers watch the exchange rate and the central bank's interest rate decisions.</p>` }
+    why: `<p>The supplier's euro price did not change, but the leu weakened, so the same laptop costs Hristalic Corporation 600 lei more. Either the shop raises its price or its margin shrinks.</p><p>This is why importers watch the exchange rate and the central bank's interest rate decisions.</p>` }
   }
 });

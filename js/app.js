@@ -1,5 +1,5 @@
 /* Hristalic: pages (views), level check, lessons, admin, router and actions. */
-/* ---------------- SQL drills (interview-style, rewritten for ShopLine) ---------------- */
+/* ---------------- SQL drills (interview-style, rewritten for Hristalic Corporation) ---------------- */
 const DRILLS = [
   { id: 'd01', topic: 'Filtering & aggregation', q: 'List the employees who earn more than the company\'s average salary. Show name and salary.',
     tip: 'Compare each salary with a subquery that returns one number.', sol: `SELECT name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);` },
@@ -17,7 +17,7 @@ const DRILLS = [
     tip: 'Look for products with no row in order_items: NOT EXISTS or LEFT JOIN … IS NULL.', sol: `SELECT p.name\nFROM products p\nWHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.product_id);` },
   { id: 'd08', topic: 'Subqueries & NOT EXISTS', q: 'Which customers have never had a Delivered order? Show the customer name.',
     tip: 'Customers can have orders that were all returned or cancelled.', sol: `SELECT c.name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.customer_id AND o.status = 'Delivered'\n);` },
-  { id: 'd09', topic: 'Ranking & Nth value', q: 'What is the second highest salary at ShopLine? Two people with the same salary count as one value. Return one number.',
+  { id: 'd09', topic: 'Ranking & Nth value', q: 'What is the second highest salary at Hristalic Corporation? Two people with the same salary count as one value. Return one number.',
     tip: 'The highest salary below the maximum. Or DENSE_RANK() = 2.', sol: `SELECT MAX(salary) AS second_highest\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);` },
   { id: 'd10', topic: 'Ranking & Nth value', q: 'Top 2 salaries in each department. Show department, name and salary. If two people tie, show both.',
     tip: 'DENSE_RANK() OVER (PARTITION BY … ORDER BY … DESC), then keep rank <= 2.', sol: `SELECT department, name, salary\nFROM (\n  SELECT department, name, salary,\n         DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS rnk\n  FROM employees\n) ranked\nWHERE rnk <= 2;` },
@@ -59,7 +59,7 @@ function drillList() {
 function drillSection() {
   const done = DRILLS.filter(d => P.drills[d.id]).length;
   return `<section class="stack" style="--tc:var(--sql)">
-  <div class="row" style="justify-content:space-between"><div class="stack" style="gap:4px"><h2>SQL drills</h2><p class="muted">Interview-style questions on ShopLine's tables, grouped by topic. Column names don't matter; the columns and rows must.</p></div><span class="pill">${done} of ${DRILLS.length} solved</span></div>
+  <div class="row" style="justify-content:space-between"><div class="stack" style="gap:4px"><h2>SQL drills</h2><p class="muted">Interview-style questions on Hristalic Corporation's tables, grouped by topic. Column names don't matter; the columns and rows must.</p></div><span class="pill">${done} of ${DRILLS.length} solved</span></div>
   <div class="row"><label for="drill-topic" class="small"><b>Topic</b></label>
     <select id="drill-topic" class="numans" style="width:auto">${DRILL_TOPICS.map(tp => `<option ${tp === drillTopic ? 'selected' : ''}>${esc(tp)}</option>`).join('')}</select></div>
   <div class="grid2" id="drills">${drillList()}</div>
@@ -219,7 +219,7 @@ function viewHome() {
   <div><b class="home-n">3</b><div><strong>Solve real tasks</strong><span>Requests from managers at a fictional online shop.</span></div></div>
 </section>
 <div class="home-actions"><a class="btn btn-big" href="#check">Check my level · 3 min</a><a class="btn btn-big ghost" href="#learn">Browse lessons</a></div>
-<p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
+<p class="footer-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
 ${homeWorkplace(tk)}`;
 }
 
@@ -277,42 +277,28 @@ function homeGreeting() {
 /* Welcome back, right half: the work side. Shows the next open task and how many tasks are done,
    so it also reminds the learner of work they left. The full work laptop view is being built (Dec 2026). */
 function homeWorkCard() {
-  const all = Object.keys(TRACKS).flatMap(k => (TRACKS[k].tasks || []).map((t, i) => ({ k, i, t })));
-  const done = all.filter(x => P.tasks[x.t.id]).length, next = all.find(x => !P.tasks[x.t.id]);
-  const pct = all.length ? Math.round(done / all.length * 100) : 0;
-  if (!next) return `<div class="card back-main back-work"><span class="eyebrow">Your work laptop</span><h2>All tasks done.</h2><p class="muted">New ShopLine tasks are on the way.</p></div>`;
-  const first = (next.t.from || '').split(' ')[0], dept = (next.t.role || '').split(',')[0];
+  const all = LT_TASKS, done = all.filter(t => (ltState(t.id) || {}).status === 'done').length;
+  const busy = ltOpen()[0], fresh = ltArrived().find(t => !ltState(t.id)), next = busy || fresh;
+  const pct = Math.round(done / all.length * 100);
+  if (!next) return `<div class="card back-main back-work"><span class="eyebrow">Your work laptop</span><h2>All tasks done.</h2><p class="muted">New tasks are on the way.</p><div class="row"><a class="btn btn-big ghost" href="#laptop">Open my work laptop →</a></div></div>`;
   return `<div class="card back-main back-work">
-    <span class="eyebrow">${done ? 'Back to work' : 'Your work laptop'}</span>
-    <h2>${esc(next.t.title)}</h2>
-    <p class="muted">${esc(first)} (${esc(dept)}) is waiting for this task.</p>
+    <span class="eyebrow">${busy ? 'Back to work' : 'New task in your mail'}</span>
+    <h2>${esc(next.title)}</h2>
+    <p class="muted">${busy ? `${esc(next.first)} (${esc(next.role)}) is waiting for this task.` : `${esc(next.first)} (${esc(next.role)}) sent you a new task.`}</p>
     <div class="back-bar" role="img" aria-label="${done} of ${all.length} tasks done"><i style="width:${pct}%"></i></div>
-    <span class="small muted">${done}/${all.length} tasks done at ShopLine</span>
-    <div class="row"><button class="btn btn-big" data-act="open-task" data-k="${next.k}" data-i="${next.i}">${done ? 'Continue working' : 'Start working'} →</button></div>
+    <span class="small muted">${done}/${all.length} tasks done at Hristalic Corporation</span>
+    <div class="row"><a class="btn btn-big" href="#laptop">${busy ? 'Continue working' : 'Open my work laptop'} →</a></div>
   </div>`;
 }
 
 /* Workplace inbox card on the home page. Visitors: can read one sample task (DEMO_TASK); solving needs an account.
    Logged-in learners: their next open task and a door to the Job simulator ("work laptop", a full laptop view is planned). */
-function homeWorkplace(demo) {
-  const all = Object.keys(TRACKS).flatMap(k => (TRACKS[k].tasks || []).map((t, i) => ({ k, i, t })));
-  const open = all.filter(x => !P.tasks[x.t.id]);
-  const logged = hasAccount();
-  const next = logged ? (open.find(x => x.t.id === demo.id) || open[0]) : all.find(x => x.t.id === demo.id);
-  const first = (next && next.t.from || '').split(' ')[0], dept = next ? next.t.role.split(',')[0] : '';
-  const msg = next ? `<div class="wp-msg">
-      <img class="wp-ada" src="img/mascot-happy.jpg" alt="" width="40" height="40">
-      <div><div class="wp-from"><b>Ada</b><span class="meta">your guide</span></div>
-      <p class="wp-text">${logged ? 'Your next task is ready.' : 'Welcome! Your first task is ready.'} ${esc(first)} (${esc(dept)}) asks: <b>${esc(next.t.title)}</b></p></div></div>` : '<p class="small muted">All tasks are done. New ones are on the way.</p>';
-  const head = `<div class="wp-head"><span aria-hidden="true">✉</span><b>Your workplace</b><span class="meta">ShopLine office</span>
-      <span class="pill wp-count">${logged ? `${open.length} open tasks` : '1 new message'}</span></div>`;
-  const actions = logged
-    ? `<div class="wp-actions"><a class="btn" href="#jobs">Open your work laptop →</a>${next ? `<button class="link-btn" data-act="open-task" data-k="${next.k}" data-i="${next.i}">Open this task</button>` : ''}</div>`
-    : `<div class="wp-actions"><button class="btn" data-act="open-task" data-k="${DEMO_TASK.k}" data-i="${DEMO_TASK.i}">Read the task →</button><span class="small muted">Free account needed to solve it</span></div>`;
+function homeWorkplace() {
+  const logged = hasAccount(), n = logged ? ltOpen().length : 0, news = ltUnread();
+  const dot = logged ? (n || news) : 1;
   const laptop = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>';
   return `<div class="wp-dock">
-  <div class="brief home-task" id="wp-panel" aria-label="Your workplace inbox" hidden>${head}${msg}${actions}</div>
-  <button class="wp-launch" data-act="wp-toggle" aria-expanded="false" aria-controls="wp-panel">${laptop}<span>${logged ? 'My work laptop' : 'Turn on your work laptop'}</span><b class="wp-dot">${logged ? open.length : 1}</b></button>
+  <a class="wp-launch" href="#laptop" aria-label="${logged ? 'My work laptop' : 'Turn on your work laptop'}${dot ? `, ${n ? n + ' tasks in progress' : dot + ' new'}` : ''}">${laptop}<span>${logged ? 'My work laptop' : 'Turn on your work laptop'}</span>${dot ? `<b class="wp-dot">${dot}</b>` : ''}</a>
 </div>`;
 }
 
@@ -850,7 +836,7 @@ function quizBlock(qs, prefix) {
 }
 
 /* Worked examples per lesson (step 3). They live in content/<subject>.js under examples and are added here when the subject loads.
-   On SQL subjects the result is calculated live on the ShopLine data. */
+   On SQL subjects the result is calculated live on the Hristalic Corporation data. */
 const EX = {};
 
 const USE = {
@@ -1408,7 +1394,7 @@ function jobTaskSection(k, ti, demo) {
   ${demo ? gateCard('Solve this task with a free account', 'Anyone can read the task. To write your query, check your answer and save your progress, log in or create a free account. It takes a minute: just a username and a password.') : `<div class="card">${work}<div id="task-out" aria-live="polite"></div>
     <details id="sol" ${solved ? '' : 'hidden'}><summary>Model solution</summary><pre class="code" style="white-space:pre-wrap">${esc(tk.solution)}</pre></details>
   </div>`}
-  ${demo ? '<p class="small muted">ShopLine is a fictional online shop and all data is made up.</p>' : '<p class="small muted">More ShopLine tasks are on the way.</p>'}
+  ${demo ? '<p class="small muted">Hristalic Corporation is a fictional company and all data is made up.</p>' : '<p class="small muted">More Hristalic Corporation tasks are on the way.</p>'}
 </section>`;
 }
 function workHtml(k, tk) {
@@ -1649,11 +1635,13 @@ function route() {
   else if (h === 'check') { nav = 'home'; html = viewCheckPick(); }
   else if (/^check\d+$/.test(h)) { nav = 'home'; html = viewCheck(+h.slice(5)); }
   else if (/^role\d+$/.test(h)) { nav = 'jobs'; html = viewCat('jobs', +h.slice(4)); }
+  else if (h === 'laptop') { nav = 'jobs'; html = viewLaptop(); }
   else html = viewHome();
   if (nav === 'foundations' || nav === 'tools') nav = 'learn';
   app.innerHTML = html;
-  /* Phones: the work laptop button shows its full text for 4 seconds, then shrinks to a round icon (tap opens the inbox). */
-  const dk = app.querySelector('.wp-dock'); if (dk) setTimeout(() => { if (dk.querySelector('#wp-panel').hidden) dk.classList.add('wp-compact'); }, 4000);
+  if (h === 'laptop') ltMount(); else document.body.classList.remove('lt-on');
+  /* Phones: the work laptop button shows its full text for 4 seconds, then shrinks to a round icon (tap opens the laptop). */
+  const dk = app.querySelector('.wp-dock'); if (dk) setTimeout(() => dk.classList.add('wp-compact'), 4000);
   if (app.querySelector('[data-exsql]')) fillExamples();
   const cs = app.querySelector('#cat-search'); if (cs && cs.value) cs.dispatchEvent(new Event('input', { bubbles: true }));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === nav));
@@ -1684,7 +1672,6 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, [k] = (location.hash || '#home').slice(1).split('-'), t = TRACKS[k];
-  if (act === 'wp-toggle') { const pnl = $('#wp-panel'), on = pnl.hidden; pnl.hidden = !on; b.setAttribute('aria-expanded', String(on)); b.closest('.wp-dock').classList.toggle('wp-compact', !on); return; }
   if (act === 'open-task') { scrollToTask = true; taskSel[b.dataset.k] = +b.dataset.i || 0; location.hash = b.dataset.k + '-practice'; return; }
   if (act === 'open-role') { e.preventDefault(); location.hash = 'role' + b.dataset.i; return; }
   if (act === 'jobs-view') { e.preventDefault(); jobsView = b.dataset.v; route(); return; }

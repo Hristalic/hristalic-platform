@@ -9,7 +9,7 @@ addContent('math', {
 <p><b>At work:</b> sales data is usually skewed by a few very large orders. The mean gets pulled up, the median does not, so analysts often report both.</p>
 <p>For the practical side, how big a difference between two numbers is acceptable at work, see <a href="#datathink-theory-36">Data thinking › Deviations at work</a>.</p>`,
       syntax: `mean   = (x₁ + x₂ + … + xₙ) / n\nmedian = middle value of the sorted list\nσ      = √( Σ (xᵢ − mean)² / n )      sample: divide by n − 1`,
-      tryq: { q: 'Five ShopLine orders: €60, €85, €110, €150, €420. What is the median?', a: 110, tol: 0.01, e: 'Sorted, the 3rd of 5 values is 110. The mean is 165, pulled up by the €420 order.' },
+      tryq: { q: 'Five Hristalic Corporation orders: €60, €85, €110, €150, €420. What is the median?', a: 110, tol: 0.01, e: 'Sorted, the 3rd of 5 values is 110. The mean is 165, pulled up by the €420 order.' },
       quiz: [
           { q: 'Which measure is least affected by one huge order?', o: ['Median', 'Mean', 'Sum', 'Maximum'], a: 0, e: 'The median only looks at the middle position, so one extreme value barely moves it.' },
           { q: 'What is the mean of 2, 4, 6 and 8?', o: ['5', '4', '6', '20'], a: 0, e: '(2 + 4 + 6 + 8) / 4 = 20 / 4 = 5.' },
@@ -21,7 +21,7 @@ addContent('math', {
 <p><b>Conditional probability</b> P(A | B) is the probability of A <i>given</i> that B already happened. You only look at the cases where B is true.</p>
 <p><b>At work:</b> "What share of Electronics orders get returned?" is P(Returned | Electronics), which can be very different from the overall return rate.</p>`,
       syntax: `P(A)     = favourable outcomes / all outcomes\nP(not A) = 1 − P(A)\nP(A | B) = P(A and B) / P(B)`,
-      tryq: { q: 'ShopLine has 5 orders from Chisinau and 2 of them are Electronics. What is P(Electronics | Chisinau)? Answer as a decimal.', a: 0.4, tol: 0.001, e: 'Only look at the 5 Chisinau orders: 2 / 5 = 0.4 (40%).' },
+      tryq: { q: 'Hristalic Corporation has 5 orders from Chisinau and 2 of them are Electronics. What is P(Electronics | Chisinau)? Answer as a decimal.', a: 0.4, tol: 0.001, e: 'Only look at the 5 Chisinau orders: 2 / 5 = 0.4 (40%).' },
       quiz: [
           { q: '12 orders, 2 were returned. What is P(returned)?', o: ['1/6', '1/2', '2/10', '1/12'], a: 0, e: '2 / 12 = 1/6 ≈ 0.17.' },
           { q: 'P(A) = 0.3. What is P(not A)?', o: ['0.7', '0.3', '1.3', '0'], a: 0, e: 'P(not A) = 1 − 0.3 = 0.7.' },
@@ -46,7 +46,7 @@ addContent('math', {
 <p><b>Counting with sets:</b> |A OR B| = |A| + |B| − |A AND B|, and |A XOR B| = |A| + |B| − 2·|A AND B|.</p>
 <p><b>At work:</b> the same logic drives Excel's AND(), OR(), NOT(), XOR() and IF, and SQL's WHERE. See SQL: <a href="#sql-theory-14">Logical operators</a>.</p>`,
       syntax: `A AND B: 1 only if both are 1\nA OR B:  1 if at least one is 1\nA XOR B: 1 if exactly one is 1\nNOT A:   flips 1 and 0\n\nNOT (A OR B)  = NOT A AND NOT B\nNOT (A AND B) = NOT A OR NOT B\n|A XOR B| = |A| + |B| − 2·|A AND B|\nrows in a truth table = 2^n`,
-      tryq: { q: 'Of ShopLine\'s 12 October orders, 5 are from Chisinau, 4 are above €300 and 1 is both. How many orders are from Chisinau XOR above €300?', a: 7, tol: 0.01, e: '5 + 4 − 2 × 1 = 7. Run the same check in SQL: WHERE (city = \'Chisinau\') <> (amount > 300).' },
+      tryq: { q: 'Of Hristalic Corporation\'s 12 October orders, 5 are from Chisinau, 4 are above €300 and 1 is both. How many orders are from Chisinau XOR above €300?', a: 7, tol: 0.01, e: '5 + 4 − 2 × 1 = 7. Run the same check in SQL: WHERE (city = \'Chisinau\') <> (amount > 300).' },
       quiz: [
           { q: 'A truth table for 3 conditions has how many rows?', o: ['8', '6', '3', '9'], a: 0, e: '2³ = 8.' },
           { q: 'NOT (A AND B) equals…', o: ['NOT A OR NOT B', 'NOT A AND NOT B', 'A OR B', 'A XOR B'], a: 0, e: "De Morgan's law." },

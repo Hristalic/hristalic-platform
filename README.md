@@ -2,7 +2,7 @@
 
 Hristalic is a job-practice platform. Learners practice on realistic workplace-style tasks, so they can understand what employers expect and preview the job before they start.
 
-The first field is **data analytics**. It covers foundations such as data thinking, working in a company and privacy, plus tools such as SQL, Excel, Python and Power BI. Practice uses ShopLine, a fictional online shop.
+The first field is **data analytics**. It covers foundations such as data thinking, working in a company and privacy, plus tools such as SQL, Excel, Python and Power BI. Practice uses Hristalic Corporation, a fictional online shop.
 
 ## Run it
 
@@ -15,7 +15,7 @@ Open `index.html` in a browser, or visit the live site (GitHub Pages). There is 
 
 - `index.html`: the page shell (top menu and the list of scripts)
 - `css/style.css`: all styles
-- `js/data.js`: the ShopLine practice data, the MySQL setup script and the dataset pages
+- `js/data.js`: the Hristalic Corporation practice data, the MySQL setup script and the dataset pages
 - `js/catalog.js`: every subject with its lesson list (titles, summaries, levels), tests, logic situations and job tasks, plus the loader for subject content
 - `js/core.js`: progress, account and small helpers
 - `js/sql-engine.js`: the SQL practice engine (sql.js made to behave like MySQL)
@@ -23,7 +23,7 @@ Open `index.html` in a browser, or visit the live site (GitHub Pages). There is 
 - `js/app.js`: the pages, level check, lessons, admin, router and button actions
 - `js/sql-colour.js`: SQL syntax colouring
 - `content/<subject>.js`: one file per subject with the long lesson texts (explanation, syntax, Try it, quiz) and the worked examples. A subject's file loads only when someone opens that subject.
-- `data/shopline_mysql.zip`: the ShopLine practice dataset as a MySQL script
+- `data/shopline_mysql.zip`: the Hristalic Corporation practice dataset as a MySQL script
 
 ### Where to change what
 
@@ -31,7 +31,7 @@ Open `index.html` in a browser, or visit the live site (GitHub Pages). There is 
 - A new lesson needs an entry in both: the short fields in `js/catalog.js` and the long ones in `content/<subject>.js` with the same id. Its "Used for" list (`USE`) is in `js/app.js`.
 - Tests, logic situations and job tasks of a subject: `js/catalog.js`.
 
-All company and customer data in ShopLine is fictional.
+All company and customer data in Hristalic Corporation is fictional.
 
 ## Online accounts (Supabase)
 

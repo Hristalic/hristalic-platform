@@ -8,7 +8,7 @@ addContent('management', {
 <p>A <b>KPI</b> (key performance indicator) is the number that shows whether you are on track for the goal. Good KPIs are few, owned by someone and checked on a fixed rhythm.</p>
 <p><b>At work:</b> analysts build the KPI reports managers steer by. Knowing the goal behind a number tells you what the manager really needs.</p>`,
       syntax: `S  Specific      what exactly?\nM  Measurable    which number?\nA  Achievable    realistic with our resources?\nR  Relevant      does it serve the strategy?\nT  Time-bound    by when?\n\n% of target = actual / target × 100`,
-      tryq: { q: 'ShopLine\'s target is 400 delivered orders in November. On November 20 there are 300. What percent of the target is reached?', a: 75, tol: 0.01, e: '300 / 400 × 100 = 75%. With 2/3 of the month gone (20 of 30 days), the team is ahead of a straight-line pace of 67%.' },
+      tryq: { q: 'Hristalic Corporation\'s target is 400 delivered orders in November. On November 20 there are 300. What percent of the target is reached?', a: 75, tol: 0.01, e: '300 / 400 × 100 = 75%. With 2/3 of the month gone (20 of 30 days), the team is ahead of a straight-line pace of 67%.' },
       quiz: [
           { q: 'Which goal is SMART?', o: ['Cut average delivery time from 4 to 3 days by March 31', 'Make customers happier', 'Be the best shop in Moldova', 'Work harder on delivery'], a: 0, e: 'It names a number, a starting point and a deadline.' },
           { q: 'What makes a number a KPI rather than just a metric?', o: ['It is tied to a key goal and someone acts on it', 'It is very large', 'It comes from Excel', 'It changes every day'], a: 0, e: 'Every KPI is a metric, but only the few that track key goals are KPIs.' },

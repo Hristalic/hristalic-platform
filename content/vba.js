@@ -234,7 +234,7 @@ Exit For · Exit Do`,
       body: `<p>Recorded macros use fixed ranges like E2:E13. Next month there are 500 rows and the macro handles only 12. The fix is to <b>find the last row</b> each time the macro runs:</p>
 <pre class="code">Dim lastRow As Long
 lastRow = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row</pre>
-<p>Read it from the inside: <code>ws.Rows.Count</code> is the last row of the sheet (1,048,576). <code>Cells(…, "A")</code> is the bottom cell of column A. <code>.End(xlUp)</code> jumps up to the first filled cell, like pressing Ctrl+↑. <code>.Row</code> gives its row number: 13 for ShopLine's October orders.</p>
+<p>Read it from the inside: <code>ws.Rows.Count</code> is the last row of the sheet (1,048,576). <code>Cells(…, "A")</code> is the bottom cell of column A. <code>.End(xlUp)</code> jumps up to the first filled cell, like pressing Ctrl+↑. <code>.Row</code> gives its row number: 13 for Hristalic Corporation's October orders.</p>
 <svg viewBox="0 0 340 132" role="img" aria-label="End(xlUp) starts at the last row of the sheet and jumps up to the last filled cell, row 13" style="width:100%;max-width:440px;display:block;margin:12px auto;font-family:inherit"><g font-size="10" fill="var(--ink)"><rect x="44" y="8" width="40" height="17" rx="3" fill="var(--sunk)" stroke="var(--line)" opacity="1"/><text x="64.0" y="19.3" text-anchor="middle" font-size="8" fill="var(--muted)">12</text><rect x="84" y="8" width="70" height="17" rx="3" fill="var(--excel-soft)" stroke="var(--line)" opacity="1"/><text x="119.0" y="19.3" text-anchor="middle" font-size="8" fill="var(--ink)">1011</text><rect x="44" y="25" width="40" height="17" rx="3" fill="var(--sunk)" stroke="var(--line)" opacity="1"/><text x="64.0" y="36.3" text-anchor="middle" font-size="8" fill="var(--muted)">13</text><rect x="84" y="25" width="70" height="17" rx="3" fill="var(--excel-soft)" stroke="var(--line)" opacity="1"/><text x="119.0" y="36.3" text-anchor="middle" font-size="8" font-weight="700" fill="var(--ink)">1012</text><rect x="44" y="42" width="40" height="17" rx="3" fill="var(--sunk)" stroke="var(--line)" opacity="1"/><text x="64.0" y="53.3" text-anchor="middle" font-size="8" fill="var(--muted)">14</text><rect x="84" y="42" width="70" height="17" rx="3" fill="none" stroke="var(--line)" opacity="1"/><rect x="44" y="59" width="40" height="17" rx="3" fill="var(--sunk)" stroke="var(--line)" opacity="1"/><text x="64.0" y="70.3" text-anchor="middle" font-size="8" fill="var(--muted)">15</text><rect x="84" y="59" width="70" height="17" rx="3" fill="none" stroke="var(--line)" opacity="1"/><rect x="44" y="76" width="40" height="17" rx="3" fill="var(--sunk)" stroke="var(--line)" opacity="1"/><text x="64.0" y="87.3" text-anchor="middle" font-size="8" fill="var(--muted)">…</text><rect x="84" y="76" width="70" height="17" rx="3" fill="none" stroke="var(--line)" opacity="1"/><rect x="44" y="93" width="40" height="17" rx="3" fill="var(--sunk)" stroke="var(--line)" opacity="1"/><text x="64.0" y="104.3" text-anchor="middle" font-size="8" fill="var(--muted)">1048576</text><rect x="84" y="93" width="70" height="17" rx="3" fill="none" stroke="var(--line)" opacity="1"/><line x1="170" y1="105" x2="170" y2="34" stroke="var(--excel)" stroke-width="1.6"/><polygon points="170,34 172.6,39.4 167.4,39.4" fill="var(--excel)"/><text x="180" y="72" text-anchor="start" font-size="9" font-weight="700" fill="var(--excel)">End(xlUp)</text><text x="180" y="86" text-anchor="start" font-size="8.5" fill="var(--muted)">like Ctrl+↑</text><text x="180" y="30" text-anchor="start" font-size="9" font-weight="700" fill="var(--ink)">stops at row 13</text></g></svg>
 <p><b>Use it everywhere:</b></p>
 <pre class="code">For i = 2 To lastRow
@@ -394,7 +394,7 @@ Fail:
     MsgBox "Report not built: " &amp; Err.Description &amp; " (error " &amp; Err.Number &amp; ")", vbExclamation
 End Sub</pre>
 <p><b>On Error Resume Next</b> ignores every error that follows. Use it only around one line you expect to fail (like the sheet check), then switch back with <code>On Error GoTo 0</code>. Left on, it hides real problems and the macro quietly gives wrong results.</p>
-<p><b>Logic errors:</b> test with a small sheet where you know the answer (the 12 ShopLine orders: total 2,535), and compare the macro's result with a formula.</p>`,
+<p><b>Logic errors:</b> test with a small sheet where you know the answer (the 12 Hristalic Corporation orders: total 2,535), and compare the macro's result with a formula.</p>`,
       syntax: `F9 breakpoint · F8 step · Ctrl+G Immediate · View › Locals / Watch
 On Error GoTo Fail
     …
@@ -731,7 +731,7 @@ Set ol = CreateObject("Outlook.Application")
 Set m = ol.CreateItem(0)
 With m
     .To = ws.Range("B2").Value              ' from a recipients sheet, not typed in the code
-    .Subject = "ShopLine report, " &amp; Format(Date, "mmmm yyyy")
+    .Subject = "Hristalic Corporation report, " &amp; Format(Date, "mmmm yyyy")
     .Body = "Hello," &amp; vbCrLf &amp; "Please find the report attached."
     .Attachments.Add path
     .Display                                 ' show the draft; .Send sends at once
@@ -748,7 +748,7 @@ Set ol = CreateObject("Outlook.Application") · ol.CreateItem(0)
           { q: "Why save a values-only copy before sending?", o: ["No formulas, links or hidden data go out", "It is smaller only", "Outlook needs it", "To make it a PDF"], a: 0, e: "The receiver sees exactly the numbers, nothing else." },
           { q: "While testing an email macro, use…", o: [".Display", ".Send", ".Delete", ".Close"], a: 0, e: "Check the draft before anything leaves." },
           { q: "Format(Date, \"yyyy-mm\") in a file name gives…", o: ["2026-12", "12/2026", "December", "2026"], a: 0, e: "Year first sorts files in date order." },
-          { q: "Which line attaches the PDF?", code: [".Subject = \"ShopLine report\"", "\n.Attachments.Add path", "\n.Display"], a: 1, e: "path is the PDF file just saved." },
+          { q: "Which line attaches the PDF?", code: [".Subject = \"Hristalic Corporation report\"", "\n.Attachments.Add path", "\n.Display"], a: 1, e: "path is the PDF file just saved." },
           { q: "Recipients should come from…", o: ["A recipients sheet that someone checks", "Typed inside the code", "A random list", "The Immediate window"], a: 0, e: "Easy to update and to review." }
         ]
     },
@@ -758,7 +758,7 @@ Set ol = CreateObject("Outlook.Application") · ol.CreateItem(0)
 <p>VBA uses <b>ADO</b> (ActiveX Data Objects). The connection needs a driver installed on the computer, for MySQL the "MySQL ODBC Connector".</p>
 <pre class="code">Dim cn As Object, rs As Object, sql As String
 Set cn = CreateObject("ADODB.Connection")
-cn.Open "DSN=ShopLine"                    ' a data source set up in Windows, which holds the login
+cn.Open "DSN=Hristalic Corporation"                    ' a data source set up in Windows, which holds the login
 sql = "SELECT city, SUM(amount) AS revenue " &amp; _
       "FROM orders WHERE status = 'Delivered' " &amp; _
       "GROUP BY city ORDER BY revenue DESC"
@@ -770,7 +770,7 @@ rs.Close: cn.Close</pre>
 <p><b>User input in SQL:</b> building SQL by joining text with what a user typed lets a wrong or malicious input change the query (SQL injection). Use a parameterised command (<code>ADODB.Command</code> with <code>?</code> placeholders), or at least only allow values from a fixed list such as a dropdown of months.</p>
 <p><b>Read only:</b> analysis macros should SELECT. Writing to a production database from Excel belongs to engineering work, with permissions and review.</p>`,
       syntax: `Set cn = CreateObject("ADODB.Connection")
-cn.Open "DSN=ShopLine"        no passwords in code
+cn.Open "DSN=Hristalic Corporation"        no passwords in code
 Set rs = cn.Execute("SELECT …")
 ws.Range("A2").CopyFromRecordset rs
 rs.Fields(i).Name   column headers
@@ -782,7 +782,7 @@ Often simpler: Power Query › Get Data › From Database`,
           { q: "Where should the database password be?", o: ["Not in the code: a DSN, Windows login or asked at run time", "In a comment", "In cell A1", "In the module name"], a: 0, e: "Code is easy to read and files get forwarded." },
           { q: "CopyFromRecordset pastes…", o: ["The data rows, without headers", "Headers only", "The SQL text", "A chart"], a: 0, e: "Write headers from rs.Fields." },
           { q: "A user types a city into a cell and the macro builds WHERE city = '…' from it. The risk is…", o: ["SQL injection: the input can change the query", "Slower Excel", "No risk", "The sheet is hidden"], a: 0, e: "Use parameters or a fixed list of values." },
-          { q: "Which line sends the query?", code: ["cn.Open \"DSN=ShopLine\"", "\nSet rs = cn.Execute(sql)", "\nrs.Close"], a: 1, e: "Execute returns a recordset." },
+          { q: "Which line sends the query?", code: ["cn.Open \"DSN=Hristalic Corporation\"", "\nSet rs = cn.Execute(sql)", "\nrs.Close"], a: 1, e: "Execute returns a recordset." },
           { q: "A refreshable table from one fixed query, no other steps. Simplest tool?", o: ["Power Query › From Database", "VBA with ADO", "Copy from MySQL Workbench by hand", "A UDF"], a: 0, e: "Use VBA when the query depends on the file or is part of a bigger macro." }
         ]
     },
