@@ -441,8 +441,8 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
   .home-actions { flex-direction: column; } .btn.btn-big { text-align: center; }
   .home-mascot { width: 96px; height: 96px; }
   .wp-head .meta { display: none; }
-  .wp-launch { padding: 14px; position: relative; } .wp-launch > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .wp-launch .wp-dot { position: absolute; top: -4px; right: -4px; }
+  .wp-dock.wp-compact .wp-launch { padding: 14px; position: relative; } .wp-dock.wp-compact .wp-launch > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .wp-dock.wp-compact .wp-launch .wp-dot { position: absolute; top: -4px; right: -4px; }
   .home-how, .learn-doors { grid-template-columns: 1fr; }
 }
 

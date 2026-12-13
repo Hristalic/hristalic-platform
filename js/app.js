@@ -1854,7 +1854,10 @@ initAccount();
     if (Math.abs(d) > 6) lastY = y;
     ticking = false;
   };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  /* Phones: the work laptop button shrinks to a round icon at the end of the page, so it doesn't cover the footer links. */
+  const dock = () => { const d = document.querySelector('.wp-dock'); if (d) d.classList.toggle('wp-compact', window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140); };
+  window.addEventListener('scroll', () => { dock(); if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('hashchange', () => setTimeout(dock, 0));
   document.addEventListener('click', e => { if (e.clientY < 48 && bar.classList.contains('bar-hidden')) bar.classList.remove('bar-hidden'); });
   bar.addEventListener('focusin', () => bar.classList.remove('bar-hidden'));
   window.addEventListener('hashchange', () => bar.classList.remove('bar-hidden'));
