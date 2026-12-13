@@ -8,7 +8,7 @@ addContent('looker', {
 <p>Check the field types when you connect: a date stored as text won't work with the date range control, and a number stored as text won't add up. <b>Record Count</b> counts rows, so on an order lines table it counts lines, not orders.</p>
 <p>A <b>filter control</b> (drop-down list) lets the viewer pick a value, such as a status or city, and every chart on the page updates.</p>`,
       syntax: `Data source → fields\n  dimension (green): City, Status, Order date\n  metric (blue):     Revenue (SUM), Order ID (COUNT_DISTINCT)\nRecord Count = number of rows\nFilter control: Status = Delivered → every chart updates`,
-      tryq: { q: 'ShopLine\'s October Sheet has 12 order rows (see the orders table in Excel or SQL). A viewer sets the Status filter control to Delivered. How many rows does Record Count show?', a: 9, tol: 0.01, e: '12 orders − 2 Returned − 1 Cancelled = 9 Delivered rows.' },
+      tryq: { q: 'Hristalic Corporation\'s October Sheet has 12 order rows (see the orders table in Excel or SQL). A viewer sets the Status filter control to Delivered. How many rows does Record Count show?', a: 9, tol: 0.01, e: '12 orders − 2 Returned − 1 Cancelled = 9 Delivered rows.' },
       quiz: [
           { q: 'A field like Revenue that gets added up is a…', o: ['Metric', 'Dimension', 'Filter', 'Theme'], a: 0, e: 'Metrics are blue in the field list.' },
           { q: 'A data source is…', o: ['The connection to your data, e.g. a Google Sheet', 'A chart', 'A page', 'A PDF'], a: 0, e: 'One report can use several.' },

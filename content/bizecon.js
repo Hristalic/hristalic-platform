@@ -10,7 +10,7 @@ addContent('bizecon', {
       syntax: `contribution margin   = price − variable cost\ncontribution margin % = (price − variable cost) / price × 100\nbreak-even units      = fixed costs / contribution margin`,
       tryq: { q: 'Monthly fixed costs are €6,000. Each item sells for €50 and costs €30 to buy and deliver. How many items per month to break even?', a: 300, tol: 0.01, e: 'Contribution margin = 50 − 30 = €20. Break-even = 6,000 / 20 = 300 items.' },
       quiz: [
-          { q: 'Which is a fixed cost for ShopLine?', o: ['Warehouse rent', 'Purchase price of products sold', 'Delivery fee per order', 'Card payment fee per order'], a: 0, e: 'Rent does not change with the number of orders.' },
+          { q: 'Which is a fixed cost for Hristalic Corporation?', o: ['Warehouse rent', 'Purchase price of products sold', 'Delivery fee per order', 'Card payment fee per order'], a: 0, e: 'Rent does not change with the number of orders.' },
           { q: 'Price €80, variable cost €50. The contribution margin is…', o: ['€30', '€130', '€50', '62.5%'], a: 0, e: '80 − 50 = €30 per unit (37.5%).' },
           { q: 'If fixed costs go up, the break-even point…', o: ['Goes up', 'Goes down', 'Stays the same', 'Disappears'], a: 0, e: 'More fixed cost needs more units to cover it.' }
         ]
@@ -20,7 +20,7 @@ addContent('bizecon', {
 <p>Other strategies: <b>value-based</b> (what customers will pay), <b>competitive</b> (match rivals), <b>penetration</b> (start low to win share) and <b>skimming</b> (start high for early buyers).</p>
 <p>A discount cuts the margin on every unit, so you need more sales to earn the same profit.</p>`,
       syntax: `price  = cost × (1 + markup)\nmargin = (price − cost) / price\nmarkup = (price − cost) / cost`,
-      tryq: { q: 'Headphones cost ShopLine €50. With a 60% markup, what is the selling price (€)?', a: 80, tol: 0.01, e: '50 × 1.6 = €80. The margin is 30 / 80 = 37.5%.' },
+      tryq: { q: 'Headphones cost Hristalic Corporation €50. With a 60% markup, what is the selling price (€)?', a: 80, tol: 0.01, e: '50 × 1.6 = €80. The margin is 30 / 80 = 37.5%.' },
       quiz: [
           { q: 'Cost €40, price €50. The margin is…', o: ['20%', '25%', '10%', '80%'], a: 0, e: '(50 − 40) / 50 = 20%. The markup is 25%.' },
           { q: 'Launching a new phone at a high price for fans, then lowering it, is…', o: ['Price skimming', 'Penetration pricing', 'Cost-plus', 'Dumping'], a: 0, e: 'Skim the top of the market first.' },

@@ -77,7 +77,7 @@
   --star: #d9b25c; --ok: #a9c98f; --ok-soft: #2c3a24; --bad: #ee9c90; --bad-soft: #45241f; color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); font-weight: 700; letter-spacing: -0.02em; }
@@ -108,7 +108,7 @@ nav.main a.nav-cta { background: var(--star); color: #1e221b; font-weight: 600; 
 nav.main a.nav-cta:hover { background: #d8b15c; color: #1e221b; }
 nav.main a.nav-cta.on { box-shadow: 0 0 0 2px var(--bar-on-bg); }
 
-main { max-width: 1040px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+main { flex: 1 0 auto; width: 100%; max-width: 1040px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
 .lede { color: var(--muted); max-width: 62ch; font-size: 1.05rem; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 .stack { display: flex; flex-direction: column; gap: 12px; }
@@ -410,7 +410,7 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .home-task { gap: 6px; }
 .home-task { padding: 0; gap: 0; overflow: hidden; width: min(360px, calc(100vw - 32px)); box-shadow: 0 16px 40px -12px rgba(0,0,0,.35); }
 .wp-dock { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.wp-launch { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 12px 18px; font-weight: 600; box-shadow: 0 10px 28px -8px rgba(0,0,0,.45); }
+.wp-launch { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 12px 18px; font-weight: 600; box-shadow: 0 10px 28px -8px rgba(0,0,0,.45); }
 .wp-launch:hover { filter: brightness(1.08); }
 /* Shrink (to .wp-compact): the text fades, then the pill narrows into a circle and the icon pops (about 1.7 s).
    Grow back: the pill widens, then the text fades in. */
@@ -446,6 +446,11 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 .home-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--star); color: #1e221b; display: grid; place-items: center; font-size: .9rem; }
 .back-main { border: 2px solid var(--accent); gap: 8px; }
 .back-main h2 { margin: 0; }
+.back-ask { margin: 0; font-size: 1.15rem; }
+.back-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.back-pair .back-main .row:last-child { margin-top: auto; padding-top: 6px; }
+.back-work { border-color: var(--star); }
+@media (max-width: 760px) { .back-pair { grid-template-columns: 1fr; } }
 .back-bar { height: 8px; background: var(--line); border-radius: 9px; overflow: hidden; margin-top: 4px; }
 .back-bar i { display: block; height: 100%; background: var(--star); border-radius: 9px; }
 .back-links .btn { flex: 0 0 auto; }
@@ -463,7 +468,7 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 }
 
 /* Site footer and legal pages */
-.site-foot { max-width: 1040px; margin: 40px auto 24px; padding: 16px 20px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; text-align: center; }
+.site-foot { width: 100%; max-width: 1040px; margin: 40px auto 24px; padding: 16px 20px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; text-align: center; }
 .site-foot a { color: var(--muted); }
 .legal h2 { margin: 18px 0 4px; font-size: 1.2rem; }
 .legal ul { margin: 0; padding-left: 20px; }

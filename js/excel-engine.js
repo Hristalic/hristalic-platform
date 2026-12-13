@@ -484,7 +484,7 @@ ${rows.map(r => `<tr>${r.map(v => `<td class="${typeof v === 'number' ? 'num' : 
 function tablesHtml() {
   return `<details><summary>See the tables: orders, customers, products, order_items, employees</summary>
 <div class="stack" style="margin-top:10px">
-<p class="small muted"><b>orders</b>: one row per order · <b>order_items</b>: the products in each order · <b>products</b>: the catalogue · <b>customers</b> · <b>employees</b>: ShopLine staff, with manager_id pointing to another employee.</p>
+<p class="small muted"><b>orders</b>: one row per order · <b>order_items</b>: the products in each order · <b>products</b>: the catalogue · <b>customers</b> · <b>employees</b>: Hristalic Corporation staff, with manager_id pointing to another employee.</p>
 <b class="small">orders</b>${dataTable(['order_id','order_date','customer_id','city','category','amount','status'], ORDERS)}
 <b class="small">customers</b>${dataTable(['customer_id','name','email'], CUSTOMERS)}
 <b class="small">products</b>${dataTable(['product_id','name','category','price'], PRODUCTS)}
