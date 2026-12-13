@@ -412,9 +412,15 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .wp-dock { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .wp-launch { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 12px 18px; font-weight: 600; box-shadow: 0 10px 28px -8px rgba(0,0,0,.45); }
 .wp-launch:hover { filter: brightness(1.08); }
-.wp-launch { position: relative; transition: padding .6s ease, gap .6s ease; }
-.wp-launch > span { display: inline-block; white-space: nowrap; overflow: hidden; max-width: 240px; opacity: 1; transition: max-width .6s ease, opacity .4s ease; }
-@media (prefers-reduced-motion: reduce) { .wp-launch, .wp-launch > span { transition: none; } }
+/* Shrink (to .wp-compact): the text fades, then the pill narrows into a circle and the icon pops (about 1.7 s).
+   Grow back: the pill widens, then the text fades in. */
+.wp-launch { position: relative; transition: padding .9s cubic-bezier(.4,0,.2,1), gap .9s cubic-bezier(.4,0,.2,1); }
+.wp-launch > span { display: inline-block; white-space: nowrap; overflow: hidden; max-width: 240px; opacity: 1; transition: max-width .9s cubic-bezier(.4,0,.2,1), opacity .5s ease .55s; }
+.wp-dock.wp-compact .wp-launch { transition-delay: .4s, .4s; }
+.wp-dock.wp-compact .wp-launch > span { transition: max-width .9s cubic-bezier(.4,0,.2,1) .4s, opacity .45s ease; }
+.wp-dock.wp-compact .wp-launch svg { animation: wp-pop .5s ease 1.25s both; }
+@keyframes wp-pop { 0% { transform: scale(1); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .wp-launch, .wp-launch > span { transition: none !important; } .wp-launch svg { animation: none !important; } }
 .wp-dot { background: var(--star); color: #1e221b; border-radius: 999px; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: .78rem; padding: 0 6px; }
 main:has(.wp-dock) { padding-bottom: 32px; }
 body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
