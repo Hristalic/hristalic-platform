@@ -2,16 +2,16 @@
 body.lt-on { overflow: hidden; }
 body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt { --forest: #3e4737; --forest2: #2c3327; --gold: #c9a04a; --sage: #93a381; --rose: #bc685d; --lsurf: #fbfcf8; --lsunk: #e0e6d6; --lline: #d2dac6; --link: #2f3529; --lmut: #5b6450;
-  position: fixed; inset: 0; z-index: 60; overflow: auto; background: #ecf0e5; color: var(--link); font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5;
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; display: flex; flex-direction: column; background: #ecf0e5; color: var(--link); font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
 .lt button { font: inherit; cursor: pointer; }
 .lt .muted { color: var(--lmut); }
-.lt-note { max-width: 1180px; margin: 0 auto; padding: 12px 20px 0; display: flex; gap: 14px; align-items: center; font-size: 13.5px; }
+.lt-note { width: 100%; flex: none; max-width: 1180px; margin: 0 auto; padding: 12px 20px 0; display: flex; gap: 14px; align-items: center; font-size: 13.5px; }
 .lt-note a { color: var(--link); font-weight: 600; text-decoration: none; border: 1px solid var(--lline); border-radius: 999px; padding: 5px 14px; background: #fff; }
-.lt-laptop { max-width: 1180px; margin: 10px auto 30px; padding: 0 20px; }
-.lt-bezel { background: #1b1f18; border-radius: 18px 18px 6px 6px; padding: 14px 14px 18px; box-shadow: 0 20px 50px rgba(30,34,27,.35); }
-.lt-screen { position: relative; aspect-ratio: 16/10; min-height: 560px; border-radius: 6px; overflow: hidden; background: var(--forest2); display: flex; flex-direction: column; }
-.lt-deck { height: 18px; margin: 0 -40px; background: linear-gradient(#c9cfbf, #a9b19c); border-radius: 0 0 22px 22px; position: relative; }
+.lt-laptop { width: 100%; max-width: 1180px; margin: 10px auto 16px; padding: 0 20px; flex: 1; min-height: 0; max-height: 860px; display: flex; flex-direction: column; }
+.lt-bezel { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #1b1f18; border-radius: 18px 18px 6px 6px; padding: 14px 14px 18px; box-shadow: 0 20px 50px rgba(30,34,27,.35); }
+.lt-screen { position: relative; flex: 1; min-height: 0; border-radius: 6px; overflow: hidden; background: var(--forest2); display: flex; flex-direction: column; }
+.lt-deck { flex: none; height: 18px; margin: 0 -40px; background: linear-gradient(#c9cfbf, #a9b19c); border-radius: 0 0 22px 22px; position: relative; }
 .lt-deck::after { content: ""; position: absolute; left: 50%; top: 0; width: 120px; height: 7px; margin-left: -60px; background: #9aa28d; border-radius: 0 0 8px 8px; }
 .lt-sbar { height: 38px; flex: none; background: rgba(20,24,18,.9); color: #e9eee0; display: flex; align-items: center; gap: 12px; padding: 0 14px; font-size: 13px; }
 .lbrand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
@@ -148,7 +148,6 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt-back { display: none; }
 /* phones */
 @media (max-width: 760px) {
-  .lt { display: flex; flex-direction: column; overflow: hidden; }
   .lt-note { padding: 6px 12px; font-size: 12.5px; } .lt-long { display: none; }
   .lt-laptop { padding: 0; margin: 0; flex: 1; min-height: 0; }
   .lt-bezel { border-radius: 0; padding: 0; box-shadow: none; background: none; height: 100%; }
