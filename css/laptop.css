@@ -188,3 +188,8 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt-delbtn { color: #a8443a; border-color: #c98b83; }
 .lt-confirm { font-size: 13px; font-weight: 600; color: #a8443a; }
 .lt-count { margin: 8px 0 0; }
+.lt-close { margin-left: 10px; background: none; border: 1px solid var(--lline); color: var(--link); border-radius: 8px; padding: 3px 10px; font-size: 13px; font-weight: 600; }
+.lt-close:hover { background: #a8443a; border-color: #a8443a; color: #fff; }
+.lt-homebtn { margin-right: 8px; border-right: 1px solid rgba(255,255,255,.15); border-radius: 10px 0 0 10px; }
+.lt-homebtn .ic { background: var(--gold); color: #1e221b; }
+@media (max-width: 760px) { .lt-homebtn { display: none; } .lt-close { padding: 3px 9px; } }
