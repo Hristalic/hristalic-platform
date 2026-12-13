@@ -412,6 +412,9 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .wp-dock { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .wp-launch { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 12px 18px; font-weight: 600; box-shadow: 0 10px 28px -8px rgba(0,0,0,.45); }
 .wp-launch:hover { filter: brightness(1.08); }
+.wp-launch { position: relative; transition: padding .6s ease, gap .6s ease; }
+.wp-launch > span { display: inline-block; white-space: nowrap; overflow: hidden; max-width: 240px; opacity: 1; transition: max-width .6s ease, opacity .4s ease; }
+@media (prefers-reduced-motion: reduce) { .wp-launch, .wp-launch > span { transition: none; } }
 .wp-dot { background: var(--star); color: #1e221b; border-radius: 999px; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: .78rem; padding: 0 6px; }
 main:has(.wp-dock) { padding-bottom: 32px; }
 body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
@@ -441,7 +444,8 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
   .home-actions { flex-direction: column; } .btn.btn-big { text-align: center; }
   .home-mascot { width: 96px; height: 96px; }
   .wp-head .meta { display: none; }
-  .wp-dock.wp-compact .wp-launch { padding: 14px; position: relative; } .wp-dock.wp-compact .wp-launch > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .wp-dock.wp-compact .wp-launch { padding: 14px 14px; gap: 0; }
+  .wp-dock.wp-compact .wp-launch > span { max-width: 0; opacity: 0; }
   .wp-dock.wp-compact .wp-launch .wp-dot { position: absolute; top: -4px; right: -4px; }
   .home-how, .learn-doors { grid-template-columns: 1fr; }
 }

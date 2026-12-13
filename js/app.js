@@ -1589,7 +1589,7 @@ function route() {
   if (nav === 'foundations' || nav === 'tools') nav = 'learn';
   app.innerHTML = html;
   /* Phones: the work laptop button shows its full text for 4 seconds, then shrinks to a round icon (tap opens the inbox). */
-  const dk = app.querySelector('.wp-dock'); if (dk) setTimeout(() => dk.classList.add('wp-compact'), 4000);
+  const dk = app.querySelector('.wp-dock'); if (dk) setTimeout(() => { if (dk.querySelector('#wp-panel').hidden) dk.classList.add('wp-compact'); }, 4000);
   if (app.querySelector('[data-exsql]')) fillExamples();
   const cs = app.querySelector('#cat-search'); if (cs && cs.value) cs.dispatchEvent(new Event('input', { bubbles: true }));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === nav));
@@ -1620,7 +1620,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, [k] = (location.hash || '#home').slice(1).split('-'), t = TRACKS[k];
-  if (act === 'wp-toggle') { const pnl = $('#wp-panel'), on = pnl.hidden; pnl.hidden = !on; b.setAttribute('aria-expanded', String(on)); return; }
+  if (act === 'wp-toggle') { const pnl = $('#wp-panel'), on = pnl.hidden; pnl.hidden = !on; b.setAttribute('aria-expanded', String(on)); b.closest('.wp-dock').classList.toggle('wp-compact', !on); return; }
   if (act === 'open-task') { scrollToTask = true; taskSel[b.dataset.k] = +b.dataset.i || 0; location.hash = b.dataset.k + '-practice'; return; }
   if (act === 'open-role') { e.preventDefault(); location.hash = 'role' + b.dataset.i; return; }
   if (act === 'jobs-view') { e.preventDefault(); jobsView = b.dataset.v; route(); return; }
