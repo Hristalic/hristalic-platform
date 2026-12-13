@@ -64,8 +64,7 @@ async function initAccount() {
 /* ---------------- Online accounts on the public website (Supabase) ----------------
    Used when the page is not opened inside Claude (for example on GitHub Pages) and js/config.js has keys.
    New accounts sign up with an email, a username and a password (the email is used to log in and to
-   reset a forgotten password). Older accounts made with a username only have <username>@<userDomain>
-   as their login behind the scenes; they log in with the username and can add a real email later. Progress is one row per person in the table "progress"
+   reset a forgotten password). The username is only a display name and must be unique. Progress is one row per person in the table "progress"
    (row level security: each person reads and changes only their own row). */
 const SB = { client: null, user: null, down: false, recovery: false, notice: '' };
 /* Links in emails (confirm, reset password) come back with #access_token=… or #error=… in the address. */
@@ -75,7 +74,6 @@ const sbSiteUrl = () => location.origin + location.pathname;
 const sbIsRealEmail = e => !!e && !String(e).toLowerCase().endsWith('@' + window.HRISTALIC_CONFIG.userDomain);
 const sbOn = () => ACC.mode === 'supa';
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,20}$/;
-const sbEmail = u => u.toLowerCase() + '@' + window.HRISTALIC_CONFIG.userDomain;
 function loadScript(src) {
   return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('load ' + src)); document.head.appendChild(s); });
 }
@@ -119,7 +117,7 @@ async function sbAfterLogin(user) {
   if (error) throw error;
   SB.user = user; ACC.id = user.id; ACC.signedIn = true; ACC.creating = false;
   const name = sbName(user);
-  ACC.profile = { name, nickname: name, username: name, email: sbIsRealEmail(user.email) ? user.email : '', newEmail: sbIsRealEmail(user.new_email) ? user.new_email : '' };
+  ACC.profile = { name, nickname: name, username: name, email: sbIsRealEmail(user.email) ? user.email : '' };
   P = mergeP(data ? data.progress : null, P);
   try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
   await sbPush();
@@ -152,13 +150,12 @@ async function sbSignUp(email, username, password) {
   await sbAfterLogin(data.user);
   return 'in';
 }
-/* Log in with an email, or with the username of an older username-only account. */
-async function sbLogIn(id, password) {
-  const byEmail = id.includes('@');
-  const { data, error } = await SB.client.auth.signInWithPassword({ email: byEmail ? id : sbEmail(id), password });
+/* Log in with the account's email. */
+async function sbLogIn(email, password) {
+  const { data, error } = await SB.client.auth.signInWithPassword({ email, password });
   if (error) {
     if (error.code === 'email_not_confirmed') throw new Error('Please confirm your email first: click the link we sent you. Check the spam folder too.');
-    if (error.code === 'invalid_credentials' || /invalid login/i.test(error.message)) throw new Error(byEmail ? 'Wrong email or password.' : 'Wrong username or password. If you signed up with an email, log in with your email.');
+    if (error.code === 'invalid_credentials' || /invalid login/i.test(error.message)) throw new Error('Wrong email or password.');
     throw new Error('You could not be logged in: ' + error.message);
   }
   await sbAfterLogin(data.user);
@@ -173,11 +170,6 @@ async function sbSetPassword(password) {
   if (error) throw new Error(error.code === 'weak_password' ? 'This password is too weak. Use at least 9 characters with at least 1 symbol.' : error.code === 'same_password' ? 'The new password must be different from the old one.' : 'The password could not be changed: ' + error.message);
   SB.recovery = false;
   if (!SB.user && data.user) await sbAfterLogin(data.user);
-}
-async function sbAddEmail(email) {
-  const { data, error } = await SB.client.auth.updateUser({ email }, { emailRedirectTo: sbSiteUrl() });
-  if (error) throw new Error(error.code === 'email_exists' ? 'Another account already uses this email.' : 'The email could not be saved: ' + error.message);
-  if (data.user) { SB.user = data.user; ACC.profile.email = sbIsRealEmail(data.user.email) ? data.user.email : ''; ACC.profile.newEmail = sbIsRealEmail(data.user.new_email) ? data.user.new_email : ''; }
 }
 /* Logging out also clears this browser's copy of the progress, so the next person on this
    computer does not see it (it stays safe in the account). */

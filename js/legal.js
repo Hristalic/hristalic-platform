@@ -43,7 +43,7 @@ function viewPrivacy() {
 <ul>
 <li><b>See and download your data:</b> My progress → Download my data.</li>
 <li><b>Delete your data:</b> My progress → Delete my account.</li>
-<li><b>Change your email or password:</b> My progress → My account.</li>
+<li><b>Change your password:</b> My progress → My account. <b>Change your email:</b> write to us at the address below.</li>
 <li><b>Correct, restrict or object:</b> write to ${legalContact()}.</li>
 <li><b>Complain:</b> to the National Centre for Personal Data Protection of the Republic of Moldova, <a href="https://datepersonale.md" target="_blank" rel="noopener">datepersonale.md</a>, or to the data protection authority of your EU country.</li>
 </ul>
@@ -70,7 +70,7 @@ function viewTerms() {
 <h2>Your account</h2>
 <ul>
 <li>One account per person. Choose a username that is not offensive and does not pretend to be someone else.</li>
-<li>Keep your password safe. If you forget it, use "Forgot your password?" to get a reset link by email. Accounts made with a username only, without an email, cannot be reset.</li>
+<li>Keep your password safe. If you forget it, use "Forgot your password?" to get a reset link by email.</li>
 <li>You can delete your account at any time under My progress.</li>
 <li>We may close accounts that abuse the platform, for example by attacking it or creating accounts in bulk.</li>
 </ul>

@@ -1391,7 +1391,7 @@ function jobTaskSection(k, ti, demo) {
     <details><summary>Need a hint?</summary><ol class="small">${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
     ${helpLinks(tk.id, 'Lessons that help with this task')}
   </div>
-  ${demo ? gateCard('Solve this task with a free account', 'Anyone can read the task. To write your query, check your answer and save your progress, log in or create a free account. It takes a minute: just a username and a password.') : `<div class="card">${work}<div id="task-out" aria-live="polite"></div>
+  ${demo ? gateCard('Solve this task with a free account', 'Anyone can read the task. To write your query, check your answer and save your progress, log in or create a free account. It takes a minute: just an email, a username and a password.') : `<div class="card">${work}<div id="task-out" aria-live="polite"></div>
     <details id="sol" ${solved ? '' : 'hidden'}><summary>Model solution</summary><pre class="code" style="white-space:pre-wrap">${esc(tk.solution)}</pre></details>
   </div>`}
   ${demo ? '<p class="small muted">Hristalic Corporation is a fictional company and all data is made up.</p>' : '<p class="small muted">More Hristalic Corporation tasks are on the way.</p>'}
@@ -1535,11 +1535,11 @@ function sbAuthView() {
   <label for="rs-email"><b>Email</b><input id="rs-email" name="email" type="email" autocomplete="email" maxlength="120" required autofocus></label>
   <div class="row"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Send me a reset link</button></div>
   <div id="sb-out" aria-live="polite"></div>
-  <p class="small muted" style="margin:0">Made your account with a username only, without an email? Then the password cannot be reset, sorry. <button type="button" class="link-btn" data-act="show-login">Back to Log in</button></p>
+  <p class="small muted" style="margin:0">Remembered it? <button type="button" class="link-btn" data-act="show-login">Back to Log in</button></p>
 </form>`;
   if (!ACC.creating) return `<div class="stack"><h1>Log in</h1><p class="lede">Log in to open every lesson, take quizzes and tests, solve practice tasks and keep your progress on any device.</p></div>${down}${note}
 <form class="card stack pf" style="max-width:560px" data-form="sb-login" novalidate>
-  <label for="li-user"><b>Email</b> <span class="small muted">or username, for accounts made without an email</span><input id="li-user" name="username" type="text" inputmode="email" autocomplete="username" maxlength="120" autocapitalize="off" spellcheck="false" required autofocus></label>
+  <label for="li-user"><b>Email</b><input id="li-user" name="username" type="email" autocomplete="email" maxlength="120" autocapitalize="off" spellcheck="false" required autofocus></label>
   <label for="li-pass"><b>Password</b>${pwInput('id="li-pass" name="password" autocomplete="current-password" maxlength="72" required')}</label>
   <div class="row" style="justify-content:space-between"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Log in</button><button type="button" class="link-btn" data-act="show-reset">Forgot your password?</button></div>
   <div id="sb-out" aria-live="polite"></div>
@@ -1563,13 +1563,12 @@ async function sbSubmit(form) {
   const err = m => { out.innerHTML = `<div class="msg bad">${esc(m)}</div>`; };
   const busy = m => { btn.disabled = true; out.innerHTML = `<div class="msg info">${m}</div>`; };
   const fail = e => { btn.disabled = false; err(e.message || 'Something went wrong. Try again in a moment.'); };
-  if (kind === 'sb-reset' || kind === 'sb-addemail') {
+  if (kind === 'sb-reset') {
     const email = form.email.value.trim();
     if (!EMAIL_RE.test(email)) return err('Type a valid email address, for example name@mail.com.');
     busy('Sending…');
     try {
-      if (kind === 'sb-reset') { await sbSendReset(email); out.innerHTML = `<div class="msg ok">If an account uses ${esc(email)}, a reset link is on its way. Check your inbox and the spam folder.</div>`; }
-      else { await sbAddEmail(email); route(); }
+      await sbSendReset(email); out.innerHTML = `<div class="msg ok">If an account uses ${esc(email)}, a reset link is on its way. Check your inbox and the spam folder.</div>`;
     } catch (e) { fail(e); }
     return;
   }
@@ -1597,7 +1596,7 @@ async function sbSubmit(form) {
     } catch (e) { fail(e); }
     return;
   }
-  if (!user.includes('@') && !USERNAME_RE.test(user)) return err('Type your email (or the username of an account made without an email).');
+  if (!EMAIL_RE.test(user)) return err('Type the email of your account, for example name@mail.com.');
   if (!pass) return err('Type your password.');
   busy('Logging in…');
   try { await sbLogIn(user, pass); route(); window.scrollTo(0, 0); } catch (e) { fail(e); }
@@ -1605,13 +1604,8 @@ async function sbSubmit(form) {
 document.addEventListener('submit', e => { const f = e.target.closest('form[data-form^="sb-"]'); if (f) { e.preventDefault(); sbSubmit(f); } });
 function sbAccountBox() {
   const pr = ACC.profile;
-  const emailPart = pr.email
-    ? `<p style="margin:0">Email: <b>${esc(pr.email)}</b></p>${pr.newEmail ? `<p class="small muted" style="margin:0">Waiting for you to confirm the new email ${esc(pr.newEmail)}: click the link we sent there.</p>` : ''}`
-    : pr.newEmail ? `<p style="margin:0">We sent a confirmation link to <b>${esc(pr.newEmail)}</b>. Click it to add the email to your account.</p>`
-    : `<p style="margin:0"><b>Add your email</b> so you can log in with it and reset your password if you forget it.</p>
-  <form class="stack pf" data-form="sb-addemail" novalidate style="gap:8px"><input name="email" type="email" autocomplete="email" maxlength="120" placeholder="name@mail.com" aria-label="Your email"><div class="row"><button class="btn" type="submit">Add my email</button></div><div id="sb-out" aria-live="polite"></div></form>`;
-  return `<details class="card stack" style="max-width:560px"${pr.email ? '' : ' open'}><summary><b>My account</b> <span class="small muted">· ${esc(pr.username)}</span></summary>
-  <div class="stack" style="margin-top:10px">${emailPart}
+  return `<details class="card stack" style="max-width:560px"><summary><b>My account</b> <span class="small muted">· ${esc(pr.username)}</span></summary>
+  <div class="stack" style="margin-top:10px">${pr.email ? `<p style="margin:0">Email: <b>${esc(pr.email)}</b></p>` : ''}
   <details><summary class="small">Change my password</summary>
   <form class="stack pf" data-form="sb-changepass" novalidate style="margin-top:8px">
     <label for="cp-pass"><b>New password</b> <span class="small muted">${PW_HINT}</span>${pwInput('id="cp-pass" name="password" autocomplete="new-password" maxlength="72"')}</label>
