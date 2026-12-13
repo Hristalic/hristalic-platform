@@ -210,11 +210,8 @@ function viewHome() {
       <picture><source srcset="img/mascot-happy.webp" type="image/webp"><img class="home-mascot" src="img/mascot-happy.jpg" alt="Ada, your guide at Hristalic" width="420" height="420"></picture>
       <div class="home-bubble" role="status">${homeGreeting()}</div>
     </div>
-    <div class="brief home-task" aria-label="A sample job task">
-      <span class="eyebrow">A real task, try it</span>
-      <p><b>${tk.from.split(' ')[0]}, ${tk.role.split(',')[0]}:</b> "I need the top 3 cities by revenue in October. Only delivered orders count."</p>
-      <button class="link-btn home-try" data-act="open-task" data-k="${DEMO_TASK.k}" data-i="${DEMO_TASK.i}">Try this task →</button>
-    </div>
+    ${homeWorkplace(tk)}
+  </div>
   </div>
 </section>
 <section class="home-how" aria-label="How it works">
@@ -231,6 +228,26 @@ function homeGreeting() {
   return nick
     ? `<b>Hi, ${esc(nick)}!</b> Ready for a new quest?<span class="small muted">Thank you for helping us test Hristalic.</span>`
     : `<b>Hi, adventurer!</b> New here? Log in or create a free account to enter Hristalic.<a class="small" href="#progress">Log in or sign up →</a>`;
+}
+
+/* Workplace inbox card on the home page. Visitors: one free sample task (DEMO_TASK).
+   Logged-in learners: their next open task and a door to the Job simulator ("work laptop", a full laptop view is planned). */
+function homeWorkplace(demo) {
+  const all = Object.keys(TRACKS).flatMap(k => (TRACKS[k].tasks || []).map((t, i) => ({ k, i, t })));
+  const open = all.filter(x => !P.tasks[x.t.id]);
+  const logged = hasAccount();
+  const next = logged ? (open.find(x => x.t.id === demo.id) || open[0]) : all.find(x => x.t.id === demo.id);
+  const first = (next && next.t.from || '').split(' ')[0], dept = next ? next.t.role.split(',')[0] : '';
+  const msg = next ? `<div class="wp-msg">
+      <img class="wp-ada" src="img/mascot-happy.jpg" alt="" width="40" height="40">
+      <div><div class="wp-from"><b>Ada</b><span class="meta">your guide</span></div>
+      <p class="wp-text">${logged ? 'Your next task is ready.' : 'Welcome! Your first task is ready.'} ${esc(first)} (${esc(dept)}) asks: <b>${esc(next.t.title)}</b></p></div></div>` : '<p class="small muted">All tasks are done. New ones are on the way.</p>';
+  const head = `<div class="wp-head"><span aria-hidden="true">✉</span><b>Your workplace</b><span class="meta">ShopLine office</span>
+      <span class="pill wp-count">${logged ? `${open.length} open tasks` : '1 new message'}</span></div>`;
+  const actions = logged
+    ? `<div class="wp-actions"><a class="btn" href="#jobs">Open your work laptop →</a>${next ? `<button class="link-btn" data-act="open-task" data-k="${next.k}" data-i="${next.i}">Open this task</button>` : ''}</div>`
+    : `<div class="wp-actions"><button class="btn" data-act="open-task" data-k="${DEMO_TASK.k}" data-i="${DEMO_TASK.i}">Try this task free →</button><span class="small muted">No account needed</span></div>`;
+  return `<div class="brief home-task" aria-label="Your workplace inbox">${head}${msg}${actions}</div>`;
 }
 
 /* Learn: one menu item for Foundations (subjects) and Tools (software). */

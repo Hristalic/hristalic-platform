@@ -408,7 +408,20 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .home-bubble::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; background: var(--surface); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: translateY(-50%) rotate(45deg); }
 .home-bubble a { font-weight: 600; color: var(--ink); }
 .home-task { gap: 6px; }
-.home-task p { line-height: 1.45; }
+.home-task { padding: 0; gap: 0; overflow: hidden; }
+.wp-head { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--sunk); border-bottom: 1px solid var(--line); }
+.wp-head .meta { color: var(--muted); font-size: .82rem; }
+.wp-head b, .wp-count { white-space: nowrap; }
+.wp-count { margin-left: auto; background: var(--star); color: #1e221b; border: 0; }
+.wp-msg { display: flex; gap: 10px; padding: 14px 16px 6px; align-items: flex-start; }
+.wp-from { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+.wp-ada { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--star); }
+.wp-from { justify-content: flex-start; }
+.wp-from .meta { color: var(--muted); font-size: .82rem; }
+.wp-text { margin-top: 2px; line-height: 1.45; }
+.wp-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px 16px; }
+.wp-actions .link-btn { color: var(--ink); }
+.home-task > p { padding: 14px 16px; }
 .home-try { align-self: flex-start; font-weight: 600; color: var(--ink); padding: 0; }
 .home-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .home-how > div { display: flex; gap: 12px; align-items: flex-start; }
@@ -420,6 +433,7 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   .home-hero { grid-template-columns: 1fr; gap: 22px; padding-top: 0; }
   .home-actions { align-items: stretch; } .btn.btn-big { text-align: center; } .home-sec { text-align: center; }
   .home-mascot { width: 104px; height: 104px; border-radius: 18px; }
+  .wp-head .meta { display: none; }
   .home-how, .learn-doors { grid-template-columns: 1fr; }
 }
 
