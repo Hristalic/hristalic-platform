@@ -12,9 +12,10 @@ const LT_I = {
   db: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg>',
   chat: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
   learn: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5v13c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6.5v13"/></svg>',
+  files: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   power: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>'
 };
-const LT_APPS = [['mail', 'Mail'], ['tasks', 'Tasks'], ['db', 'Database'], ['chat', 'Chat'], ['learn', 'Learn']];
+const LT_APPS = [['mail', 'Mail'], ['tasks', 'Tasks'], ['db', 'Database'], ['chat', 'Chat'], ['files', 'Files'], ['learn', 'Learn']];
 
 /* Tasks on the laptop. The mail brief is short on purpose: the key details come from asking the manager in Chat.
    key: true = needed to solve the task (scored). fact = what the card shows once asked; miss = what is still unknown.
@@ -137,7 +138,7 @@ function ltRender() {
   if (LT.focus) { const el = root.querySelector(LT.focus); LT.focus = null; if (el) el.focus(); }
 }
 function ltMeta(badge) {
-  return { mail: `${badge.mail} unread`, tasks: `${badge.tasks} task${badge.tasks === 1 ? '' : 's'} in progress`, db: 'Company database · MySQL', chat: `${LT_CO} team`, learn: 'Lessons for your tasks' }[LT.app];
+  return { mail: `${badge.mail} unread`, tasks: `${badge.tasks} task${badge.tasks === 1 ? '' : 's'} in progress`, db: 'Company database · MySQL', files: 'Saved results and uploads', chat: `${LT_CO} team`, learn: 'Lessons for your tasks' }[LT.app];
 }
 function ltHome(badge) {
   return `<div class="lt-home"><div class="lt-hello"><b>${hasAccount() ? `Hi, ${esc((ACC.profile && (ACC.profile.nickname || ACC.profile.name)) || 'there')}!` : 'Good morning!'}</b><span>${ltNow()} · ${LT_CO}</span></div>
@@ -148,12 +149,14 @@ const LT_TIPS = {
   tasks: 'Your <b>Task board</b>. A task moves from <b>In progress</b> to <b>QC</b> (I check it), then <b>Ready to send</b>, then <b>Complete</b>.',
   db: 'The <b>Database</b>. The tables are on the left. Write SQL, press <b>Run</b> (or Ctrl+Enter), and attach your query to the task when it looks right.',
   chat: 'The <b>Team chat</b>. Briefs are often short, so real analysts ask questions first. Pick your questions for the manager: asking the key ones earns points.',
+  files: '<b>Files</b> keeps your saved results and uploads. Download them as CSV or Excel, or upload your own CSV or Excel file to query it in the Database.',
   learn: '<b>Learn</b> shows only the lessons that help with your current tasks.'
 };
 function ltOpenApp(k) { const s = ltS(); LT.app = k; if (!s.tips[k]) { s.tips[k] = 1; LT.tip = LT_TIPS[k]; save(); } else LT.tip = null; }
 const ltAv = (t, me) => me ? '<span class="lt-av" style="background:var(--forest)">Me</span>' : t ? `<span class="lt-av" style="background:${t.color}">${t.init}</span>` : `<img class="lt-av ada" src="${LT_ADA}" alt="">`;
 
 const LT_VIEW = {
+  files() { return ltFilesView(); },
   mail() {
     const all = ltMails(), list = all.filter(m => (LT.folder === 'sent') === !!m.sent), cur = all.find(m => m.id === LT.mail), s = ltS();
     return `<div class="lt-mail ${cur ? 'reading' : ''}"><div class="lt-mlist"><div class="lt-fold"><button class="${LT.folder === 'in' ? 'on' : ''}" data-a="folder" data-k="in">Inbox</button><button class="${LT.folder === 'sent' ? 'on' : ''}" data-a="folder" data-k="sent">Sent</button></div>
@@ -173,7 +176,10 @@ const LT_VIEW = {
       <textarea class="lt-sql" id="lt-q" spellcheck="false" aria-label="SQL query">${esc(LT.query)}</textarea>
       <div class="row"><button class="lbtn" data-a="run">▶ Run</button><span class="small muted lt-long">Ctrl+Enter</span><span style="flex:1"></span>
       ${open.length ? `<button class="lbtn gold" data-a="attach" ${LT.res ? '' : 'disabled title="Run your query first"'}>Attach to task</button>` : ''}</div>
-      <div id="lt-out">${LT.out || '<p class="small muted">Results appear here.</p>'}</div></div></div>`;
+      <div id="lt-out">${LT.out || '<p class="small muted">Results appear here.</p>'}</div>
+      ${LT.res && ltLast(LT.res).columns.length ? `<div class="lt-save"><label for="lt-fname" class="small muted">File name</label><input id="lt-fname" class="lt-fname-in" value="${esc(LT.fname || 'result_' + ltNow().slice(4).replace(':', ''))}" maxlength="40">
+        <button class="lbtn sm ghost" data-a="save-file">Save to Files</button><button class="lbtn sm ghost" data-a="dl-csv">Download CSV</button><button class="lbtn sm ghost" data-a="dl-xlsx">Download Excel</button></div>` : ''}
+      <div id="lt-dlout">${LT.dlmsg || ''}</div></div></div>`;
   },
   chat() {
     const people = LT_TASKS.filter(t => ltState(t.id));
@@ -257,7 +263,7 @@ function ltAdaThread() {
 }
 function ltSchema() {
   if (LT.schema) return LT.schema;
-  runSql("SELECT m.name AS t, p.name AS c, LOWER(p.type) AS ty FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' ORDER BY m.name, p.cid").then(r => {
+  ltRunSql("SELECT m.name AS t, p.name AS c, LOWER(p.type) AS ty FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' ORDER BY m.name, p.cid").then(r => {
     const g = {}; (r[0] ? r[0].values : []).forEach(([t, c, ty]) => (g[t] = g[t] || []).push(`${esc(c)} <span style="opacity:.6">${esc(ty)}</span>`));
     LT.schema = Object.keys(g).map(t => `<details ${t === 'orders' && innerWidth > 760 ? 'open' : ''}><summary>${esc(t)}</summary><ul>${g[t].map(c => `<li>${c}</li>`).join('')}</ul></details>`).join('');
     const el = document.getElementById('lt-schema'); if (el) el.innerHTML = '<h4>Tables</h4>' + LT.schema;
@@ -290,8 +296,10 @@ async function ltQC(t) {
 }
 
 /* ---------- actions ---------- */
+const LT_FILE_ACTS = ['dl-set', 'f-open', 'f-csv', 'f-xlsx', 'f-del', 'u-del', 'u-query', 'save-file', 'dl-csv', 'dl-xlsx'];
 async function ltAct(a, k, b) {
   const s = ltS();
+  if (LT_FILE_ACTS.includes(a)) { if (await ltFilesAct(a, k) === true) { ltRender(); LT.dlmsg = ''; } return; }
   if (a === 'boot') { s.on = true; LT.app = null; save(); LT.tip = s.tips.desk ? null : 'Welcome to your desktop! These are your work apps. Start with <b>Mail</b>: I sent you a welcome message.'; s.tips.desk = 1; }
   else if (a === 'off') { s.on = false; LT.app = null; LT.tip = null; save(); }
   else if (a === 'app') ltOpenApp(k);
@@ -315,7 +323,8 @@ async function ltAct(a, k, b) {
   else if (a === 'ada-q') { s.ada.push(+k); save(); }
   else if (a === 'run') {
     LT.query = document.getElementById('lt-q').value;
-    try { const r = await runSql(LT.query); LT.res = r; LT.out = resultTable(r); } catch (e) { LT.res = null; LT.out = `<div class="msg bad">${esc(e.message)}</div>`; }
+    LT.dlmsg = ''; LT.fname = '';
+    try { const r = await ltRunSql(LT.query); LT.res = r; LT.out = resultTable(r); } catch (e) { LT.res = null; LT.out = `<div class="msg bad">${esc(e.message)}</div>`; }
   }
   else if (a === 'attach') {
     const sel = document.getElementById('lt-for'), id = sel ? sel.value : null, st = id && ltState(id); if (!st) return;
@@ -340,3 +349,170 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { const id = e.target.dataset && e.target.dataset.notes; if (id && ltState(id)) { ltState(id).notes = e.target.value; save(); } });
 document.addEventListener('change', e => { if (e.target.id === 'lt-for') LT.forTask = e.target.value; });
 document.addEventListener('keydown', e => { if (e.target.id === 'lt-q' && (e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); ltAct('run'); } });
+
+/* ---------------- Files: save results, download CSV / Excel, upload CSV / Excel (Dec 2026) ----------------
+   Saved results keep only the query (re-run on open), so they are tiny and sync with the account.
+   Uploads are READ as data only (never run), CSV or .xlsx up to 2 MB, and stay in THIS browser (localStorage);
+   each becomes a table my_<name> in the Database app. Downloads escape cells starting with = + - @ (CSV injection). */
+const LT_UP_KEY = 'hl-laptop-uploads', LT_MAX = 2 * 1024 * 1024, LT_MAX_ROWS = 5000, LT_MAX_COLS = 50;
+const ltUploads = () => lsGet(LT_UP_KEY) || {};
+function ltSetUploads(u) { try { localStorage.setItem(LT_UP_KEY, JSON.stringify(u)); return true; } catch (e) { return false; } }
+/* Same as runSql, plus the learner's uploaded tables */
+async function ltRunSql(sql) {
+  const db = await freshDb();
+  try {
+    for (const [t, d] of Object.entries(ltUploads())) {
+      db.run(`CREATE TABLE ${t} (${d.cols.map((c, i) => `${c} ${d.types[i]}`).join(', ')})`);
+      const st = db.prepare(`INSERT INTO ${t} VALUES (${d.cols.map(() => '?').join(',')})`);
+      d.rows.forEach(r => st.run(r)); st.free();
+    }
+    return db.exec(mysqlToSite(sql));
+  } finally { db.close(); }
+}
+const ltLast = r => r && r.length ? r[r.length - 1] : { columns: [], values: [] };
+const ltSafeCell = v => v === null || v === undefined ? '' : typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+function ltCsv(res) {
+  const q = v => { v = String(ltSafeCell(v)); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const r = ltLast(res); return '﻿' + [r.columns, ...r.values].map(row => row.map(q).join(',')).join('\r\n');
+}
+function ltXlsx(res, sheet) {
+  const r = ltLast(res), x = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  const col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const cell = (v, ri, ci, head) => { const ref = col(ci) + (ri + 1); if (v === null || v === undefined) return '';
+    return typeof v === 'number' ? `<c r="${ref}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${head ? ' s="1"' : ''}><is><t xml:space="preserve">${x(ltSafeCell(v))}</t></is></c>`; };
+  const rows = [r.columns, ...r.values].map((row, ri) => `<row r="${ri + 1}">${row.map((v, ci) => cell(v, ri, ci, ri === 0)).join('')}</row>`).join('');
+  return new Blob([zipStore([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${x(sheet.slice(0, 31).replace(/[\\/?*[\]:]/g, ' '))}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
+    ['xl/worksheets/sheet1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>${rows}</sheetData></worksheet>`]
+  ])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const ltFileName = s => (String(s || 'result').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_').slice(0, 40) || 'result');
+async function ltDownload(res, name, kind, out) {
+  if (!res || !ltLast(res).columns.length) { out.innerHTML = '<div class="msg info">Run a query that returns a table first.</div>'; return; }
+  const f = ltFileName(name) + (kind === 'xlsx' ? '.xlsx' : '.csv');
+  await offerDownload(f, kind === 'xlsx' ? ltXlsx(res, ltFileName(name)) : new Blob([ltCsv(res)], { type: 'text/csv;charset=utf-8' }), out);
+}
+
+/* ---- reading uploads (data only) ---- */
+function ltParseCsv(text) {
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/, 1)[0], sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : (first.includes('\t') && !first.includes(',') ? '\t' : ',');
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; continue; }
+    if (c === '"') q = true; else if (c === sep) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; if (rows.length > LT_MAX_ROWS + 1) break; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(v => v !== ''));
+}
+async function ltUnzip(buf) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let eocd = -1; for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('This is not a valid Excel file.');
+  const n = v.getUint16(eocd + 10, true); let p = v.getUint32(eocd + 16, true), total = 0; const files = {};
+  for (let k = 0; k < n; k++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error('This is not a valid Excel file.');
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), usize = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), el = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + el + cl;
+    total += usize; if (total > 30 * 1024 * 1024) throw new Error('The file unpacks to more than 30 MB, so it was not opened.');
+    if (!/^(xl\/workbook\.xml|xl\/_rels\/workbook\.xml\.rels|xl\/sharedStrings\.xml|xl\/worksheets\/sheet\d+\.xml)$/.test(name)) continue;
+    const start = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), data = u8.subarray(start, start + csize);
+    if (method === 0) files[name] = dec.decode(data);
+    else if (method === 8) { if (!window.DecompressionStream) throw new Error('Your browser cannot open Excel files. Save it as CSV and upload that.'); files[name] = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
+  }
+  return files;
+}
+async function ltParseXlsx(buf) {
+  const f = await ltUnzip(buf), dp = new DOMParser(), X = s => dp.parseFromString(s, 'application/xml');
+  if (!f['xl/workbook.xml']) throw new Error('This is not a valid Excel file.');
+  const wb = X(f['xl/workbook.xml']), sh = wb.getElementsByTagName('sheet')[0], rid = sh && (sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+  let path = 'xl/worksheets/sheet1.xml';
+  if (f['xl/_rels/workbook.xml.rels'] && rid) { const rel = [...X(f['xl/_rels/workbook.xml.rels']).getElementsByTagName('Relationship')].find(r => r.getAttribute('Id') === rid); if (rel) path = 'xl/' + rel.getAttribute('Target').replace(/^\/?xl\//, '').replace(/^\//, ''); }
+  if (!f[path]) throw new Error('The first sheet could not be read.');
+  const ss = f['xl/sharedStrings.xml'] ? [...X(f['xl/sharedStrings.xml']).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  const colIdx = ref => { const m = /^[A-Z]+/.exec(ref || ''); if (!m) return -1; let n = 0; for (const ch of m[0]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const out = [];
+  for (const row of X(f[path]).getElementsByTagName('row')) {
+    const r = []; let i = 0;
+    for (const c of row.getElementsByTagName('c')) {
+      const ci = colIdx(c.getAttribute('r')); if (ci >= 0) i = ci; if (i >= LT_MAX_COLS) break;
+      const t = c.getAttribute('t'), vEl = c.getElementsByTagName('v')[0], v = vEl ? vEl.textContent : '';
+      r[i++] = t === 's' ? (ss[+v] || '') : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : t === 'b' ? (v === '1' ? 'TRUE' : 'FALSE') : v;
+    }
+    out.push([...r].map(x => x === undefined ? '' : x)); if (out.length > LT_MAX_ROWS + 1) break;
+  }
+  return out.filter(r => r.some(v => v !== ''));
+}
+async function ltUpload(file, out) {
+  const say = (cls, m) => { out.innerHTML = `<div class="msg ${cls}">${m}</div>`; };
+  if (!file) return;
+  if (file.size > LT_MAX) return say('bad', `${esc(file.name)} is ${(file.size / 1048576).toFixed(1)} MB. The limit is 2 MB.`);
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (!['csv', 'xlsx'].includes(ext)) return say('bad', 'Only CSV and Excel (.xlsx) files can be uploaded. Files with macros (.xlsm), programs and archives are not accepted.');
+  const buf = await file.arrayBuffer(), head = new Uint8Array(buf.slice(0, 4));
+  const isZip = head[0] === 0x50 && head[1] === 0x4b && head[2] === 3 && head[3] === 4;
+  let rows;
+  try {
+    if (ext === 'xlsx') { if (!isZip) return say('bad', 'This file is called .xlsx but it is not an Excel file.'); rows = await ltParseXlsx(buf); }
+    else {
+      if (isZip || new Uint8Array(buf).subarray(0, 4096).includes(0)) return say('bad', 'This file is called .csv but it is not a text table.');
+      let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder('windows-1252').decode(buf); }
+      rows = ltParseCsv(text);
+    }
+  } catch (e) { return say('bad', esc(e.message || 'The file could not be read.')); }
+  if (rows.length < 2) return say('bad', 'The file needs a header row and at least one data row.');
+  if (rows.length - 1 > LT_MAX_ROWS) return say('bad', `The file has more than ${LT_MAX_ROWS} rows. Upload a smaller part of it.`);
+  const width = Math.min(LT_MAX_COLS, Math.max(...rows.map(r => r.length))), seen = {};
+  const cols = [...Array(width).keys()].map(i => { let c = String(rows[0][i] || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'col_' + (i + 1); if (/^\d/.test(c)) c = 'c_' + c; if (HL_KW.has(c)) c += '_'; while (seen[c]) c += '_' + (i + 1); seen[c] = 1; return c; });
+  const body = rows.slice(1).map(r => cols.map((_, i) => { const v = r[i] === undefined ? '' : String(r[i]).trim(); return v === '' ? null : v; }));
+  const num = v => /^-?\d+(\.\d+)?$/.test(v);
+  const types = cols.map((_, i) => body.every(r => r[i] === null || num(r[i])) ? 'REAL' : 'TEXT');
+  body.forEach(r => types.forEach((ty, i) => { if (ty === 'REAL' && r[i] !== null) r[i] = +r[i]; }));
+  let t = 'my_' + (file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').replace(/^my_/, '').slice(0, 30) || 'upload');
+  const up = ltUploads(); up[t] = { name: file.name, cols, types, rows: body, size: file.size, created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+  if (!ltSetUploads(up)) return say('bad', 'Your browser has no space left for this file. Delete an older upload and try again.');
+  LT.schema = ''; LT.flash = `<div class="msg ok">${esc(file.name)} is now the table <b>${t}</b> (${body.length} rows, ${cols.length} columns). Query it in the Database app: <code>SELECT * FROM ${t};</code></div>`;
+  ltRender();
+}
+function ltFilesView() {
+  const s = ltS(), saved = s.files || [], up = ltUploads();
+  const row = (ic, name, meta, acts) => `<div class="lt-file"><span class="lt-fic">${ic}</span><span class="lt-fname"><b>${name}</b><small>${meta}</small></span><span class="lt-facts">${acts}</span></div>`;
+  return `<div class="lt-files">
+    <div class="lt-upbox"><b>Upload your own data</b><span class="small muted">CSV or Excel (.xlsx), up to 2 MB. The file is only read as a table, never run, and stays in this browser. It becomes a table you can query in Database.</span>
+      <label class="lbtn sm" for="lt-up">Choose a file…</label><input type="file" id="lt-up" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+    <div id="lt-fout">${LT.flash || ''}</div>
+    <h3>Company data</h3>
+    ${row('ZIP', 'Hristalic Corporation dataset', 'MySQL script + CSV files of all tables, for Excel or your own MySQL', `<button class="lbtn sm ghost" data-a="dl-set">Download</button>`)}
+    <h3>Saved results</h3>
+    ${saved.length ? saved.slice().reverse().map(f => row('SQL', esc(f.name), `${f.rows} rows · saved ${esc(f.created)}`, `<button class="lbtn sm ghost" data-a="f-open" data-k="${f.id}">Open</button><button class="lbtn sm ghost" data-a="f-csv" data-k="${f.id}">CSV</button><button class="lbtn sm ghost" data-a="f-xlsx" data-k="${f.id}">Excel</button><button class="lt-del" data-a="f-del" data-k="${f.id}" aria-label="Delete ${esc(f.name)}">✕</button>`)).join('') : '<p class="small muted">Nothing yet. In Database, run a query and press <b>Save to Files</b>.</p>'}
+    <h3>My uploads <span class="small muted">(this browser only)</span></h3>
+    ${Object.keys(up).length ? Object.entries(up).map(([t, d]) => row(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', esc(t), `from ${esc(d.name)} · ${d.rows.length} rows · ${d.cols.length} columns`, `<button class="lbtn sm ghost" data-a="u-query" data-k="${t}">Query it</button><button class="lt-del" data-a="u-del" data-k="${t}" aria-label="Delete ${esc(t)}">✕</button>`)).join('') : '<p class="small muted">No uploads yet.</p>'}
+  </div>`;
+}
+async function ltFilesAct(a, k) {
+  const s = ltS(), out = () => document.getElementById('lt-fout') || document.getElementById('lt-dlout') || { innerHTML: '' };
+  const f = (s.files || []).find(x => x.id === k);
+  if (a === 'dl-set') return offerDownload('hristalic_corporation_data.zip', setupZip(), out());
+  if (a === 'f-open' && f) { LT.query = f.sql; LT.app = 'db'; LT.tip = null; try { LT.res = await ltRunSql(f.sql); LT.out = resultTable(LT.res); } catch (e) { LT.res = null; LT.out = `<div class="msg bad">${esc(e.message)}</div>`; } return true; }
+  if ((a === 'f-csv' || a === 'f-xlsx') && f) { try { await ltDownload(await ltRunSql(f.sql), f.name, a === 'f-xlsx' ? 'xlsx' : 'csv', out()); } catch (e) { out().innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; } return; }
+  if (a === 'f-del' && f) { s.files = s.files.filter(x => x.id !== k); save(); return true; }
+  if (a === 'u-del') { const up = ltUploads(); delete up[k]; ltSetUploads(up); LT.schema = ''; LT.flash = ''; return true; }
+  if (a === 'u-query') { LT.query = `SELECT *\nFROM ${k}\nLIMIT 20;`; LT.app = 'db'; LT.tip = null; return true; }
+  if (a === 'save-file') {
+    if (!LT.res || !ltLast(LT.res).columns.length) { out().innerHTML = '<div class="msg info">Run a query that returns a table first.</div>'; return; }
+    const el = document.getElementById('lt-fname'), name = ltFileName(el && el.value);
+    s.files = s.files || []; if (s.files.length >= 30) s.files.shift();
+    s.files.push({ id: 'f' + Date.now().toString(36), name, sql: document.getElementById('lt-q').value, rows: ltLast(LT.res).values.length, created: ltNow() }); save();
+    LT.dlmsg = `<div class="msg ok">Saved to Files as <b>${esc(name)}</b>.</div>`; return true;
+  }
+  if (a === 'dl-csv' || a === 'dl-xlsx') { const el = document.getElementById('lt-fname'); return ltDownload(LT.res, el && el.value, a === 'dl-xlsx' ? 'xlsx' : 'csv', out()); }
+}
+document.addEventListener('input', e => { if (e.target.id === 'lt-fname') LT.fname = e.target.value; });
+document.addEventListener('change', e => { if (e.target.id === 'lt-up') { const fo = document.getElementById('lt-fout'); LT.flash = ''; ltUpload(e.target.files[0], fo).finally(() => { e.target.value = ''; }); } });
