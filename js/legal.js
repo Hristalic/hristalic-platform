@@ -1,6 +1,6 @@
 /* Hristalic: privacy policy and terms of use pages (#privacy, #terms).
    Plain English, kept short. Update LEGAL_UPDATED whenever the text changes. */
-const LEGAL_UPDATED = '11 December 2026';
+const LEGAL_UPDATED = '13 December 2026';
 const legalContact = () => {
   const c = (window.HRISTALIC_CONFIG || {}).contactEmail;
   return c ? `<a href="mailto:${c}">${c}</a>` : '<i>(contact email to be added)</i>';
@@ -9,13 +9,14 @@ function viewPrivacy() {
   return `<article class="stack legal" style="max-width:760px">
 <h1>Privacy policy</h1>
 <p class="small muted">Last updated: ${LEGAL_UPDATED}</p>
-<p class="lede">Hristalic keeps as little about you as possible: a username, a password you choose, and your learning progress. We don't ask for your name or email, we don't show ads and we don't sell data.</p>
+<p class="lede">Hristalic keeps as little about you as possible: your email, a username, a password you choose, and your learning progress. We don't ask for your name, we don't show ads and we don't sell data.</p>
 
 <h2>Who is responsible</h2>
 <p>Hristalic is a learning platform run by its founder in the Republic of Moldova. Contact for any privacy question or request: ${legalContact()}.</p>
 
 <h2>What we keep</h2>
 <div class="tbl-wrap"><table class="data"><thead><tr><th>Data</th><th>Why</th><th>Where</th></tr></thead><tbody>
+<tr><td>Your email address</td><td>To log you in, confirm your account and send you a link if you forget your password. Never shown to other learners, never used for marketing</td><td>Supabase (EU, Ireland). Emails are sent through Resend</td></tr>
 <tr><td>Your username</td><td>To log you in and greet you</td><td>Supabase (EU, Ireland)</td></tr>
 <tr><td>Your password</td><td>To log you in. It is stored scrambled (hashed): nobody, including us, can read it</td><td>Supabase (EU, Ireland)</td></tr>
 <tr><td>Your learning progress: lessons finished, quiz dates, stars, solved tasks, your chosen subjects</td><td>To show your progress on any device</td><td>Supabase (EU, Ireland), and a copy in your browser</td></tr>
@@ -24,23 +25,25 @@ function viewPrivacy() {
 <p>Without an account, your progress is saved only in your own browser and never sent to us.</p>
 
 <h2>Legal basis</h2>
-<p>We keep your username and progress because you ask us to run an account for you (the service you sign up for), and with the consent you give when you create the account. Sign-in records are kept for our legitimate interest in keeping accounts secure.</p>
+<p>We keep your email, username and progress because you ask us to run an account for you (the service you sign up for), and with the consent you give when you create the account. Sign-in records are kept for our legitimate interest in keeping accounts secure.</p>
 
 <h2>Who else handles the data</h2>
 <ul>
 <li><b>Supabase</b> stores accounts and progress on servers in the EU (Ireland), under a data processing agreement.</li>
+<li><b>Resend</b> sends the account emails (confirmation and password reset). It receives your email address only to deliver them.</li>
 <li><b>GitHub Pages</b> serves the website. Like every web server, it receives your IP address when you open a page.</li>
 <li><b>Google Fonts</b> and <b>jsDelivr</b> send the page's fonts and the SQL practice engine. They also receive your IP address.</li>
 </ul>
 <p>We use no analytics, no advertising and no tracking cookies. The site saves your progress and your login in your browser's local storage so you stay logged in.</p>
 
 <h2>How long we keep it</h2>
-<p>Until you delete your account. Deleting it removes your username, password and progress at once. Sign-in records are kept by Supabase for a short time for security and then removed.</p>
+<p>Until you delete your account. Deleting it removes your email, username, password and progress at once. Sign-in records are kept by Supabase for a short time for security and then removed.</p>
 
 <h2>Your rights</h2>
 <ul>
 <li><b>See and download your data:</b> My progress → Download my data.</li>
 <li><b>Delete your data:</b> My progress → Delete my account.</li>
+<li><b>Change your email or password:</b> My progress → My account.</li>
 <li><b>Correct, restrict or object:</b> write to ${legalContact()}.</li>
 <li><b>Complain:</b> to the National Centre for Personal Data Protection of the Republic of Moldova, <a href="https://datepersonale.md" target="_blank" rel="noopener">datepersonale.md</a>, or to the data protection authority of your EU country.</li>
 </ul>
@@ -67,7 +70,7 @@ function viewTerms() {
 <h2>Your account</h2>
 <ul>
 <li>One account per person. Choose a username that is not offensive and does not pretend to be someone else.</li>
-<li>Keep your password safe. We don't ask for your email yet, so a forgotten password cannot be recovered.</li>
+<li>Keep your password safe. If you forget it, use "Forgot your password?" to get a reset link by email. Accounts made with a username only, without an email, cannot be reset.</li>
 <li>You can delete your account at any time under My progress.</li>
 <li>We may close accounts that abuse the platform, for example by attacking it or creating accounts in bulk.</li>
 </ul>

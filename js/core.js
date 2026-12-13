@@ -63,11 +63,16 @@ async function initAccount() {
 }
 /* ---------------- Online accounts on the public website (Supabase) ----------------
    Used when the page is not opened inside Claude (for example on GitHub Pages) and js/config.js has keys.
-   Sign up and log in with a username and a password only: no email, no name.
-   Supabase needs an email behind each login, so the username becomes <username>@<userDomain> internally;
-   no email is ever sent to it. Progress is one row per person in the table "progress"
+   New accounts sign up with an email, a username and a password (the email is used to log in and to
+   reset a forgotten password). Older accounts made with a username only have <username>@<userDomain>
+   as their login behind the scenes; they log in with the username and can add a real email later. Progress is one row per person in the table "progress"
    (row level security: each person reads and changes only their own row). */
-const SB = { client: null, user: null, down: false };
+const SB = { client: null, user: null, down: false, recovery: false, notice: '' };
+/* Links in emails (confirm, reset password) come back with #access_token=… or #error=… in the address. */
+const AUTH_HASH = /access_token=|error_description=|error_code=/.test(location.hash) ? location.hash : '';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const sbSiteUrl = () => location.origin + location.pathname;
+const sbIsRealEmail = e => !!e && !String(e).toLowerCase().endsWith('@' + window.HRISTALIC_CONFIG.userDomain);
 const sbOn = () => ACC.mode === 'supa';
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,20}$/;
 const sbEmail = u => u.toLowerCase() + '@' + window.HRISTALIC_CONFIG.userDomain;
@@ -80,7 +85,19 @@ async function sbInit() {
   ACC.mode = 'supa'; ACC.profile = null; ACC.signedIn = false;
   if (!window.supabase) await withTimeout(loadScript(c.supabaseJs), 15000);
   SB.client = window.supabase.createClient(c.supabaseUrl, c.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'hristalic-auth' } });
+  SB.client.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') { SB.recovery = true; if ((location.hash || '').slice(1) !== 'progress') location.hash = '#progress'; else setTimeout(route, 0); }
+    if (ev === 'USER_UPDATED' && session && SB.user) { SB.user = session.user; }
+  });
   const { data } = await SB.client.auth.getSession();
+  if (AUTH_HASH) {
+    const q = new URLSearchParams(AUTH_HASH.slice(1));
+    if (q.get('error_description')) SB.notice = 'bad:' + (q.get('error_code') === 'otp_expired' ? 'This link has expired or was already used. Ask for a new one.' : q.get('error_description').replace(/\+/g, ' '));
+    else if (q.get('type') === 'recovery') SB.recovery = true;
+    else if (q.get('type') === 'signup') SB.notice = 'ok:Your email is confirmed. Welcome to Hristalic!';
+    else if (q.get('type') === 'email_change') SB.notice = 'ok:Your email address is saved.';
+    history.replaceState(null, '', location.pathname + location.search + '#progress');
+  }
   if (data && data.session) { try { await sbAfterLogin(data.session.user); } catch (e) { ACC.err = 'Your online progress could not be loaded. Your progress is still saved in this browser.'; } }
 }
 const sbName = u => (u.user_metadata && u.user_metadata.username) || String(u.email || '').split('@')[0];
@@ -102,7 +119,7 @@ async function sbAfterLogin(user) {
   if (error) throw error;
   SB.user = user; ACC.id = user.id; ACC.signedIn = true; ACC.creating = false;
   const name = sbName(user);
-  ACC.profile = { name, nickname: name, username: name };
+  ACC.profile = { name, nickname: name, username: name, email: sbIsRealEmail(user.email) ? user.email : '', newEmail: sbIsRealEmail(user.new_email) ? user.new_email : '' };
   P = mergeP(data ? data.progress : null, P);
   try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
   await sbPush();
@@ -110,24 +127,57 @@ async function sbAfterLogin(user) {
 async function sbPush() {
   if (!sbOn() || !SB.user) return;
   const { error } = await SB.client.from('progress').upsert({ user_id: SB.user.id, profile: { username: ACC.profile.username }, progress: P, updated_at: new Date().toISOString() });
-  ACC.err = error ? 'Your latest progress could not be saved to your account. It is still saved in this browser.' : '';
+  ACC.err = !error ? '' : error.code === '23505' ? 'This username was taken by someone else in the meantime. Write to us (see the privacy policy) and we will help.' : 'Your latest progress could not be saved to your account. It is still saved in this browser.';
 }
 let sbTimer = null;
 function sbSave() { if (!sbOn() || !SB.user) return; clearTimeout(sbTimer); sbTimer = setTimeout(() => sbPush().catch(() => {}), 800); }
-async function sbSignUp(username, password) {
-  const { data, error } = await SB.client.auth.signUp({ email: sbEmail(username), password, options: { data: { username } } });
+async function sbUsernameTaken(username) {
+  const { data, error } = await SB.client.rpc('username_taken', { name: username });
+  if (error) throw new Error('The username could not be checked. Try again in a moment.');
+  return !!data;
+}
+/* Sign up with email + username + password. When Supabase asks to confirm the email, no session comes
+   back: the person gets a link by email and logs in after clicking it. */
+async function sbSignUp(email, username, password) {
+  if (await sbUsernameTaken(username)) throw new Error('This username is taken. Choose another one.');
+  const { data, error } = await SB.client.auth.signUp({ email, password, options: { data: { username }, emailRedirectTo: sbSiteUrl() } });
   if (error) {
-    if (error.code === 'user_already_exists' || /already registered|already exists/i.test(error.message)) throw new Error('This username is taken. Choose another one.');
+    if (error.code === 'user_already_exists' || error.code === 'email_exists' || /already registered|already exists/i.test(error.message)) throw new Error('An account with this email already exists. Log in, or use "Forgot your password?".');
     if (error.code === 'weak_password') throw new Error('This password is too weak. Use at least 9 characters with at least 1 symbol.');
+    if (error.code === 'email_address_invalid') throw new Error('This email address is not valid. Check it and try again.');
+    if (error.code === 'over_email_send_rate_limit') throw new Error('Too many emails were sent just now. Wait a few minutes and try again.');
     throw new Error('Your account could not be created: ' + error.message);
   }
-  if (!data.session) throw new Error('Your account was created but you could not be logged in. Please try to log in.');
+  if (!data.session) return 'confirm';
+  await sbAfterLogin(data.user);
+  return 'in';
+}
+/* Log in with an email, or with the username of an older username-only account. */
+async function sbLogIn(id, password) {
+  const byEmail = id.includes('@');
+  const { data, error } = await SB.client.auth.signInWithPassword({ email: byEmail ? id : sbEmail(id), password });
+  if (error) {
+    if (error.code === 'email_not_confirmed') throw new Error('Please confirm your email first: click the link we sent you. Check the spam folder too.');
+    if (error.code === 'invalid_credentials' || /invalid login/i.test(error.message)) throw new Error(byEmail ? 'Wrong email or password.' : 'Wrong username or password. If you signed up with an email, log in with your email.');
+    throw new Error('You could not be logged in: ' + error.message);
+  }
   await sbAfterLogin(data.user);
 }
-async function sbLogIn(username, password) {
-  const { data, error } = await SB.client.auth.signInWithPassword({ email: sbEmail(username), password });
-  if (error) throw new Error(error.code === 'invalid_credentials' || /invalid login/i.test(error.message) ? 'Wrong username or password.' : 'You could not be logged in: ' + error.message);
-  await sbAfterLogin(data.user);
+async function sbSendReset(email) {
+  const { error } = await SB.client.auth.resetPasswordForEmail(email, { redirectTo: sbSiteUrl() });
+  if (error && error.code === 'over_email_send_rate_limit') throw new Error('Too many emails were sent just now. Wait a few minutes and try again.');
+  if (error) throw new Error('The email could not be sent: ' + error.message);
+}
+async function sbSetPassword(password) {
+  const { data, error } = await SB.client.auth.updateUser({ password });
+  if (error) throw new Error(error.code === 'weak_password' ? 'This password is too weak. Use at least 9 characters with at least 1 symbol.' : error.code === 'same_password' ? 'The new password must be different from the old one.' : 'The password could not be changed: ' + error.message);
+  SB.recovery = false;
+  if (!SB.user && data.user) await sbAfterLogin(data.user);
+}
+async function sbAddEmail(email) {
+  const { data, error } = await SB.client.auth.updateUser({ email }, { emailRedirectTo: sbSiteUrl() });
+  if (error) throw new Error(error.code === 'email_exists' ? 'Another account already uses this email.' : 'The email could not be saved: ' + error.message);
+  if (data.user) { SB.user = data.user; ACC.profile.email = sbIsRealEmail(data.user.email) ? data.user.email : ''; ACC.profile.newEmail = sbIsRealEmail(data.user.new_email) ? data.user.new_email : ''; }
 }
 /* Logging out also clears this browser's copy of the progress, so the next person on this
    computer does not see it (it stays safe in the account). */

@@ -1501,15 +1501,8 @@ function plannedBlock(title, text, inner) {
   <div class="card stack" style="max-width:560px"><h3 style="margin:0">${title}</h3><p class="small muted" style="margin:0">${text}</p></div>
   <div inert>${inner}</div></div>`;
 }
-function plannedEmailLogin() {
-  return plannedBlock('Log in with email', 'Later you will be able to add your email to your account, log in with it and get a new password if you forget yours.',
-  `<div class="card stack pf" style="max-width:560px">
-  <label><b>Email</b><input type="email" disabled placeholder="name@mail.com" tabindex="-1"></label>
-  <label><b>Password</b><input type="password" disabled tabindex="-1"></label>
-  <div class="row"><button class="btn" disabled tabindex="-1">Log in with email</button><button class="link-btn" disabled tabindex="-1">Forgot my password</button></div></div>`);
-}
 function plannedFullProfile() {
-  return plannedBlock('Full profile', 'Later you will be able to add your email (to recover your password), your name as in your ID (for certificates), and your work status and the job you want.',
+  return plannedBlock('Full profile', 'Later you will be able to add your name as in your ID (for certificates), your work status and the job you want.',
     accountForm(null, false).replace(/<p class="small muted" style="margin:0">Your account uses your Claude sign-in[^]*?<\/p>/, '').replace('>Create my account<', '>Save my profile<'));
 }
 /* Password box with an eye button that shows or hides what was typed. */
@@ -1522,49 +1515,113 @@ document.addEventListener('click', e => {
   inp.type = show ? 'text' : 'password'; b.innerHTML = show ? EYE_OFF : EYE_ON;
   const t = show ? 'Hide password' : 'Show password'; b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(show));
 });
+const sbNotice = () => { if (!SB.notice) return ''; const [k, m] = [SB.notice.slice(0, SB.notice.indexOf(':')), SB.notice.slice(SB.notice.indexOf(':') + 1)]; SB.notice = ''; return `<div class="msg ${k === 'ok' ? 'ok' : 'bad'}">${esc(m)}</div>`; };
+const PW_HINT = 'at least 9 characters, with at least 1 symbol such as ! ? # or %';
+const pwOk = p => p.length >= 9 && /[^A-Za-z0-9]/.test(p);
+function sbSetPasswordView() {
+  return `<div class="stack"><h1>Choose a new password</h1><p class="lede">Type a new password for your Hristalic account.</p></div>
+<form class="card stack pf" style="max-width:560px" data-form="sb-newpass" novalidate>
+  <label for="np-pass"><b>New password</b> <span class="small muted">${PW_HINT}</span>${pwInput('id="np-pass" name="password" autocomplete="new-password" maxlength="72" required autofocus')}</label>
+  <label for="np-pass2"><b>Repeat the new password</b>${pwInput('id="np-pass2" autocomplete="new-password" maxlength="72" required')}</label>
+  <div class="row"><button class="btn" type="submit">Save my new password</button></div>
+  <div id="sb-out" aria-live="polite"></div>
+</form>`;
+}
 function sbAuthView() {
   const down = SB.down || !SB.client ? '<div class="msg bad">Online accounts cannot be reached right now. Check your internet connection and reload the page.</div>' : '';
-  if (!ACC.creating) return `<div class="stack"><h1>Log in</h1><p class="lede">Log in to open every lesson, take quizzes and tests, solve practice tasks and keep your progress on any device.</p></div>${down}
+  const note = sbNotice();
+  if (ACC.authMode === 'reset') return `<div class="stack"><h1>Forgot your password?</h1><p class="lede">Type the email of your account. We send you a link to choose a new password.</p></div>${down}
+<form class="card stack pf" style="max-width:560px" data-form="sb-reset" novalidate>
+  <label for="rs-email"><b>Email</b><input id="rs-email" name="email" type="email" autocomplete="email" maxlength="120" required autofocus></label>
+  <div class="row"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Send me a reset link</button></div>
+  <div id="sb-out" aria-live="polite"></div>
+  <p class="small muted" style="margin:0">Made your account with a username only, without an email? Then the password cannot be reset, sorry. <button type="button" class="link-btn" data-act="show-login">Back to Log in</button></p>
+</form>`;
+  if (!ACC.creating) return `<div class="stack"><h1>Log in</h1><p class="lede">Log in to open every lesson, take quizzes and tests, solve practice tasks and keep your progress on any device.</p></div>${down}${note}
 <form class="card stack pf" style="max-width:560px" data-form="sb-login" novalidate>
-  <label for="li-user"><b>Username</b><input id="li-user" name="username" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" required autofocus></label>
+  <label for="li-user"><b>Email</b> <span class="small muted">or username, for accounts made without an email</span><input id="li-user" name="username" type="text" inputmode="email" autocomplete="username" maxlength="120" autocapitalize="off" spellcheck="false" required autofocus></label>
   <label for="li-pass"><b>Password</b>${pwInput('id="li-pass" name="password" autocomplete="current-password" maxlength="72" required')}</label>
-  <div class="row"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Log in</button></div>
+  <div class="row" style="justify-content:space-between"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Log in</button><button type="button" class="link-btn" data-act="show-reset">Forgot your password?</button></div>
   <div id="sb-out" aria-live="polite"></div>
   <p class="small muted" style="margin:0">New here? <button type="button" class="link-btn" data-act="show-create">Create your account</button></p>
-</form>
-${plannedEmailLogin()}`;
-  return `<div class="stack"><h1>Create your account</h1><p class="lede">You only need a username and a password. With an account you open every lesson, take quizzes and tests, solve practice tasks and your progress is saved online.</p>
+</form>`;
+  return `<div class="stack"><h1>Create your account</h1><p class="lede">With an account you open every lesson, take quizzes and tests, solve practice tasks and your progress is saved online.</p>
   <p class="small muted" style="margin:0">Already have an account? <button class="link-btn" data-act="show-login">Log in</button></p></div>${down}
 <form class="card stack pf" style="max-width:560px" data-form="sb-signup" novalidate>
-  <label for="su-user"><b>Username</b><span class="req" aria-hidden="true">*</span> <span class="small muted">3 to 20 letters, digits, dots, dashes or underscores, no spaces. Others may see it later (for example in competitions), so don't use your full name.</span><input id="su-user" name="username" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" required autofocus></label>
-  <label for="su-pass"><b>Password</b><span class="req" aria-hidden="true">*</span> <span class="small muted">at least 9 characters, with at least 1 symbol such as ! ? # or %</span>${pwInput('id="su-pass" name="password" autocomplete="new-password" maxlength="72" required')}</label>
+  <label for="su-email"><b>Email</b><span class="req" aria-hidden="true">*</span> <span class="small muted">to log in and to reset your password if you forget it. Never shown to others.</span><input id="su-email" name="email" type="email" autocomplete="email" maxlength="120" required autofocus></label>
+  <label for="su-user"><b>Username</b><span class="req" aria-hidden="true">*</span> <span class="small muted">3 to 20 letters, digits, dots, dashes or underscores, no spaces. Others may see it later (for example in competitions), so don't use your full name.</span><input id="su-user" name="username" autocomplete="nickname" maxlength="20" autocapitalize="off" spellcheck="false" required></label>
+  <label for="su-pass"><b>Password</b><span class="req" aria-hidden="true">*</span> <span class="small muted">${PW_HINT}</span>${pwInput('id="su-pass" name="password" autocomplete="new-password" maxlength="72" required')}</label>
   <label for="su-pass2"><b>Repeat the password</b><span class="req" aria-hidden="true">*</span>${pwInput('id="su-pass2" autocomplete="new-password" maxlength="72" required')}</label>
-  <div class="msg warn"><b>⚠️ Save your password now</b>, for example in your browser's password manager or a notebook. We don't ask for your email yet, so <b>a forgotten password cannot be recovered</b> and you would lose your progress.</div>
-  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-saved" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I have saved my password somewhere safe.</span></label>
-  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-ok" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I agree that Hristalic keeps my username and my progress to run my account, as described in the <a href="#privacy" target="_blank" rel="noopener">privacy policy</a>. I accept the <a href="#terms" target="_blank" rel="noopener">terms of use</a>. I can download my data or delete my account at any time under My progress.</span></label>
+  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-ok" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I agree that Hristalic keeps my email, username and progress to run my account, as described in the <a href="#privacy" target="_blank" rel="noopener">privacy policy</a>. I accept the <a href="#terms" target="_blank" rel="noopener">terms of use</a>. I can download my data or delete my account at any time under My progress.</span></label>
   <div class="row"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Create my account</button></div>
   <div id="sb-out" aria-live="polite"></div>
 </form>
 ${plannedFullProfile()}`;
 }
 async function sbSubmit(form) {
-  const out = form.querySelector('#sb-out'), btn = form.querySelector('button[type=submit]');
+  const out = form.querySelector('#sb-out'), btn = form.querySelector('button[type=submit]'), kind = form.dataset.form;
   const err = m => { out.innerHTML = `<div class="msg bad">${esc(m)}</div>`; };
+  const busy = m => { btn.disabled = true; out.innerHTML = `<div class="msg info">${m}</div>`; };
+  const fail = e => { btn.disabled = false; err(e.message || 'Something went wrong. Try again in a moment.'); };
+  if (kind === 'sb-reset' || kind === 'sb-addemail') {
+    const email = form.email.value.trim();
+    if (!EMAIL_RE.test(email)) return err('Type a valid email address, for example name@mail.com.');
+    busy('Sending…');
+    try {
+      if (kind === 'sb-reset') { await sbSendReset(email); out.innerHTML = `<div class="msg ok">If an account uses ${esc(email)}, a reset link is on its way. Check your inbox and the spam folder.</div>`; }
+      else { await sbAddEmail(email); route(); }
+    } catch (e) { fail(e); }
+    return;
+  }
+  if (kind === 'sb-newpass' || kind === 'sb-changepass') {
+    const pass = form.password.value;
+    if (!pwOk(pass)) return err('Password: ' + PW_HINT + '.');
+    if (pass !== form.querySelector('[id$="pass2"]').value) return err('The two passwords are not the same.');
+    busy('Saving…');
+    try { await sbSetPassword(pass); SB.notice = 'ok:Your new password is saved.'; ACC.authMode = ''; route(); window.scrollTo(0, 0); } catch (e) { fail(e); }
+    return;
+  }
   const user = form.username.value.trim(), pass = form.password.value;
-  if (!USERNAME_RE.test(user)) return err('Username: 3 to 20 letters, digits, dots, dashes or underscores, no spaces.');
-  if (form.dataset.form === 'sb-signup') {
-    if (pass.length < 9 || !/[^A-Za-z0-9]/.test(pass)) return err('Password: at least 9 characters, with at least 1 symbol such as ! ? # or %.');
+  if (kind === 'sb-signup') {
+    const email = form.email.value.trim();
+    if (!EMAIL_RE.test(email)) return err('Type a valid email address, for example name@mail.com.');
+    if (!USERNAME_RE.test(user)) return err('Username: 3 to 20 letters, digits, dots, dashes or underscores, no spaces.');
+    if (!pwOk(pass)) return err('Password: ' + PW_HINT + '.');
     if (pass !== $('#su-pass2').value) return err('The two passwords are not the same.');
-    if (!$('#su-saved').checked) return err('Please save your password, then tick the box. It cannot be recovered yet.');
     if (!$('#su-ok').checked) return err('Tick the box to agree, so we can keep your progress.');
-  } else if (!pass) return err('Type your password.');
-  btn.disabled = true; out.innerHTML = `<div class="msg info">${form.dataset.form === 'sb-signup' ? 'Creating your account…' : 'Logging in…'}</div>`;
-  try { await (form.dataset.form === 'sb-signup' ? sbSignUp(user, pass) : sbLogIn(user, pass)); route(); window.scrollTo(0, 0); }
-  catch (e) { btn.disabled = false; err(e.message || 'Something went wrong. Try again in a moment.'); }
+    busy('Creating your account…');
+    try {
+      const r = await sbSignUp(email, user, pass);
+      if (r === 'confirm') { form.outerHTML = `<div class="card stack" style="max-width:560px"><h3 style="margin:0">📬 Check your email</h3><p style="margin:0">We sent a confirmation link to <b>${esc(email)}</b>. Click it to finish creating your account, then log in. Check the spam folder too.</p></div>`; return; }
+      route(); window.scrollTo(0, 0);
+    } catch (e) { fail(e); }
+    return;
+  }
+  if (!user.includes('@') && !USERNAME_RE.test(user)) return err('Type your email (or the username of an account made without an email).');
+  if (!pass) return err('Type your password.');
+  busy('Logging in…');
+  try { await sbLogIn(user, pass); route(); window.scrollTo(0, 0); } catch (e) { fail(e); }
 }
 document.addEventListener('submit', e => { const f = e.target.closest('form[data-form^="sb-"]'); if (f) { e.preventDefault(); sbSubmit(f); } });
+function sbAccountBox() {
+  const pr = ACC.profile;
+  const emailPart = pr.email
+    ? `<p style="margin:0">Email: <b>${esc(pr.email)}</b></p>${pr.newEmail ? `<p class="small muted" style="margin:0">Waiting for you to confirm the new email ${esc(pr.newEmail)}: click the link we sent there.</p>` : ''}`
+    : pr.newEmail ? `<p style="margin:0">We sent a confirmation link to <b>${esc(pr.newEmail)}</b>. Click it to add the email to your account.</p>`
+    : `<p style="margin:0"><b>Add your email</b> so you can log in with it and reset your password if you forget it.</p>
+  <form class="stack pf" data-form="sb-addemail" novalidate style="gap:8px"><input name="email" type="email" autocomplete="email" maxlength="120" placeholder="name@mail.com" aria-label="Your email"><div class="row"><button class="btn" type="submit">Add my email</button></div><div id="sb-out" aria-live="polite"></div></form>`;
+  return `<details class="card stack" style="max-width:560px"${pr.email ? '' : ' open'}><summary><b>My account</b> <span class="small muted">· ${esc(pr.username)}</span></summary>
+  <div class="stack" style="margin-top:10px">${emailPart}
+  <details><summary class="small">Change my password</summary>
+  <form class="stack pf" data-form="sb-changepass" novalidate style="margin-top:8px">
+    <label for="cp-pass"><b>New password</b> <span class="small muted">${PW_HINT}</span>${pwInput('id="cp-pass" name="password" autocomplete="new-password" maxlength="72"')}</label>
+    <label for="cp-pass2"><b>Repeat the new password</b>${pwInput('id="cp-pass2" autocomplete="new-password" maxlength="72"')}</label>
+    <div class="row"><button class="btn" type="submit">Save my new password</button></div><div id="sb-out" aria-live="polite"></div>
+  </form></details></div></details>`;
+}
 function viewProgress() {
   if (!ACC.ready) return `<div class="stack"><h1>My progress</h1><p class="lede">Checking your account…</p></div>`;
+  if (sbOn() && SB.recovery) return sbSetPasswordView();
   if (sbOn() && !SB.user) return sbAuthView();
   const where = sbOn() ? 'Your progress is saved to your account and follows you to other devices.' : ACC.mode === 'cloud' ? 'Your profile uses your Claude sign-in, so there is no separate password. Your progress is saved to your account and follows you to other devices.' : 'This profile is saved in this browser only. Progress on other devices will not appear here.';
   if (!ACC.profile && !ACC.creating) return `<div class="stack"><h1>Log in</h1><p class="lede">Log in to open every lesson, take quizzes and tests, solve practice tasks and keep your progress.</p></div>
@@ -1595,7 +1652,8 @@ function viewProgress() {
   const role = ACC.profile.job ? ` · ${ACC.profile.status === 'Employed' ? 'working as' : 'aiming for'} <b>${esc(ACC.profile.job)}</b>` : '';
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h1>My progress</h1><button class="btn ghost" data-act="sign-out">Log out</button></div>
   <p class="lede">Hi <b>${esc(ACC.profile.name)}</b>${role}. ${keys.length ? `You have ${total} of ${keys.length * 9} stars in your ${keys.length} subject${keys.length > 1 ? 's' : ''}.` : ''}</p>
-  ${ACC.err ? `<div class="msg bad">${esc(ACC.err)}</div>` : ''}</div>
+  ${ACC.err ? `<div class="msg bad">${esc(ACC.err)}</div>` : ''}${sbOn() ? sbNotice() : ''}</div>
+${sbOn() ? sbAccountBox() : ''}
 ${keys.length ? `<div class="grid3">${keys.map(block).join('')}</div>` : `<div class="card stack"><h3>You haven't collected any subjects yet</h3><p class="muted">Open <a href="#foundations">Foundations</a> or <a href="#tools">Tools</a> and press <b>+ Add to my subjects</b> on the ones you study. Only those appear here.</p></div>`}
 <p class="small muted">Add more from <a href="#foundations">Foundations</a>, <a href="#economics">Economics</a> or <a href="#tools">Tools</a>. ${where}</p>
 <div class="row">${sbOn() ? '<span class="planned-inline" title="Planned: coming soon"><button class="btn ghost" disabled tabindex="-1">Edit my details</button> <span class="small muted">🚧 planned</span></span>' : '<button class="btn ghost" data-act="edit-profile">Edit my details</button>'}<button class="btn ghost" data-act="reset-ask">Reset my progress</button><span id="reset-box"></span>${sbOn() ? '<button class="btn ghost" data-act="dl-mydata">Download my data</button><span id="mydata-out"></span>' : ''}<button class="btn ghost" data-act="delete-profile-ask">${sbOn() ? 'Delete my account' : 'Delete my profile'}</button><span id="del-box"></span></div>
@@ -1804,7 +1862,10 @@ document.addEventListener('click', async e => {
   if (act === 'sign-out' && sbOn()) { b.disabled = true; await sbLogOut(); location.hash = '#progress'; route(); return; }
   if (act === 'sign-out') { ACC.signedIn = false; lsSet(OUT_KEY, true); route(); return; }
   if (act === 'sign-in') { ACC.signedIn = true; lsSet(OUT_KEY, null); route(); return; }
+  if (act === 'show-reset') { ACC.authMode = 'reset'; route(); return window.scrollTo(0, 0); }
+  if (act === 'show-create') { ACC.authMode = ''; }
   if (act === 'show-create') { ACC.creating = true; ACC.noAccount = false; route(); return window.scrollTo(0, 0); }
+  if (act === 'show-login') { ACC.authMode = ''; }
   if (act === 'show-login') { ACC.creating = false; ACC.noAccount = false; route(); return window.scrollTo(0, 0); }
   if (act === 'login') {
     const out = $('#login-out'); b.disabled = true; out.innerHTML = '<div class="msg info">Looking for your account…</div>';
@@ -1856,7 +1917,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'dl-mydata' && sbOn()) {
-    const data = JSON.stringify({ exported: new Date().toISOString(), username: ACC.profile.username, account_created: SB.user && SB.user.created_at, progress: P }, null, 2);
+    const data = JSON.stringify({ exported: new Date().toISOString(), username: ACC.profile.username, email: ACC.profile.email || null, account_created: SB.user && SB.user.created_at, progress: P }, null, 2);
     offerDownload(`hristalic-${ACC.profile.username}-data.json`, data, $('#mydata-out')); return;
   }
   if (act === 'delete-profile-ask' && sbOn()) { $('#del-box').innerHTML = '<span class="small">Delete your account and all your saved progress? This cannot be undone. </span><button class="btn" data-act="delete-profile">Yes, delete</button>'; return; }
