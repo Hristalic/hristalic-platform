@@ -206,7 +206,10 @@ function viewHome() {
     <div class="home-actions"><a class="btn btn-big" href="#check">Check my level · 3 min</a><a class="home-sec" href="#learn">or browse lessons →</a></div>
   </div>
   <div class="home-visual">
-    <picture><source srcset="img/mascot-happy.webp" type="image/webp"><img class="home-mascot" src="img/mascot-happy.jpg" alt="Hristalic guide, smiling" width="420" height="420"></picture>
+    <div class="home-guide">
+      <picture><source srcset="img/mascot-happy.webp" type="image/webp"><img class="home-mascot" src="img/mascot-happy.jpg" alt="Ada, your guide at Hristalic" width="420" height="420"></picture>
+      <div class="home-bubble" role="status">${homeGreeting()}</div>
+    </div>
     <div class="brief home-task" aria-label="A sample job task">
       <span class="eyebrow">A real task, try it</span>
       <p><b>${tk.from.split(' ')[0]}, ${tk.role.split(',')[0]}:</b> "I need the top 3 cities by revenue in October. Only delivered orders count."</p>
@@ -220,6 +223,14 @@ function viewHome() {
   <div><b class="home-n">3</b><div><strong>Solve real tasks</strong><span>Requests from managers at a fictional online shop.</span></div></div>
 </section>
 <p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>`;
+}
+
+/* Ada's greeting on the home page: visitors are invited to log in, logged-in learners are greeted by nickname. */
+function homeGreeting() {
+  const nick = hasAccount() && ACC.profile && (ACC.profile.nickname || ACC.profile.username || ACC.profile.name);
+  return nick
+    ? `<b>Hi, ${esc(nick)}!</b> Ready for a new quest?<span class="small muted">Thank you for helping us test Hristalic.</span>`
+    : `<b>Hi, adventurer!</b> New here? Log in or create a free account to enter Hristalic.<a class="small" href="#progress">Log in or sign up →</a>`;
 }
 
 /* Learn: one menu item for Foundations (subjects) and Tools (software). */

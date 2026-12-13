@@ -94,6 +94,8 @@ button { font: inherit; cursor: pointer; }
 .topbar-in { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .brand { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 8px; margin-right: auto; }
+.brand-badge { width: 32px; height: 32px; display: block; }
+.brand-word { height: 20px; width: auto; display: block; }
 .brand-mark { width: 22px; height: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
 .brand-mark span { border-radius: 2px; background: var(--accent); }
 .brand-mark span:nth-child(2) { background: var(--sql); } .brand-mark span:nth-child(3) { background: var(--excel); } .brand-mark span:nth-child(4) { background: var(--star); }
@@ -399,9 +401,13 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .home-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 10px; }
 .btn.btn-big { padding: 14px 26px; font-size: 1.05rem; border-radius: 12px; }
 .home-sec { color: var(--ink); font-weight: 500; }
-.home-visual { position: relative; padding-bottom: 28px; }
-.home-mascot { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; border-radius: 24px; }
-.home-task { position: absolute; left: -24px; bottom: 0; width: min(300px, 90%); gap: 6px; }
+.home-visual { display: flex; flex-direction: column; gap: 14px; }
+.home-guide { display: flex; align-items: center; gap: 14px; }
+.home-mascot { display: block; width: 150px; height: 150px; flex: none; border-radius: 22px; border: 3px solid var(--accent); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--star); }
+.home-bubble { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: .95rem; line-height: 1.45; }
+.home-bubble::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; background: var(--surface); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: translateY(-50%) rotate(45deg); }
+.home-bubble a { font-weight: 600; color: var(--ink); }
+.home-task { gap: 6px; }
 .home-task p { line-height: 1.45; }
 .home-try { align-self: flex-start; font-weight: 600; color: var(--ink); padding: 0; }
 .home-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
@@ -413,9 +419,7 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 @media (max-width: 760px) {
   .home-hero { grid-template-columns: 1fr; gap: 22px; padding-top: 0; }
   .home-actions { align-items: stretch; } .btn.btn-big { text-align: center; } .home-sec { text-align: center; }
-  .home-visual { padding-bottom: 0; }
-  .home-mascot { max-width: 200px; }
-  .home-task { position: relative; left: 0; width: auto; margin-top: -28px; z-index: 1; }
+  .home-mascot { width: 104px; height: 104px; border-radius: 18px; }
   .home-how, .learn-doors { grid-template-columns: 1fr; }
 }
 
