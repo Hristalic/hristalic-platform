@@ -1588,6 +1588,8 @@ function route() {
   else html = viewHome();
   if (nav === 'foundations' || nav === 'tools') nav = 'learn';
   app.innerHTML = html;
+  /* Phones: the work laptop button shows its full text for 4 seconds, then shrinks to a round icon (tap opens the inbox). */
+  const dk = app.querySelector('.wp-dock'); if (dk) setTimeout(() => dk.classList.add('wp-compact'), 4000);
   if (app.querySelector('[data-exsql]')) fillExamples();
   const cs = app.querySelector('#cat-search'); if (cs && cs.value) cs.dispatchEvent(new Event('input', { bubbles: true }));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === nav));
@@ -1854,10 +1856,7 @@ initAccount();
     if (Math.abs(d) > 6) lastY = y;
     ticking = false;
   };
-  /* Phones: the work laptop button shrinks to a round icon at the end of the page, so it doesn't cover the footer links. */
-  const dock = () => { const d = document.querySelector('.wp-dock'); if (d) d.classList.toggle('wp-compact', window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140); };
-  window.addEventListener('scroll', () => { dock(); if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  window.addEventListener('hashchange', () => setTimeout(dock, 0));
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   document.addEventListener('click', e => { if (e.clientY < 48 && bar.classList.contains('bar-hidden')) bar.classList.remove('bar-hidden'); });
   bar.addEventListener('focusin', () => bar.classList.remove('bar-hidden'));
   window.addEventListener('hashchange', () => bar.classList.remove('bar-hidden'));
