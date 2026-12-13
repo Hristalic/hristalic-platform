@@ -9,6 +9,6 @@ window.HRISTALIC_CONFIG = {
      the login is <username>@<userDomain>. No email is ever sent to these addresses. */
   userDomain: 'users.hristalic.app',
   /* Shown on the privacy policy and terms pages. */
-  contactEmail: '',
+  contactEmail: 'hristalic.team@gmail.com',
   supabaseJs: 'js/vendor/supabase-2.120.0.js'
 };
