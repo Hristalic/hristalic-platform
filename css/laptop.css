@@ -9,9 +9,9 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt-note { width: 100%; flex: none; max-width: 1180px; margin: 0 auto; padding: 12px 20px 0; display: flex; gap: 14px; align-items: center; font-size: 13.5px; }
 .lt-note a { color: var(--link); font-weight: 600; text-decoration: none; border: 1px solid var(--lline); border-radius: 999px; padding: 5px 14px; background: #fff; }
 .lt-laptop { width: 100%; max-width: 1180px; margin: 10px auto 16px; padding: 0 20px; flex: 1; min-height: 0; max-height: 860px; display: flex; flex-direction: column; }
-.lt-bezel { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #1b1f18; border-radius: 18px 18px 6px 6px; padding: 14px 14px 18px; box-shadow: 0 20px 50px rgba(30,34,27,.35); }
+.lt-bezel { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #1b1f18; border-radius: 18px; padding: 14px; box-shadow: 0 20px 50px rgba(30,34,27,.35); }
 .lt-screen { position: relative; flex: 1; min-height: 0; border-radius: 6px; overflow: hidden; background: var(--forest2); display: flex; flex-direction: column; }
-.lt-deck { flex: none; height: 18px; margin: 0 -40px; background: linear-gradient(#c9cfbf, #a9b19c); border-radius: 0 0 22px 22px; position: relative; }
+.lt-deck { display: none; flex: none; height: 18px; margin: 0 -40px; background: linear-gradient(#c9cfbf, #a9b19c); border-radius: 0 0 22px 22px; position: relative; }
 .lt-deck::after { content: ""; position: absolute; left: 50%; top: 0; width: 120px; height: 7px; margin-left: -60px; background: #9aa28d; border-radius: 0 0 8px 8px; }
 .lt-sbar { height: 38px; flex: none; background: rgba(20,24,18,.9); color: #e9eee0; display: flex; align-items: center; gap: 12px; padding: 0 14px; font-size: 13px; }
 .lbrand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
@@ -184,3 +184,7 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt-save { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .lt-fname-in { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--lline); border-radius: 8px; width: 170px; background: #fff; color: var(--link); }
 @media (max-width: 760px) { .lt-files { padding: 16px; } .lt-fname-in { font-size: 16px; } .lt-app { font-size: 10px; } }
+.lbtn.danger { background: #a8443a; color: #fff; }
+.lt-delbtn { color: #a8443a; border-color: #c98b83; }
+.lt-confirm { font-size: 13px; font-weight: 600; color: #a8443a; }
+.lt-count { margin: 8px 0 0; }

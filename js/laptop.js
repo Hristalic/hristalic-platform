@@ -210,6 +210,7 @@ function ltMailBody(m) {
       <div><span class="ic">${LT_I.tasks}</span><span><b>Tasks</b><br>Your task board: In progress, QC, Ready to send, Complete.</span></div>
       <div><span class="ic">${LT_I.db}</span><span><b>Database</b><br>The company's tables. Write and run your SQL here.</span></div>
       <div><span class="ic">${LT_I.chat}</span><span><b>Chat</b><br>Ask the manager for details before you start.</span></div>
+      <div><span class="ic">${LT_I.files}</span><span><b>Files</b><br>Save and download results, upload your own CSV or Excel.</span></div>
       <div><span class="ic">${LT_I.learn}</span><span><b>Learn</b><br>The lessons that help with your current task.</span></div>
     </div>
     <p>${esc(LT_TASKS[0].first)} from Sales has already sent you your first task. Open her mail and press <b>Take this task</b>.</p><p>Good luck! I'm in the <b>Help</b> button at the top if you get stuck.<br>Ada</p>`;
@@ -296,7 +297,7 @@ async function ltQC(t) {
 }
 
 /* ---------- actions ---------- */
-const LT_FILE_ACTS = ['dl-set', 'f-open', 'f-csv', 'f-xlsx', 'f-del', 'u-del', 'u-query', 'save-file', 'dl-csv', 'dl-xlsx'];
+const LT_FILE_ACTS = ['del-ask', 'del-cancel', 'dl-set', 'f-open', 'f-csv', 'f-xlsx', 'f-del', 'u-del', 'u-query', 'save-file', 'dl-csv', 'dl-xlsx'];
 async function ltAct(a, k, b) {
   const s = ltS();
   if (LT_FILE_ACTS.includes(a)) { if (await ltFilesAct(a, k) === true) { ltRender(); LT.dlmsg = ''; } return; }
@@ -354,6 +355,8 @@ document.addEventListener('keydown', e => { if (e.target.id === 'lt-q' && (e.ctr
    Saved results keep only the query (re-run on open), so they are tiny and sync with the account.
    Uploads are READ as data only (never run), CSV or .xlsx up to 2 MB, and stay in THIS browser (localStorage);
    each becomes a table my_<name> in the Database app. Downloads escape cells starting with = + - @ (CSV injection). */
+const LT_MAX_FILES = 15; /* saved results + uploads together (Hristina 2026-12-13) */
+const ltFileCount = () => (ltS().files || []).length + Object.keys(ltUploads()).length;
 const LT_UP_KEY = 'hl-laptop-uploads', LT_MAX = 2 * 1024 * 1024, LT_MAX_ROWS = 5000, LT_MAX_COLS = 50;
 const ltUploads = () => lsGet(LT_UP_KEY) || {};
 function ltSetUploads(u) { try { localStorage.setItem(LT_UP_KEY, JSON.stringify(u)); return true; } catch (e) { return false; } }
@@ -476,11 +479,15 @@ async function ltUpload(file, out) {
   const types = cols.map((_, i) => body.every(r => r[i] === null || num(r[i])) ? 'REAL' : 'TEXT');
   body.forEach(r => types.forEach((ty, i) => { if (ty === 'REAL' && r[i] !== null) r[i] = +r[i]; }));
   let t = 'my_' + (file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').replace(/^my_/, '').slice(0, 30) || 'upload');
-  const up = ltUploads(); up[t] = { name: file.name, cols, types, rows: body, size: file.size, created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+  const up = ltUploads(); if (!up[t] && ltFileCount() >= LT_MAX_FILES) return say('bad', `You have ${LT_MAX_FILES} files, the limit. Delete one in Files to upload a new one.`);
+  up[t] = { name: file.name, cols, types, rows: body, size: file.size, created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
   if (!ltSetUploads(up)) return say('bad', 'Your browser has no space left for this file. Delete an older upload and try again.');
   LT.schema = ''; LT.flash = `<div class="msg ok">${esc(file.name)} is now the table <b>${t}</b> (${body.length} rows, ${cols.length} columns). Query it in the Database app: <code>SELECT * FROM ${t};</code></div>`;
   ltRender();
 }
+const ltDelBtn = (a, k, name) => LT.confirmDel === k
+  ? `<span class="lt-confirm">Delete?</span><button class="lbtn sm danger" data-a="${a}" data-k="${k}">Yes, delete</button><button class="lbtn sm ghost" data-a="del-cancel">Cancel</button>`
+  : `<button class="lbtn sm ghost lt-delbtn" data-a="del-ask" data-k="${k}" aria-label="Delete ${esc(name)}">Delete</button>`;
 function ltFilesView() {
   const s = ltS(), saved = s.files || [], up = ltUploads();
   const row = (ic, name, meta, acts) => `<div class="lt-file"><span class="lt-fic">${ic}</span><span class="lt-fname"><b>${name}</b><small>${meta}</small></span><span class="lt-facts">${acts}</span></div>`;
@@ -488,12 +495,13 @@ function ltFilesView() {
     <div class="lt-upbox"><b>Upload your own data</b><span class="small muted">CSV or Excel (.xlsx), up to 2 MB. The file is only read as a table, never run, and stays in this browser. It becomes a table you can query in Database.</span>
       <label class="lbtn sm" for="lt-up">Choose a file…</label><input type="file" id="lt-up" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
     <div id="lt-fout">${LT.flash || ''}</div>
+    <p class="small muted lt-count">${ltFileCount()} of ${LT_MAX_FILES} files used${ltFileCount() >= LT_MAX_FILES ? ' · delete a file to save or upload a new one' : ''}</p>
     <h3>Company data</h3>
     ${row('ZIP', 'Hristalic Corporation dataset', 'MySQL script + CSV files of all tables, for Excel or your own MySQL', `<button class="lbtn sm ghost" data-a="dl-set">Download</button>`)}
     <h3>Saved results</h3>
-    ${saved.length ? saved.slice().reverse().map(f => row('SQL', esc(f.name), `${f.rows} rows · saved ${esc(f.created)}`, `<button class="lbtn sm ghost" data-a="f-open" data-k="${f.id}">Open</button><button class="lbtn sm ghost" data-a="f-csv" data-k="${f.id}">CSV</button><button class="lbtn sm ghost" data-a="f-xlsx" data-k="${f.id}">Excel</button><button class="lt-del" data-a="f-del" data-k="${f.id}" aria-label="Delete ${esc(f.name)}">✕</button>`)).join('') : '<p class="small muted">Nothing yet. In Database, run a query and press <b>Save to Files</b>.</p>'}
+    ${saved.length ? saved.slice().reverse().map(f => row('SQL', esc(f.name), `${f.rows} rows · saved ${esc(f.created)}`, `<button class="lbtn sm ghost" data-a="f-open" data-k="${f.id}">Open</button><button class="lbtn sm ghost" data-a="f-csv" data-k="${f.id}">CSV</button><button class="lbtn sm ghost" data-a="f-xlsx" data-k="${f.id}">Excel</button>${ltDelBtn('f-del', f.id, f.name)}`)).join('') : '<p class="small muted">Nothing yet. In Database, run a query and press <b>Save to Files</b>.</p>'}
     <h3>My uploads <span class="small muted">(this browser only)</span></h3>
-    ${Object.keys(up).length ? Object.entries(up).map(([t, d]) => row(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', esc(t), `from ${esc(d.name)} · ${d.rows.length} rows · ${d.cols.length} columns`, `<button class="lbtn sm ghost" data-a="u-query" data-k="${t}">Query it</button><button class="lt-del" data-a="u-del" data-k="${t}" aria-label="Delete ${esc(t)}">✕</button>`)).join('') : '<p class="small muted">No uploads yet.</p>'}
+    ${Object.keys(up).length ? Object.entries(up).map(([t, d]) => row(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', esc(t), `from ${esc(d.name)} · ${d.rows.length} rows · ${d.cols.length} columns`, `<button class="lbtn sm ghost" data-a="u-query" data-k="${t}">Query it</button>${ltDelBtn('u-del', t, t)}`)).join('') : '<p class="small muted">No uploads yet.</p>'}
   </div>`;
 }
 async function ltFilesAct(a, k) {
@@ -502,13 +510,15 @@ async function ltFilesAct(a, k) {
   if (a === 'dl-set') return offerDownload('hristalic_corporation_data.zip', setupZip(), out());
   if (a === 'f-open' && f) { LT.query = f.sql; LT.app = 'db'; LT.tip = null; try { LT.res = await ltRunSql(f.sql); LT.out = resultTable(LT.res); } catch (e) { LT.res = null; LT.out = `<div class="msg bad">${esc(e.message)}</div>`; } return true; }
   if ((a === 'f-csv' || a === 'f-xlsx') && f) { try { await ltDownload(await ltRunSql(f.sql), f.name, a === 'f-xlsx' ? 'xlsx' : 'csv', out()); } catch (e) { out().innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; } return; }
-  if (a === 'f-del' && f) { s.files = s.files.filter(x => x.id !== k); save(); return true; }
-  if (a === 'u-del') { const up = ltUploads(); delete up[k]; ltSetUploads(up); LT.schema = ''; LT.flash = ''; return true; }
+  if (a === 'del-ask') { LT.confirmDel = k; return true; }
+  if (a === 'del-cancel') { LT.confirmDel = null; return true; }
+  if (a === 'f-del' && f) { LT.confirmDel = null; s.files = s.files.filter(x => x.id !== k); save(); return true; }
+  if (a === 'u-del') { LT.confirmDel = null; const up = ltUploads(); delete up[k]; ltSetUploads(up); LT.schema = ''; LT.flash = ''; return true; }
   if (a === 'u-query') { LT.query = `SELECT *\nFROM ${k}\nLIMIT 20;`; LT.app = 'db'; LT.tip = null; return true; }
   if (a === 'save-file') {
     if (!LT.res || !ltLast(LT.res).columns.length) { out().innerHTML = '<div class="msg info">Run a query that returns a table first.</div>'; return; }
     const el = document.getElementById('lt-fname'), name = ltFileName(el && el.value);
-    s.files = s.files || []; if (s.files.length >= 30) s.files.shift();
+    s.files = s.files || []; if (ltFileCount() >= LT_MAX_FILES) { LT.dlmsg = `<div class="msg bad">You have ${LT_MAX_FILES} files, the limit. Delete one in <b>Files</b> to save a new one.</div>`; return true; }
     s.files.push({ id: 'f' + Date.now().toString(36), name, sql: document.getElementById('lt-q').value, rows: ltLast(LT.res).values.length, created: ltNow() }); save();
     LT.dlmsg = `<div class="msg ok">Saved to Files as <b>${esc(name)}</b>.</div>`; return true;
   }
