@@ -8,7 +8,8 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 .lt .muted { color: var(--lmut); }
 .lt-note { width: 100%; flex: none; max-width: 1180px; margin: 0 auto; padding: 12px 20px 0; display: flex; gap: 14px; align-items: center; font-size: 13.5px; }
 .lt-note a { color: var(--link); font-weight: 600; text-decoration: none; border: 1px solid var(--lline); border-radius: 999px; padding: 5px 14px; background: #fff; }
-.lt-laptop { width: 100%; max-width: 1180px; margin: 10px auto 16px; padding: 0 20px; flex: 1; min-height: 0; max-height: 860px; display: flex; flex-direction: column; }
+.lt-laptop { flex: none; width: min(1400px, calc(100vw - 40px), calc((100dvh - 84px) * 1.6)); aspect-ratio: 16 / 10; margin: auto; display: flex; flex-direction: column; }
+@supports not (height: 100dvh) { .lt-laptop { width: min(1400px, calc(100vw - 40px), calc((100vh - 84px) * 1.6)); } }
 .lt-bezel { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #1b1f18; border-radius: 18px; padding: 14px; box-shadow: 0 20px 50px rgba(30,34,27,.35); }
 .lt-screen { position: relative; flex: 1; min-height: 0; border-radius: 6px; overflow: hidden; background: var(--forest2); display: flex; flex-direction: column; }
 .lt-deck { display: none; flex: none; height: 18px; margin: 0 -40px; background: linear-gradient(#c9cfbf, #a9b19c); border-radius: 0 0 22px 22px; position: relative; }
@@ -149,7 +150,7 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 /* phones */
 @media (max-width: 760px) {
   .lt-note { padding: 6px 12px; font-size: 12.5px; } .lt-long { display: none; }
-  .lt-laptop { padding: 0; margin: 0; flex: 1; min-height: 0; }
+  .lt-laptop { width: 100%; aspect-ratio: auto; padding: 0; margin: 0; flex: 1; min-height: 0; }
   .lt-bezel { border-radius: 0; padding: 0; box-shadow: none; background: none; height: 100%; }
   .lt-deck { display: none; }
   .lt-screen { aspect-ratio: auto; min-height: 0; height: 100%; border-radius: 0; }

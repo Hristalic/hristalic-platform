@@ -104,6 +104,7 @@ function ltMails() {
   return out;
 }
 const ltUnread = () => ltMails().filter(m => !m.sent && !ltS().read[m.id]).length;
+const ltHi = () => { const h = new Date().getHours(); return h < 5 ? 'Good evening!' : h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!'; };
 const ltNow = () => { const d = new Date(); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const ltKeyAsked = (t, st) => t.asks.filter(a => a.key && st && st.asked.includes(a.id)).length;
 const ltKeys = t => t.asks.filter(a => a.key).length;
@@ -118,7 +119,7 @@ function ltRender() {
   let screen;
   if (!s.on) {
     screen = `<div class="lt-boot"><div class="lt-clock">${ltNow().slice(4)}</div><span class="lt-sub">${LT_CO} office</span>
-      <img class="lt-bav" src="${LT_ADA}" alt="Ada"><h1>${hasAccount() ? 'Good morning!' : 'Welcome!'}</h1>
+      <img class="lt-bav" src="${LT_ADA}" alt="Ada"><h1>${ltHi()}</h1>
       <p>This is your work laptop at ${LT_CO}. Ada will show you around on your first day.</p>
       <button class="lbtn gold" data-a="boot">Start my work day</button></div>`;
   } else {
@@ -143,7 +144,7 @@ function ltMeta(badge) {
   return { mail: `${badge.mail} unread`, tasks: `${badge.tasks} task${badge.tasks === 1 ? '' : 's'} in progress`, db: 'Company database · MySQL', files: 'Saved results and uploads', chat: `${LT_CO} team`, learn: 'Lessons for your tasks' }[LT.app];
 }
 function ltHome(badge) {
-  return `<div class="lt-home"><div class="lt-hello"><b>${hasAccount() ? `Hi, ${esc((ACC.profile && (ACC.profile.nickname || ACC.profile.name)) || 'there')}!` : 'Good morning!'}</b><span>${ltNow()} · ${LT_CO}</span></div>
+  return `<div class="lt-home"><div class="lt-hello"><b>${hasAccount() ? `Hi, ${esc((ACC.profile && (ACC.profile.nickname || ACC.profile.name)) || 'there')}!` : ltHi()}</b><span>${ltNow()} · ${LT_CO}</span></div>
   <div class="lt-short">${LT_APPS.map(([k, n]) => `<button class="sc" data-a="app" data-k="${k}"><span class="ic">${LT_I[k]}${badge[k] ? `<span class="badge">${badge[k]}</span>` : ''}</span>${n}</button>`).join('')}</div></div>`;
 }
 const LT_TIPS = {
