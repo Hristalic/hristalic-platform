@@ -229,7 +229,7 @@ function viewHome() {
   <div class="start"><span class="start-icon" aria-hidden="true">Σ</span><span class="start-name">Explore freely</span><span class="start-blurb">Pick any subject or tool.</span><span class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost" href="#foundations">Subjects</a><a class="btn ghost" href="#tools">Tools</a></span></div>
 </section>
 ${homeOffer()}
-<p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · Your progress is saved in this browser only.</p>`;
+<p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>`;
 }
 
 /* ---------------- Level check: rate yourself per job, then prove it ---------------- */
@@ -1445,7 +1445,7 @@ ${plannedEmailLogin()}`;
   <label for="su-pass2"><b>Repeat the password</b><span class="req" aria-hidden="true">*</span>${pwInput('id="su-pass2" autocomplete="new-password" maxlength="72" required')}</label>
   <div class="msg warn"><b>⚠️ Save your password now</b>, for example in your browser's password manager or a notebook. We don't ask for your email yet, so <b>a forgotten password cannot be recovered</b> and you would lose your progress.</div>
   <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-saved" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I have saved my password somewhere safe.</span></label>
-  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-ok" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I agree that Hristalic keeps my username and my progress to run my account. I can delete my account at any time under My progress.</span></label>
+  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-ok" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I agree that Hristalic keeps my username and my progress to run my account, as described in the <a href="#privacy" target="_blank" rel="noopener">privacy policy</a>. I accept the <a href="#terms" target="_blank" rel="noopener">terms of use</a>. I can download my data or delete my account at any time under My progress.</span></label>
   <div class="row"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Create my account</button></div>
   <div id="sb-out" aria-live="polite"></div>
 </form>
@@ -1502,7 +1502,7 @@ function viewProgress() {
   ${ACC.err ? `<div class="msg bad">${esc(ACC.err)}</div>` : ''}</div>
 ${keys.length ? `<div class="grid3">${keys.map(block).join('')}</div>` : `<div class="card stack"><h3>You haven't collected any subjects yet</h3><p class="muted">Open <a href="#foundations">Foundations</a> or <a href="#tools">Tools</a> and press <b>+ Add to my subjects</b> on the ones you study. Only those appear here.</p></div>`}
 <p class="small muted">Add more from <a href="#foundations">Foundations</a>, <a href="#economics">Economics</a> or <a href="#tools">Tools</a>. ${where}</p>
-<div class="row">${sbOn() ? '<span class="planned-inline" title="Planned: coming soon"><button class="btn ghost" disabled tabindex="-1">Edit my details</button> <span class="small muted">🚧 planned</span></span>' : '<button class="btn ghost" data-act="edit-profile">Edit my details</button>'}<button class="btn ghost" data-act="reset-ask">Reset my progress</button><span id="reset-box"></span><button class="btn ghost" data-act="delete-profile-ask">${sbOn() ? 'Delete my account' : 'Delete my profile'}</button><span id="del-box"></span></div>
+<div class="row">${sbOn() ? '<span class="planned-inline" title="Planned: coming soon"><button class="btn ghost" disabled tabindex="-1">Edit my details</button> <span class="small muted">🚧 planned</span></span>' : '<button class="btn ghost" data-act="edit-profile">Edit my details</button>'}<button class="btn ghost" data-act="reset-ask">Reset my progress</button><span id="reset-box"></span>${sbOn() ? '<button class="btn ghost" data-act="dl-mydata">Download my data</button><span id="mydata-out"></span>' : ''}<button class="btn ghost" data-act="delete-profile-ask">${sbOn() ? 'Delete my account' : 'Delete my profile'}</button><span id="del-box"></span></div>
 `;
 }
 
@@ -1533,6 +1533,8 @@ function route() {
   else if (h === 'progress') { nav = 'progress'; html = viewProgress(); }
   else if (h === 'admin') { nav = 'admin'; html = viewAdmin(); }
   else if (h === 'how') { nav = 'how'; html = viewHow(); }
+  else if (h === 'privacy') { nav = ''; html = viewPrivacy(); }
+  else if (h === 'terms') { nav = ''; html = viewTerms(); }
   else if (h === 'check') { nav = 'home'; html = viewCheckPick(); }
   else if (/^check\d+$/.test(h)) { nav = 'home'; html = viewCheck(+h.slice(5)); }
   else if (/^role\d+$/.test(h)) { nav = 'jobs'; html = viewCat('jobs', +h.slice(4)); }
@@ -1750,6 +1752,10 @@ document.addEventListener('click', async e => {
       route();
     }
     return;
+  }
+  if (act === 'dl-mydata' && sbOn()) {
+    const data = JSON.stringify({ exported: new Date().toISOString(), username: ACC.profile.username, account_created: SB.user && SB.user.created_at, progress: P }, null, 2);
+    offerDownload(`hristalic-${ACC.profile.username}-data.json`, data, $('#mydata-out')); return;
   }
   if (act === 'delete-profile-ask' && sbOn()) { $('#del-box').innerHTML = '<span class="small">Delete your account and all your saved progress? This cannot be undone. </span><button class="btn" data-act="delete-profile">Yes, delete</button>'; return; }
   if (act === 'delete-profile' && sbOn()) {
