@@ -202,8 +202,7 @@ function viewHome() {
   <div class="stack home-copy">
     <span class="pill field-tag">Data analytics · more fields soon</span>
     <h1>Practice the real job.</h1>
-    <p class="lede">Learn the skills, then solve the tasks a manager would give you on your first day.</p>
-    <div class="home-actions"><a class="btn btn-big" href="#check">Check my level · 3 min</a><a class="home-sec" href="#learn">or browse lessons →</a></div>
+    <p class="lede">Learn the skills, then solve the tasks.</p>
   </div>
   <div class="home-visual">
     <div class="home-guide">
@@ -218,6 +217,7 @@ function viewHome() {
   <div><b class="home-n">2</b><div><strong>Learn what's missing</strong><span>Short lessons with quizzes. Excel and SQL run in your browser.</span></div></div>
   <div><b class="home-n">3</b><div><strong>Solve real tasks</strong><span>Requests from managers at a fictional online shop.</span></div></div>
 </section>
+<div class="home-actions"><a class="btn btn-big" href="#check">Check my level · 3 min</a><a class="btn btn-big ghost" href="#learn">Browse lessons</a></div>
 <p class="footer-note">Prototype · ShopLine is a fictional online shop and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
 ${homeWorkplace(tk)}`;
 }
@@ -1588,6 +1588,8 @@ function route() {
   else html = viewHome();
   if (nav === 'foundations' || nav === 'tools') nav = 'learn';
   app.innerHTML = html;
+  /* Phones: the work laptop button shows its full text for 4 seconds, then shrinks to a round icon (tap opens the inbox). */
+  const dk = app.querySelector('.wp-dock'); if (dk) setTimeout(() => dk.classList.add('wp-compact'), 4000);
   if (app.querySelector('[data-exsql]')) fillExamples();
   const cs = app.querySelector('#cat-search'); if (cs && cs.value) cs.dispatchEvent(new Event('input', { bubbles: true }));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === nav));
