@@ -246,13 +246,14 @@ function ltCard(t) {
     ${k === 'done' ? `<div class="lt-com ok">${ltAv(t)}<span><b>${esc(t.first)}</b> ${esc(t.thanks.split('!')[0])}!</span></div><span class="lpill ok">✓ Approved</span>` : ''}
     <div class="acts">${acts}</div></article>`;
 }
+const LT_TYPING = name => `<div class="lt-b them lt-typing" aria-label="${esc(name)} is typing"><span></span><span></span><span></span></div>`;
 function ltThread(t) {
   const st = ltState(t.id);
   const msgs = [`<div class="lt-b them">${esc(t.hello)}</div>`];
-  st.asked.forEach(id => { const a = t.asks.find(x => x.id === id); msgs.push(`<div class="lt-b me">${esc(a.q)}</div>`, `<div class="lt-b them">${a.a}</div>`); });
+  st.asked.forEach(id => { const a = t.asks.find(x => x.id === id); msgs.push(`<div class="lt-b me">${esc(a.q)}</div>`, LT.typing === t.id + ':' + id ? LT_TYPING(t.first) : `<div class="lt-b them">${a.a}</div>`); });
   const left = t.asks.filter(a => !st.asked.includes(a.id)), n = ltKeyAsked(t, st), all = ltKeys(t);
   const score = st.asked.length ? `<div class="lt-score"><img src="${LT_ADA}" alt=""><span><b>Key details: ${n} of ${all}.</b> ${n === all ? 'Great, you have everything you need.' : 'Some important details are still missing.'}</span></div>` : '';
-  return { msgs: msgs.join(''), asks: st.status === 'done' ? '' : `<div class="lt-asks">${score}<p>${left.length ? `Pick a question to ask ${esc(t.first)}:` : 'You asked everything.'}</p><div class="lt-chips">${left.map(a => `<button class="lt-chip" data-a="ask" data-k="${a.id}">${esc(a.q)}</button>`).join('')}</div></div>` };
+  return { msgs: msgs.join(''), asks: st.status === 'done' ? '' : `<div class="lt-asks">${score}<p>${left.length ? `Pick a question to ask ${esc(t.first)}:` : 'You asked everything.'}</p><div class="lt-chips">${left.map(a => `<button class="lt-chip" data-a="ask" data-k="${a.id}" ${LT.typing ? 'disabled' : ''}>${esc(a.q)}</button>`).join('')}</div></div>` };
 }
 const LT_ADA_Q = [
   ['Where do I find the tables?', 'Open <b>Database</b>. The tables are listed on the left: click one to see its columns.'],
@@ -262,8 +263,8 @@ const LT_ADA_Q = [
 ];
 function ltAdaThread() {
   const s = ltS(), msgs = ['<div class="lt-b them">Hi! I\'m here if you need help. Pick a question below.</div>'];
-  s.ada.forEach(i => LT_ADA_Q[i] && msgs.push(`<div class="lt-b me">${esc(LT_ADA_Q[i][0])}</div>`, `<div class="lt-b them">${LT_ADA_Q[i][1]}</div>`));
-  return { msgs: msgs.join(''), asks: `<div class="lt-asks"><div class="lt-chips">${LT_ADA_Q.map((q, i) => `<button class="lt-chip" data-a="ada-q" data-k="${i}">${esc(q[0])}</button>`).join('')}</div></div>` };
+  s.ada.forEach((i, n) => LT_ADA_Q[i] && msgs.push(`<div class="lt-b me">${esc(LT_ADA_Q[i][0])}</div>`, LT.typing === 'ada:' + n ? LT_TYPING('Ada') : `<div class="lt-b them">${LT_ADA_Q[i][1]}</div>`));
+  return { msgs: msgs.join(''), asks: `<div class="lt-asks"><div class="lt-chips">${LT_ADA_Q.map((q, i) => `<button class="lt-chip" data-a="ada-q" data-k="${i}" ${LT.typing ? 'disabled' : ''}>${esc(q[0])}</button>`).join('')}</div></div>` };
 }
 function ltSchema() {
   if (LT.schema) return LT.schema;
@@ -301,6 +302,12 @@ async function ltQC(t) {
 
 /* ---------- actions ---------- */
 const LT_FILE_ACTS = ['del-ask', 'del-cancel', 'dl-set', 'f-open', 'f-csv', 'f-xlsx', 'f-del', 'u-del', 'u-query', 'save-file', 'dl-csv', 'dl-xlsx'];
+/* "is typing…" dots for a short, realistic moment (about 0.8–1.8 s, longer answers take a bit longer) */
+async function ltType(key, answer) {
+  LT.typing = key; ltRender();
+  const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : Math.min(1800, 700 + String(answer).replace(/<[^>]+>/g, '').length * 9);
+  await new Promise(r => setTimeout(r, ms)); LT.typing = null;
+}
 async function ltAct(a, k, b) {
   const s = ltS();
   if (LT_FILE_ACTS.includes(a)) { if (await ltFilesAct(a, k) === true) { ltRender(); LT.dlmsg = ''; } return; }
@@ -326,9 +333,10 @@ async function ltAct(a, k, b) {
   else if (a === 'chat-back') LT.talking = false;
   else if (a === 'ask-open') { ltOpenApp('chat'); LT.person = k; LT.talking = true; }
   else if (a === 'db-open') { ltOpenApp('db'); LT.forTask = k; }
-  else if (a === 'ask') { const t = ltTask(LT.person), st = ltState(t.id); if (!st.asked.includes(k)) st.asked.push(k); save();
+  else if (a === 'ask') { const t = ltTask(LT.person), st = ltState(t.id); if (LT.typing || st.asked.includes(k)) return; st.asked.push(k); save();
+    await ltType(t.id + ':' + k, t.asks.find(x => x.id === k).a);
     if (t.asks.find(x => x.id === k).key && ltKeyAsked(t, st) === ltKeys(t)) LT.tip = 'You have all the key details. Now open the <b>Database</b> and write your query.'; }
-  else if (a === 'ada-q') { s.ada.push(+k); save(); }
+  else if (a === 'ada-q') { if (LT.typing) return; s.ada.push(+k); save(); await ltType('ada:' + (s.ada.length - 1), LT_ADA_Q[+k][1]); }
   else if (a === 'run') {
     LT.query = document.getElementById('lt-q').value;
     LT.dlmsg = ''; LT.fname = '';
