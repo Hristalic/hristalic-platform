@@ -444,6 +444,11 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 .home-how strong { display: block; margin-bottom: 2px; }
 .home-how span { color: var(--muted); font-size: .92rem; }
 .home-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--star); color: #1e221b; display: grid; place-items: center; font-size: .9rem; }
+.back-main { border: 2px solid var(--accent); gap: 8px; }
+.back-main h2 { margin: 0; }
+.back-bar { height: 8px; background: var(--line); border-radius: 9px; overflow: hidden; margin-top: 4px; }
+.back-bar i { display: block; height: 100%; background: var(--star); border-radius: 9px; }
+.back-links .btn { flex: 0 0 auto; }
 .learn-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 760px) {
   .home-hero { grid-template-columns: 1fr; gap: 22px; padding-top: 0; }
@@ -454,6 +459,7 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
   .wp-dock.wp-compact .wp-launch > span { max-width: 0; opacity: 0; }
   .wp-dock.wp-compact .wp-launch .wp-dot { position: absolute; top: -4px; right: -4px; }
   .home-how, .learn-doors { grid-template-columns: 1fr; }
+  .home-actions.back-links { flex-direction: row; } .back-links .btn { flex: 1; text-align: center; }
 }
 
 /* Site footer and legal pages */
