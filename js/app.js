@@ -230,7 +230,7 @@ function homeGreeting() {
     : `<b>Hi, adventurer!</b> New here? Log in or create a free account to enter Hristalic.<a class="small" href="#progress">Log in or sign up →</a>`;
 }
 
-/* Workplace inbox card on the home page. Visitors: one free sample task (DEMO_TASK).
+/* Workplace inbox card on the home page. Visitors: can read one sample task (DEMO_TASK); solving needs an account.
    Logged-in learners: their next open task and a door to the Job simulator ("work laptop", a full laptop view is planned). */
 function homeWorkplace(demo) {
   const all = Object.keys(TRACKS).flatMap(k => (TRACKS[k].tasks || []).map((t, i) => ({ k, i, t })));
@@ -246,7 +246,7 @@ function homeWorkplace(demo) {
       <span class="pill wp-count">${logged ? `${open.length} open tasks` : '1 new message'}</span></div>`;
   const actions = logged
     ? `<div class="wp-actions"><a class="btn" href="#jobs">Open your work laptop →</a>${next ? `<button class="link-btn" data-act="open-task" data-k="${next.k}" data-i="${next.i}">Open this task</button>` : ''}</div>`
-    : `<div class="wp-actions"><button class="btn" data-act="open-task" data-k="${DEMO_TASK.k}" data-i="${DEMO_TASK.i}">Try this task free →</button><span class="small muted">No account needed</span></div>`;
+    : `<div class="wp-actions"><button class="btn" data-act="open-task" data-k="${DEMO_TASK.k}" data-i="${DEMO_TASK.i}">Read the task →</button><span class="small muted">Free account needed to solve it</span></div>`;
   const laptop = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>';
   return `<div class="wp-dock">
   <div class="brief home-task" id="wp-panel" aria-label="Your workplace inbox" hidden>${head}${msg}${actions}</div>
@@ -1310,8 +1310,8 @@ function viewRun(k) {
 
 function viewPractice(k) {
   const gate = gateCard('Practice needs an account', 'Create a free account to solve the logic situations and the job tasks.');
-  /* Demo: visitors may try the first SQL job task (the one shown on the home page) without an account. */
-  if (!hasAccount()) return trackHeader(k, 'practice') + (k === DEMO_TASK.k && !taskSel[k] ? jobTaskSection(k, DEMO_TASK.i, true) + gateCard('Want more tasks?', 'Create a free account to solve all the job tasks and the logic situations, and to save your progress.') : gate);
+  /* Demo: visitors may READ the first SQL job task (the one in the home inbox); solving it needs an account (Hristina 2026-12-13). */
+  if (!hasAccount()) return trackHeader(k, 'practice') + (k === DEMO_TASK.k && !taskSel[k] ? jobTaskSection(k, DEMO_TASK.i, true) : gate);
   const t = TRACKS[k];
   const logic = t.logic.map((x, i) => { const ord = shuffle(x.o.length), done = P.logic[k + '-' + i]; return `
   <div class="card q" data-q="logic-${k}-${i}" data-a="${x.a}" data-key="${k}-${i}">
@@ -1331,7 +1331,7 @@ ${jobTaskSection(k, taskSel[k] || 0)}`;
 const DEMO_TASK = { k: 'sql', i: 0 };
 function jobTaskSection(k, ti, demo) {
   const t = TRACKS[k], tk = t.tasks[ti], solved = P.tasks[tk.id];
-  const work = workHtml(k, tk);
+  const work = demo ? '' : workHtml(k, tk);
   return `<section class="stack" id="job-task" style="--tc:${t.color}">
   <div class="row" style="justify-content:space-between"><h2>${demo ? "Try a real task" : `Job task${t.tasks.length > 1 ? "s" : ""}`}</h2>${solved ? '<span class="pill ok">Solved</span>' : demo ? '' : `<span class="pill">Task ${ti + 1} of ${t.tasks.length}</span>`}</div>
   ${!demo && t.tasks.length > 1 ? `<div class="tabs" role="tablist">${t.tasks.map((x, i) => `<a href="#${k}-practice" role="tab" data-act="pick-task" data-i="${i}" class="${i === ti ? 'on' : ''}">${i + 1}. ${esc(x.title)}${P.tasks[x.id] ? ' ✓' : ''}</a>`).join('')}</div>` : ''}
@@ -1341,10 +1341,10 @@ function jobTaskSection(k, ti, demo) {
     <details><summary>Need a hint?</summary><ol class="small">${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
     ${helpLinks(tk.id, 'Lessons that help with this task')}
   </div>
-  <div class="card">${work}<div id="task-out" aria-live="polite"></div>
+  ${demo ? gateCard('Solve this task with a free account', 'Anyone can read the task. To write your query, check your answer and save your progress, log in or create a free account. It takes a minute: just a username and a password.') : `<div class="card">${work}<div id="task-out" aria-live="polite"></div>
     <details id="sol" ${solved ? '' : 'hidden'}><summary>Model solution</summary><pre class="code" style="white-space:pre-wrap">${esc(tk.solution)}</pre></details>
-  </div>
-  ${demo ? '<p class="small muted">This is a free sample task. ShopLine is a fictional online shop and all data is made up.</p>' : '<p class="small muted">More ShopLine tasks are on the way.</p>'}
+  </div>`}
+  ${demo ? '<p class="small muted">ShopLine is a fictional online shop and all data is made up.</p>' : '<p class="small muted">More ShopLine tasks are on the way.</p>'}
 </section>`;
 }
 function workHtml(k, tk) {
