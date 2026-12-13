@@ -111,7 +111,7 @@ const ltKeys = t => t.asks.filter(a => a.key).length;
 
 /* ---------- view ---------- */
 function viewLaptop() { return '<div class="lt" id="lt"></div>'; }
-function ltMount() { document.body.classList.add('lt-on'); ltRender(); }
+function ltMount() { document.body.classList.add('lt-on'); const s = ltS(); if (s.draft && !LT.drafted) { LT.query = s.draft; LT.drafted = true; } ltRender(); }
 function ltRender() {
   const root = document.getElementById('lt'); if (!root) return;
   const s = ltS();
@@ -176,12 +176,13 @@ const LT_VIEW = {
     const open = ltOpen().filter(t => ltState(t.id).status === 'progress');
     const pick = open.length ? `<div class="lt-taskbar"><label for="lt-for">Attach to</label><select id="lt-for" class="numans">${open.map(t => `<option value="${t.id}" ${LT.forTask === t.id ? 'selected' : ''}>${esc(t.title)} (${esc(t.first)})</option>`).join('')}</select></div>` : '';
     return `<div class="lt-db"><aside class="lt-schema" id="lt-schema"><h4>Tables</h4>${ltSchema()}</aside><div class="lt-editor">${pick}
-      <textarea class="lt-sql" id="lt-q" spellcheck="false" aria-label="SQL query">${esc(LT.query)}</textarea>
+      <textarea class="lt-sql sql" id="lt-q" spellcheck="false" aria-label="SQL query">${esc(LT.query)}</textarea>
+      ${ltHistHtml()}
       <div class="row"><button class="lbtn" data-a="run">▶ Run</button><span class="small muted lt-long">Ctrl+Enter</span><span style="flex:1"></span>
       ${open.length ? `<button class="lbtn gold" data-a="attach" ${LT.res ? '' : 'disabled title="Run your query first"'}>Attach to task</button>` : ''}</div>
       <div id="lt-out">${LT.out || '<p class="small muted">Results appear here.</p>'}</div>
       ${LT.res && ltLast(LT.res).columns.length ? `<div class="lt-save"><label for="lt-fname" class="small muted">File name</label><input id="lt-fname" class="lt-fname-in" value="${esc(LT.fname || 'result_' + ltNow().slice(4).replace(':', ''))}" maxlength="40">
-        <button class="lbtn sm ghost" data-a="save-file">Save to Files</button><button class="lbtn sm ghost" data-a="dl-csv">Download CSV</button><button class="lbtn sm ghost" data-a="dl-xlsx">Download Excel</button></div>` : ''}
+        <button class="lbtn sm ghost" data-a="save-file">Save to Files</button>${ltMeter(1)}<button class="lbtn sm ghost" data-a="dl-csv">Download CSV</button><button class="lbtn sm ghost" data-a="dl-xlsx">Download Excel</button></div>` : ''}
       <div id="lt-dlout">${LT.dlmsg || ''}</div></div></div>`;
   },
   chat() {
@@ -224,7 +225,7 @@ function ltMailBody(m) {
       : hasAccount() ? `<button class="lbtn" data-a="take" data-k="${t.id}">Take this task</button><span class="small muted">Due ${t.due} · SQL · ${t.level}</span>`
       : `<a class="lbtn" href="#progress">Log in to take this task</a><span class="small muted">A free account saves your work.</span>`}</div>`;
   if (m.id.startsWith('ack-')) return head('To: ' + esc(t.from), `${m.time} · sent automatically when you took the task`) + ack;
-  if (m.id.startsWith('res-')) return head('To: ' + esc(t.from), m.time) + `<p>Hi ${esc(t.first)},</p><p>Here is the result you asked for. The table is below.</p><p>Best regards</p><div class="lt-attach">📎 result.csv · ${st.rows} rows</div><pre class="code" style="white-space:pre-wrap">${esc(st.sql)}</pre>`;
+  if (m.id.startsWith('res-')) return head('To: ' + esc(t.from), m.time) + `<p>Hi ${esc(t.first)},</p><p>Here is the result you asked for. The table is below.</p><p>Best regards</p><div class="lt-attach">📎 result.csv · ${st.rows} rows</div><pre class="code sql-hl" style="white-space:pre-wrap">${esc(st.sql)}</pre>`;
   if (m.id.startsWith('ok-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>${esc(t.thanks)}</p><p>${esc(t.first)}</p><div class="lt-mact"><span class="lpill ok">✓ Task approved</span></div>`;
   return '';
 }
@@ -266,6 +267,13 @@ function ltAdaThread() {
   s.ada.forEach((i, n) => LT_ADA_Q[i] && msgs.push(`<div class="lt-b me">${esc(LT_ADA_Q[i][0])}</div>`, LT.typing === 'ada:' + n ? LT_TYPING('Ada') : `<div class="lt-b them">${LT_ADA_Q[i][1]}</div>`));
   return { msgs: msgs.join(''), asks: `<div class="lt-asks"><div class="lt-chips">${LT_ADA_Q.map((q, i) => `<button class="lt-chip" data-a="ada-q" data-k="${i}" ${LT.typing ? 'disabled' : ''}>${esc(q[0])}</button>`).join('')}</div></div>` };
 }
+function ltHistHtml() {
+  const h = ltS().hist || [];
+  if (!h.length) return '';
+  return `<details class="lt-hist" ${LT.histOpen ? 'open' : ''}><summary data-a="hist-toggle">History · last ${h.length} quer${h.length === 1 ? 'y' : 'ies'}</summary>
+    <ul>${h.map((x, i) => `<li><button class="lt-hrow" data-a="hist-use" data-k="${i}" title="Put this query back in the editor"><code class="sql-hl">${esc(x.sql.replace(/\s+/g, ' ').slice(0, 110))}${x.sql.length > 110 ? '…' : ''}</code><small>${esc(x.t)} · ${x.err ? 'error' : x.rows + ' rows'}</small></button></li>`).join('')}</ul>
+    <button class="lt-del" data-a="hist-clear">Clear history</button></details>`;
+}
 function ltSchema() {
   if (LT.schema) return LT.schema;
   ltRunSql("SELECT m.name AS t, p.name AS c, LOWER(p.type) AS ty FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' ORDER BY m.name, p.cid").then(r => {
@@ -301,7 +309,7 @@ async function ltQC(t) {
 }
 
 /* ---------- actions ---------- */
-const LT_FILE_ACTS = ['del-ask', 'del-cancel', 'dl-set', 'f-open', 'f-csv', 'f-xlsx', 'f-del', 'u-del', 'u-query', 'save-file', 'dl-csv', 'dl-xlsx'];
+const LT_FILE_ACTS = ['ren-ask', 'ren-cancel', 'ren-save', 'del-ask', 'del-cancel', 'dl-set', 'f-open', 'f-csv', 'f-xlsx', 'f-del', 'u-del', 'u-query', 'save-file', 'dl-csv', 'dl-xlsx'];
 /* "is typing…" dots for a short, realistic moment (about 0.8–1.8 s, longer answers take a bit longer) */
 async function ltType(key, answer) {
   LT.typing = key; ltRender();
@@ -336,11 +344,18 @@ async function ltAct(a, k, b) {
   else if (a === 'ask') { const t = ltTask(LT.person), st = ltState(t.id); if (LT.typing || st.asked.includes(k)) return; st.asked.push(k); save();
     await ltType(t.id + ':' + k, t.asks.find(x => x.id === k).a);
     if (t.asks.find(x => x.id === k).key && ltKeyAsked(t, st) === ltKeys(t)) LT.tip = 'You have all the key details. Now open the <b>Database</b> and write your query.'; }
+  else if (a === 'hist-toggle') { LT.histOpen = !LT.histOpen; }
+  else if (a === 'hist-use') { const x = (s.hist || [])[+k]; if (x) { LT.query = x.sql; s.draft = x.sql; save(); LT.histOpen = false; LT.focus = '#lt-q'; } }
+  else if (a === 'hist-clear') { s.hist = []; save(); LT.histOpen = false; }
   else if (a === 'ada-q') { if (LT.typing) return; s.ada.push(+k); save(); await ltType('ada:' + (s.ada.length - 1), LT_ADA_Q[+k][1]); }
   else if (a === 'run') {
     LT.query = document.getElementById('lt-q').value;
     LT.dlmsg = ''; LT.fname = '';
-    try { const r = await ltRunSql(LT.query); LT.res = r; LT.out = resultTable(r); } catch (e) { LT.res = null; LT.out = `<div class="msg bad">${esc(e.message)}</div>`; }
+    let rows = 0, err = false;
+    try { const r = await ltRunSql(LT.query); LT.res = r; LT.out = resultTable(r); rows = ltLast(r).values.length; } catch (e) { LT.res = null; LT.out = `<div class="msg bad">${esc(e.message)}</div>`; err = true; }
+    const q = LT.query.trim();
+    if (q) { s.hist = (s.hist || []).filter(x => x.sql.trim() !== q); s.hist.unshift({ sql: LT.query.slice(0, 4000), t: ltNow(), rows, err }); s.hist = s.hist.slice(0, 20); }
+    s.draft = LT.query.slice(0, 8000); save();
   }
   else if (a === 'attach') {
     const sel = document.getElementById('lt-for'), id = sel ? sel.value : null, st = id && ltState(id); if (!st) return;
@@ -363,7 +378,10 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (b && !b.disabled) { e.preventDefault(); ltAct(b.dataset.a, b.dataset.k, b); }
 });
 document.addEventListener('input', e => { const id = e.target.dataset && e.target.dataset.notes; if (id && ltState(id)) { ltState(id).notes = e.target.value; save(); } });
+let ltDraftT = null;
+document.addEventListener('input', e => { if (e.target.id !== 'lt-q') return; LT.query = e.target.value; clearTimeout(ltDraftT); ltDraftT = setTimeout(() => { ltS().draft = LT.query.slice(0, 8000); save(); }, 700); });
 document.addEventListener('change', e => { if (e.target.id === 'lt-for') LT.forTask = e.target.value; });
+document.addEventListener('keydown', e => { if (e.target.id === 'lt-ren' && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); ltAct(e.key === 'Enter' ? 'ren-save' : 'ren-cancel', e.target.dataset.k); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'lt-q' && (e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); ltAct('run'); } });
 
 /* ---------------- Files: save results, download CSV / Excel, upload CSV / Excel (Dec 2026) ----------------
@@ -503,6 +521,13 @@ async function ltUpload(file, out) {
 const ltDelBtn = (a, k, name) => LT.confirmDel === k
   ? `<span class="lt-confirm">Delete?</span><button class="lbtn sm danger" data-a="${a}" data-k="${k}">Yes, delete</button><button class="lbtn sm ghost" data-a="del-cancel">Cancel</button>`
   : `<button class="lbtn sm ghost lt-delbtn" data-a="del-ask" data-k="${k}" aria-label="Delete ${esc(name)}">Delete</button>`;
+/* "X of 15 files" meter, shown in Files and next to Save to Files */
+function ltMeter(short) {
+  const n = ltFileCount(), full = n >= LT_MAX_FILES, pct = Math.round(n / LT_MAX_FILES * 100);
+  if (short) return `<span class="lt-meter-s${full ? ' full' : ''}" title="Saved results and uploads together">${n}/${LT_MAX_FILES} files</span>`;
+  return `<div class="lt-meter${full ? ' full' : ''}"><div class="lt-meter-top"><b>Storage</b><span>${n} of ${LT_MAX_FILES} files used${full ? ' · delete a file to save or upload a new one' : ` · ${LT_MAX_FILES - n} left`}</span></div><div class="lt-meter-bar"><i style="width:${pct}%"></i></div><small>Saved results and uploads count together.</small></div>`;
+}
+const ltRenRow = (ic, k, cur, prefix) => `<div class="lt-file lt-ren"><span class="lt-fic">${ic}</span><span class="lt-fname"><label class="small muted" for="lt-ren">New name${prefix ? ' (the table will be ' + prefix + '…)' : ''}</label><input id="lt-ren" class="lt-in" maxlength="40" value="${esc(cur)}" data-k="${esc(k)}"><small id="lt-renmsg"></small></span><span class="lt-facts"><button class="lbtn sm" data-a="ren-save" data-k="${esc(k)}">Save name</button><button class="lbtn sm ghost" data-a="ren-cancel">Cancel</button></span></div>`;
 function ltFilesView() {
   const s = ltS(), saved = s.files || [], up = ltUploads();
   const row = (ic, name, meta, acts) => `<div class="lt-file"><span class="lt-fic">${ic}</span><span class="lt-fname"><b>${name}</b><small>${meta}</small></span><span class="lt-facts">${acts}</span></div>`;
@@ -510,13 +535,13 @@ function ltFilesView() {
     <div class="lt-upbox"><b>Upload your own data</b><span class="small muted">CSV or Excel (.xlsx), up to 2 MB. The file is only read as a table, never run, and stays in this browser. It becomes a table you can query in Database.</span>
       <label class="lbtn sm" for="lt-up">Choose a file…</label><input type="file" id="lt-up" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
     <div id="lt-fout">${LT.flash || ''}</div>
-    <p class="small muted lt-count">${ltFileCount()} of ${LT_MAX_FILES} files used${ltFileCount() >= LT_MAX_FILES ? ' · delete a file to save or upload a new one' : ''}</p>
+    ${ltMeter()}
     <h3>Company data</h3>
     ${row('ZIP', 'Hristalic Corporation dataset', 'MySQL script + CSV files of all tables, for Excel or your own MySQL', `<button class="lbtn sm ghost" data-a="dl-set">Download</button>`)}
     <h3>Saved results</h3>
-    ${saved.length ? saved.slice().reverse().map(f => row('SQL', esc(f.name), `${f.rows} rows · saved ${esc(f.created)}`, `<button class="lbtn sm ghost" data-a="f-open" data-k="${f.id}">Open</button><button class="lbtn sm ghost" data-a="f-csv" data-k="${f.id}">CSV</button><button class="lbtn sm ghost" data-a="f-xlsx" data-k="${f.id}">Excel</button>${ltDelBtn('f-del', f.id, f.name)}`)).join('') : '<p class="small muted">Nothing yet. In Database, run a query and press <b>Save to Files</b>.</p>'}
+    ${saved.length ? saved.slice().reverse().map(f => LT.renaming === f.id ? ltRenRow('SQL', f.id, f.name) : row('SQL', esc(f.name), `${f.rows} rows · saved ${esc(f.created)}`, `<button class="lbtn sm ghost" data-a="ren-ask" data-k="${f.id}">Rename</button><button class="lbtn sm ghost" data-a="f-open" data-k="${f.id}">Open</button><button class="lbtn sm ghost" data-a="f-csv" data-k="${f.id}">CSV</button><button class="lbtn sm ghost" data-a="f-xlsx" data-k="${f.id}">Excel</button>${ltDelBtn('f-del', f.id, f.name)}`)).join('') : '<p class="small muted">Nothing yet. In Database, run a query and press <b>Save to Files</b>.</p>'}
     <h3>My uploads <span class="small muted">(this browser only)</span></h3>
-    ${Object.keys(up).length ? Object.entries(up).map(([t, d]) => row(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', esc(t), `from ${esc(d.name)} · ${d.rows.length} rows · ${d.cols.length} columns`, `<button class="lbtn sm ghost" data-a="u-query" data-k="${t}">Query it</button>${ltDelBtn('u-del', t, t)}`)).join('') : '<p class="small muted">No uploads yet.</p>'}
+    ${Object.keys(up).length ? Object.entries(up).map(([t, d]) => LT.renaming === t ? ltRenRow(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', t, t.replace(/^my_/, ''), 'my_') : row(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', esc(t), `from ${esc(d.name)} · ${d.rows.length} rows · ${d.cols.length} columns`, `<button class="lbtn sm ghost" data-a="ren-ask" data-k="${t}">Rename</button><button class="lbtn sm ghost" data-a="u-query" data-k="${t}">Query it</button>${ltDelBtn('u-del', t, t)}`)).join('') : '<p class="small muted">No uploads yet.</p>'}
   </div>`;
 }
 async function ltFilesAct(a, k) {
@@ -525,6 +550,17 @@ async function ltFilesAct(a, k) {
   if (a === 'dl-set') return offerDownload('hristalic_corporation_data.zip', setupZip(), out());
   if (a === 'f-open' && f) { LT.query = f.sql; LT.app = 'db'; LT.tip = null; try { LT.res = await ltRunSql(f.sql); LT.out = resultTable(LT.res); } catch (e) { LT.res = null; LT.out = `<div class="msg bad">${esc(e.message)}</div>`; } return true; }
   if ((a === 'f-csv' || a === 'f-xlsx') && f) { try { await ltDownload(await ltRunSql(f.sql), f.name, a === 'f-xlsx' ? 'xlsx' : 'csv', out()); } catch (e) { out().innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; } return; }
+  if (a === 'ren-ask') { LT.renaming = k; LT.confirmDel = null; LT.focus = '#lt-ren'; return true; }
+  if (a === 'ren-cancel') { LT.renaming = null; return true; }
+  if (a === 'ren-save') {
+    const el = document.getElementById('lt-ren'), msg = document.getElementById('lt-renmsg'), raw = el ? el.value : '';
+    if (f) { f.name = ltFileName(raw); save(); LT.renaming = null; LT.flash = `<div class="msg ok">Renamed to <b>${esc(f.name)}</b>.</div>`; return true; }
+    const up = ltUploads(); if (!up[k]) { LT.renaming = null; return true; }
+    const t = 'my_' + (String(raw).toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').replace(/^my_/, '').slice(0, 30) || 'upload');
+    if (t !== k && up[t]) { if (msg) msg.innerHTML = '<span class="bad">You already have a table with that name.</span>'; return; }
+    const nu = {}; for (const [key, v] of Object.entries(up)) nu[key === k ? t : key] = v;
+    ltSetUploads(nu); LT.schema = ''; LT.renaming = null; LT.flash = `<div class="msg ok">The table is now called <b>${t}</b>. Use <code>SELECT * FROM ${t};</code></div>`; return true;
+  }
   if (a === 'del-ask') { LT.confirmDel = k; return true; }
   if (a === 'del-cancel') { LT.confirmDel = null; return true; }
   if (a === 'f-del' && f) { LT.confirmDel = null; s.files = s.files.filter(x => x.id !== k); save(); return true; }

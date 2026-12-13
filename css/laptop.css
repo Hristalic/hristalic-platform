@@ -215,3 +215,26 @@ body.lt-on .topbar, body.lt-on .site-foot { display: none; }
 @keyframes lt-dot { 0%, 80%, 100% { opacity: .35; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
 .lt-chip:disabled { opacity: .5; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .lt-typing span { animation: none; opacity: .7; } }
+/* database: query history */
+.lt-hist { border: 1px solid var(--lline); border-radius: 10px; background: #f6f8f2; font-size: 13px; }
+.lt-hist summary { cursor: pointer; padding: 7px 12px; font-weight: 600; color: var(--lmut); }
+.lt-hist ul { list-style: none; margin: 0; padding: 0 6px 6px; max-height: 200px; overflow: auto; }
+.lt-hrow { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--lline); border-radius: 8px; padding: 6px 10px; margin-top: 6px; color: var(--link); }
+.lt-hrow:hover { border-color: var(--forest); } .lt-hrow code { font: 12.5px/1.4 "JetBrains Mono", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.lt-hrow small { color: var(--lmut); font-size: 11.5px; }
+.lt-hist .lt-del { margin: 4px 8px 8px; font-size: 12.5px; }
+/* SQL colouring in the Database editor (uses the site's hl-wrap layer) */
+.lt .hl-wrap > .hl-layer { background: #fff; color: var(--link); border-color: var(--lline); border-radius: 10px; font-size: 14px; }
+.lt .hl-wrap > textarea.lt-sql { background: transparent; color: transparent; caret-color: var(--link); border-color: var(--lline); border-radius: 10px; font-size: 14px; min-height: 150px; }
+.lt .hl-legend { margin-bottom: 4px; }
+@media (max-width: 640px) { .lt .hl-wrap > .hl-layer, .lt .hl-wrap > textarea.lt-sql { font-size: 16px; } }
+/* Files: storage meter + rename */
+.lt-meter { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--lline); border-radius: 10px; background: #fff; }
+.lt-meter-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; font-size: 13.5px; } .lt-meter-top span { color: var(--lmut); }
+.lt-meter-bar { height: 8px; border-radius: 99px; background: #e3e8db; margin: 7px 0 5px; overflow: hidden; } .lt-meter-bar i { display: block; height: 100%; background: var(--forest); border-radius: 99px; }
+.lt-meter.full .lt-meter-bar i { background: #b5534a; } .lt-meter.full .lt-meter-top span { color: #b5534a; }
+.lt-meter small { color: var(--lmut); font-size: 11.5px; }
+.lt-meter-s { font-size: 12px; color: var(--lmut); padding: 3px 9px; border: 1px solid var(--lline); border-radius: 99px; background: #fff; align-self: center; } .lt-meter-s.full { color: #b5534a; border-color: #b5534a; }
+.lt-ren .lt-fname { flex: 1 1 220px; } .lt-in { width: 100%; max-width: 320px; font: inherit; padding: 6px 9px; border: 1px solid var(--lline); border-radius: 8px; margin-top: 3px; display: block; }
+.lt-ren .bad { color: #b5534a; }
+@media (max-width: 760px) { .lt-in { font-size: 16px; } }
