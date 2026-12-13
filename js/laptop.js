@@ -225,7 +225,7 @@ function ltMailBody(m) {
       : hasAccount() ? `<button class="lbtn" data-a="take" data-k="${t.id}">Take this task</button><span class="small muted">Due ${t.due} · SQL · ${t.level}</span>`
       : `<a class="lbtn" href="#progress">Log in to take this task</a><span class="small muted">A free account saves your work.</span>`}</div>`;
   if (m.id.startsWith('ack-')) return head('To: ' + esc(t.from), `${m.time} · sent automatically when you took the task`) + ack;
-  if (m.id.startsWith('res-')) return head('To: ' + esc(t.from), m.time) + `<p>Hi ${esc(t.first)},</p><p>Here is the result you asked for. The table is below.</p><p>Best regards</p><div class="lt-attach">📎 result.csv · ${st.rows} rows</div><pre class="code sql-hl" style="white-space:pre-wrap">${esc(st.sql)}</pre>`;
+  if (m.id.startsWith('res-')) return head('To: ' + esc(t.from), m.time) + `<p>Hi ${esc(t.first)},</p><p>Here is the result you asked for. The table is below.</p><p>Best regards</p><div class="lt-attach">📎 result.csv · ${st.rows} rows</div>${ltAttList(st).map(a => `<div class="lt-attach">📎 ${esc(a.name)} · ${esc(a.meta)} ${ltAttOpen(a)}</div>`).join('')}<pre class="code sql-hl" style="white-space:pre-wrap">${esc(st.sql)}</pre>`;
   if (m.id.startsWith('ok-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>${esc(t.thanks)}</p><p>${esc(t.first)}</p><div class="lt-mact"><span class="lpill ok">✓ Task approved</span></div>`;
   return '';
 }
@@ -237,6 +237,28 @@ function ltCard(t) {
     : k === 'ready' ? '<span class="lt-cflag ok">✓ Passed QC</span>' : k === 'done' ? '<span class="lt-cflag ok">✓ Approved</span>' : '';
   return `<button class="tcard tmini" style="--tc:${t.color}" data-a="task-open" data-k="${t.id}" title="Open the task"><span class="meta">${ltAv(t)}${esc(t.from)}</span>
     <h4>${esc(t.title)}</h4><span class="meta">Due ${t.due}</span>${flag}<span class="tmore">Open task →</span></button>`;
+}
+/* Task attachments: saved results or uploads from Files (max 3 per task). They go out with the result mail. */
+const LT_MAX_ATT = 3;
+function ltAttList(st) {
+  const s = ltS(), up = ltUploads();
+  st.att = (st.att || []).filter(a => a.kind === 'saved' ? (s.files || []).some(f => f.id === a.ref) : !!up[a.ref]);
+  return st.att.map(a => { if (a.kind === 'saved') { const f = s.files.find(x => x.id === a.ref); return { ...a, name: f.name, meta: f.rows + ' rows · saved result' }; } const d = up[a.ref]; return { ...a, name: a.ref, meta: `${d.rows.length} rows · from ${d.name}` }; });
+}
+const ltAttOpen = a => a.kind === 'saved' ? `<button class="lbtn sm ghost" data-a="f-open" data-k="${esc(a.ref)}">Open</button>` : `<button class="lbtn sm ghost" data-a="u-query" data-k="${esc(a.ref)}">Open</button>`;
+function ltAttHtml(t, st) {
+  const list = ltAttList(st), edit = st.status !== 'done', full = list.length >= LT_MAX_ATT;
+  const rows = list.map(a => `<div class="lt-att"><span class="lt-fic sm">${a.kind === 'saved' ? 'SQL' : 'CSV'}</span><span class="lt-fname"><b>${esc(a.name)}</b><small>${esc(a.meta)}</small></span>${ltAttOpen(a)}${edit ? `<button class="lt-del" data-a="att-del" data-k="${t.id}|${esc(a.kind)}|${esc(a.ref)}" title="Remove from the task (the file stays in Files)" aria-label="Remove ${esc(a.name)}">✕</button>` : ''}</div>`).join('');
+  let pick = '';
+  if (edit && LT.attPick === t.id) {
+    const s = ltS(), has = (k, r) => list.some(a => a.kind === k && a.ref === r);
+    const opts = [...(s.files || []).slice().reverse().filter(f => !has('saved', f.id)).map(f => `<button class="lt-pick" data-a="att-add" data-k="${t.id}|saved|${f.id}"><b>${esc(f.name)}</b><small>${f.rows} rows · saved result</small></button>`),
+      ...Object.entries(ltUploads()).filter(([k]) => !has('upload', k)).map(([k, d]) => `<button class="lt-pick" data-a="att-add" data-k="${t.id}|upload|${k}"><b>${esc(k)}</b><small>${d.rows.length} rows · upload</small></button>`)];
+    pick = `<div class="lt-picks">${opts.length ? opts.join('') : '<p class="small muted">No files yet. Save a result in Database, or upload one below.</p>'}<button class="lbtn sm ghost" data-a="att-pick" data-k="">Cancel</button></div>`;
+  }
+  return `<section class="lt-atts"><b class="small">Attachments (${list.length} of ${LT_MAX_ATT})</b>${rows || (edit ? '<p class="small muted">Share files with ' + esc(t.first) + ' together with your result.</p>' : '')}
+    ${edit && !full ? `<div class="lt-attbtns"><button class="lbtn sm ghost" data-a="att-pick" data-k="${t.id}">📁 From Files</button><label class="lbtn sm ghost" for="lt-att-up">⬆ Upload from computer</label><input type="file" id="lt-att-up" data-k="${t.id}" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>` : ''}
+    ${pick}<div id="lt-attout">${LT.attMsg || ''}</div></section>`;
 }
 /* Full task in a pop-up over the board: description, details, notes, comments, actions */
 function ltTaskModal(t) {
@@ -255,6 +277,7 @@ function ltTaskModal(t) {
       <section class="desc"><b>Description · from ${esc(t.first)}'s mail</b><p>${esc(t.desc)}</p><p><b>Deliver:</b> ${esc(t.deliver)}</p></section>
       ${k !== 'done' ? `<div class="det"><b>Details from ${esc(t.first)} (${ltKeyAsked(t, st)} of ${ltKeys(t)})</b>${det}</div>` : ''}
       ${st.sql ? `<div class="small muted">📎 Query attached (${st.rows} rows)</div><pre class="code sql-hl lt-mq">${esc(st.sql)}</pre>` : ''}
+      ${ltAttHtml(t, st)}
       <label class="small muted" for="lt-notes-${t.id}">My notes</label><textarea class="lt-notes" id="lt-notes-${t.id}" data-notes="${t.id}" placeholder="Your plan or reminders…">${esc(st.notes || '')}</textarea>
       ${st.comments.length || k === 'done' ? '<b class="small">Comments</b>' : ''}
       ${st.comments.map(c => `<div class="lt-com ${c.ok ? 'ok' : ''}"><img src="${LT_ADA}" alt=""><span><b>Ada</b> ${c.t}</span></div>`).join('')}
@@ -354,7 +377,14 @@ async function ltAct(a, k, b) {
   }
   else if (a === 'person') { LT.person = k; LT.talking = true; }
   else if (a === 'chat-back') LT.talking = false;
-  else if (a === 'task-open') LT.taskOpen = k;
+  else if (a === 'task-open') { LT.taskOpen = k; LT.attPick = null; LT.attMsg = ''; }
+  else if (a === 'att-pick') { LT.attPick = k || null; LT.attMsg = ''; }
+  else if (a === 'att-add' || a === 'att-del') {
+    const [id, kind, ref] = k.split('|'), st = ltState(id); if (!st) return;
+    st.att = (st.att || []).filter(x => !(x.kind === kind && x.ref === ref));
+    if (a === 'att-add') { if (ltAttList(st).length >= LT_MAX_ATT) { LT.attMsg = `<div class="msg bad">A task can have ${LT_MAX_ATT} attachments.</div>`; } else st.att.push({ kind, ref }); LT.attPick = null; }
+    LT.attMsg = a === 'att-add' && !LT.attMsg ? '' : LT.attMsg; save();
+  }
   else if (a === 'task-close') LT.taskOpen = null;
   else if (a === 'ask-open') { LT.taskOpen = null; ltOpenApp('chat'); LT.person = k; LT.talking = true; }
   else if (a === 'db-open') { LT.taskOpen = null; ltOpenApp('db'); LT.forTask = k; }
@@ -505,7 +535,7 @@ async function ltParseXlsx(buf) {
   }
   return out.filter(r => r.some(v => v !== ''));
 }
-async function ltUpload(file, out) {
+async function ltUpload(file, out, quiet) {
   const say = (cls, m) => { out.innerHTML = `<div class="msg ${cls}">${m}</div>`; };
   if (!file) return;
   if (file.size > LT_MAX) return say('bad', `${esc(file.name)} is ${(file.size / 1048576).toFixed(1)} MB. The limit is 2 MB.`);
@@ -535,7 +565,8 @@ async function ltUpload(file, out) {
   up[t] = { name: file.name, cols, types, rows: body, size: file.size, created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
   if (!ltSetUploads(up)) return say('bad', 'Your browser has no space left for this file. Delete an older upload and try again.');
   LT.schema = ''; LT.flash = `<div class="msg ok">${esc(file.name)} is now the table <b>${t}</b> (${body.length} rows, ${cols.length} columns). Query it in the Database app: <code>SELECT * FROM ${t};</code></div>`;
-  ltRender();
+  if (!quiet) ltRender();
+  return t;
 }
 const ltDelBtn = (a, k, name) => LT.confirmDel === k
   ? `<span class="lt-confirm">Delete?</span><button class="lbtn sm danger" data-a="${a}" data-k="${k}">Yes, delete</button><button class="lbtn sm ghost" data-a="del-cancel">Cancel</button>`
@@ -591,4 +622,13 @@ async function ltFilesAct(a, k) {
   if (a === 'dl-csv' || a === 'dl-xlsx') { const el = document.getElementById('lt-fname'); return ltDownload(LT.res, el && el.value, a === 'dl-xlsx' ? 'xlsx' : 'csv', out()); }
 }
 document.addEventListener('input', e => { if (e.target.id === 'lt-fname') LT.fname = e.target.value; });
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'lt-att-up') return;
+  const id = e.target.dataset.k, st = ltState(id), file = e.target.files[0], box = document.getElementById('lt-attout') || { innerHTML: '' };
+  if (!st || !file) return;
+  const t = await ltUpload(file, box, true); e.target.value = '';
+  if (!t) { LT.attMsg = box.innerHTML; return; }
+  st.att = (st.att || []).filter(x => !(x.kind === 'upload' && x.ref === t)); st.att.push({ kind: 'upload', ref: t }); save();
+  LT.flash = ''; LT.attMsg = `<div class="msg ok">${esc(file.name)} is attached (also kept in Files as <b>${t}</b>).</div>`; ltRender();
+});
 document.addEventListener('change', e => { if (e.target.id === 'lt-up') { const fo = document.getElementById('lt-fout'); LT.flash = ''; ltUpload(e.target.files[0], fo).finally(() => { e.target.value = ''; }); } });
