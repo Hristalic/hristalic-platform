@@ -527,7 +527,7 @@ function ltMeter(short) {
   if (short) return `<span class="lt-meter-s${full ? ' full' : ''}" title="Saved results and uploads together">${n}/${LT_MAX_FILES} files</span>`;
   return `<div class="lt-meter${full ? ' full' : ''}"><div class="lt-meter-top"><b>Storage</b><span>${n} of ${LT_MAX_FILES} files used${full ? ' · delete a file to save or upload a new one' : ` · ${LT_MAX_FILES - n} left`}</span></div><div class="lt-meter-bar"><i style="width:${pct}%"></i></div><small>Saved results and uploads count together.</small></div>`;
 }
-const ltRenRow = (ic, k, cur, prefix) => `<div class="lt-file lt-ren"><span class="lt-fic">${ic}</span><span class="lt-fname"><label class="small muted" for="lt-ren">New name${prefix ? ' (the table will be ' + prefix + '…)' : ''}</label><input id="lt-ren" class="lt-in" maxlength="40" value="${esc(cur)}" data-k="${esc(k)}"><small id="lt-renmsg"></small></span><span class="lt-facts"><button class="lbtn sm" data-a="ren-save" data-k="${esc(k)}">Save name</button><button class="lbtn sm ghost" data-a="ren-cancel">Cancel</button></span></div>`;
+const ltRenRow = (ic, k, cur, prefix) => `<div class="lt-file lt-ren"><span class="lt-fic">${ic}</span><span class="lt-fname"><label class="small muted" for="lt-ren">New name for this saved result</label><input id="lt-ren" class="lt-in" maxlength="40" value="${esc(cur)}" data-k="${esc(k)}"><small id="lt-renmsg"></small></span><span class="lt-facts"><button class="lbtn sm" data-a="ren-save" data-k="${esc(k)}">Save name</button><button class="lbtn sm ghost" data-a="ren-cancel">Cancel</button></span></div>`;
 function ltFilesView() {
   const s = ltS(), saved = s.files || [], up = ltUploads();
   const row = (ic, name, meta, acts) => `<div class="lt-file"><span class="lt-fic">${ic}</span><span class="lt-fname"><b>${name}</b><small>${meta}</small></span><span class="lt-facts">${acts}</span></div>`;
@@ -541,7 +541,7 @@ function ltFilesView() {
     <h3>Saved results</h3>
     ${saved.length ? saved.slice().reverse().map(f => LT.renaming === f.id ? ltRenRow('SQL', f.id, f.name) : row('SQL', esc(f.name), `${f.rows} rows · saved ${esc(f.created)}`, `<button class="lbtn sm ghost" data-a="ren-ask" data-k="${f.id}">Rename</button><button class="lbtn sm ghost" data-a="f-open" data-k="${f.id}">Open</button><button class="lbtn sm ghost" data-a="f-csv" data-k="${f.id}">CSV</button><button class="lbtn sm ghost" data-a="f-xlsx" data-k="${f.id}">Excel</button>${ltDelBtn('f-del', f.id, f.name)}`)).join('') : '<p class="small muted">Nothing yet. In Database, run a query and press <b>Save to Files</b>.</p>'}
     <h3>My uploads <span class="small muted">(this browser only)</span></h3>
-    ${Object.keys(up).length ? Object.entries(up).map(([t, d]) => LT.renaming === t ? ltRenRow(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', t, t.replace(/^my_/, ''), 'my_') : row(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', esc(t), `from ${esc(d.name)} · ${d.rows.length} rows · ${d.cols.length} columns`, `<button class="lbtn sm ghost" data-a="ren-ask" data-k="${t}">Rename</button><button class="lbtn sm ghost" data-a="u-query" data-k="${t}">Query it</button>${ltDelBtn('u-del', t, t)}`)).join('') : '<p class="small muted">No uploads yet.</p>'}
+    ${Object.keys(up).length ? Object.entries(up).map(([t, d]) => row(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', esc(t), `from ${esc(d.name)} · ${d.rows.length} rows · ${d.cols.length} columns`, `<button class="lbtn sm ghost" data-a="u-query" data-k="${t}">Query it</button>${ltDelBtn('u-del', t, t)}`)).join('') : '<p class="small muted">No uploads yet.</p>'}
   </div>`;
 }
 async function ltFilesAct(a, k) {
@@ -555,11 +555,7 @@ async function ltFilesAct(a, k) {
   if (a === 'ren-save') {
     const el = document.getElementById('lt-ren'), msg = document.getElementById('lt-renmsg'), raw = el ? el.value : '';
     if (f) { f.name = ltFileName(raw); save(); LT.renaming = null; LT.flash = `<div class="msg ok">Renamed to <b>${esc(f.name)}</b>.</div>`; return true; }
-    const up = ltUploads(); if (!up[k]) { LT.renaming = null; return true; }
-    const t = 'my_' + (String(raw).toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').replace(/^my_/, '').slice(0, 30) || 'upload');
-    if (t !== k && up[t]) { if (msg) msg.innerHTML = '<span class="bad">You already have a table with that name.</span>'; return; }
-    const nu = {}; for (const [key, v] of Object.entries(up)) nu[key === k ? t : key] = v;
-    ltSetUploads(nu); LT.schema = ''; LT.renaming = null; LT.flash = `<div class="msg ok">The table is now called <b>${t}</b>. Use <code>SELECT * FROM ${t};</code></div>`; return true;
+    LT.renaming = null; return true;
   }
   if (a === 'del-ask') { LT.confirmDel = k; return true; }
   if (a === 'del-cancel') { LT.confirmDel = null; return true; }
