@@ -133,6 +133,8 @@ function ltRender() {
     <div class="lt-wbody">${LT_VIEW[app]()}</div></section>` : ltHome(badge)}</div></div>
     ${LT.tip ? `<div class="lt-tip" role="status"><img src="${LT_ADA}" alt=""><div><span class="nm">Ada</span><p>${LT.tip}</p><button class="lbtn sm gold" data-a="tip-ok">Got it</button></div></div>` : ''}`;
   }
+  if (LT.busy) screen += `<div class="lt-load ${LT.busy}" role="status" aria-live="polite"><img src="img/badge-64.png" alt="" width="56" height="56">
+    <b>${LT.busy === 'on' ? 'Starting your work laptop…' : 'Shutting down…'}</b><span>${LT.busy === 'on' ? `Connecting to ${LT_CO}` : 'Saving your work'}</span><div class="lt-lbar"><i></i></div></div>`;
   root.innerHTML = `${top}<div class="lt-laptop"><div class="lt-bezel"><div class="lt-screen">${screen}</div></div><div class="lt-deck"></div></div>`;
   const m = root.querySelector('.lt-msgs'); if (m) m.scrollTop = m.scrollHeight;
   if (LT.focus) { const el = root.querySelector(LT.focus); LT.focus = null; if (el) el.focus(); }
@@ -301,6 +303,10 @@ const LT_FILE_ACTS = ['del-ask', 'del-cancel', 'dl-set', 'f-open', 'f-csv', 'f-x
 async function ltAct(a, k, b) {
   const s = ltS();
   if (LT_FILE_ACTS.includes(a)) { if (await ltFilesAct(a, k) === true) { ltRender(); LT.dlmsg = ''; } return; }
+  if (LT.busy) return;
+  const wait = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : ms));
+  if (a === 'boot') { LT.busy = 'on'; ltRender(); await wait(1600); LT.busy = null; }
+  if (a === 'off') { LT.busy = 'off'; LT.tip = null; ltRender(); await wait(1300); LT.busy = null; }
   if (a === 'boot') { s.on = true; LT.app = null; save(); LT.tip = s.tips.desk ? null : 'Welcome to your desktop! These are your work apps. Start with <b>Mail</b>: I sent you a welcome message.'; s.tips.desk = 1; }
   else if (a === 'off') { s.on = false; LT.app = null; LT.tip = null; save(); }
   else if (a === 'app') ltOpenApp(k);
