@@ -269,6 +269,22 @@ function starsHtml(n, cls = '') { return `<span class="stars ${cls}" aria-label=
 /* Stars for a level test: all correct = 3, at least 80% = 2, at least 60% = 1 (5 questions: 5 / 4 / 3). */
 function starsFor(score, total = 5) { const r = score / total; return r >= 1 ? 3 : r >= 0.8 ? 2 : r >= 0.6 ? 1 : 0; }
 const openTests = t => t.levels.filter(lv => !lv.soon);
+/* Test out of a level (plan B.24): passing a level test with 2+ stars marks every lesson of that level done with
+   P.lessons[id] = 'test' ("Passed by test"). Lessons passed by their own quiz stay true. */
+function testOut(k, tier) {
+  const t = TRACKS[k]; let n = 0;
+  for (const l of t.lessons) if (l.tier === tier && !isBonus(l) && !P.lessons[l.id]) { P.lessons[l.id] = 'test'; n++; }
+  return n;
+}
+/* Grade per subject: the highest lesson level whose lessons, and all lower levels' lessons, are done. */
+function subjectGrade(k) {
+  const t = TRACKS[k]; let g = '';
+  for (const lv of ['Basic', 'Advanced', 'Expert']) {
+    const ls = t.lessons.filter(l => l.tier === lv && !isBonus(l)); if (!ls.length) continue;
+    if (ls.every(l => P.lessons[l.id])) g = lv; else break;
+  }
+  return g;
+}
 /* Bonus lessons are extra, and "Coming soon" lessons (status: 'soon') are not written yet:
    neither counts towards progress or the % ring. */
 const isBonus = l => l.tier === 'Bonus' || l.bonus === true || l.status === 'soon';

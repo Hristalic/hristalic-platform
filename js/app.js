@@ -785,7 +785,7 @@ function trackHeader(k, tab) {
   const c = catOf(k), g = groupOf(k);
   return `<div class="stack" style="--tc:${t.color}">
   <a class="link-btn" href="#${g || c}" style="align-self:flex-start;text-decoration:none">← ${g ? GROUPS[g].name : CATS[c].name}</a>
-  <span class="track-tag ${t.tag}" style="align-self:flex-start">${t.name}</span>
+  <span class="row" style="gap:6px"><span class="track-tag ${t.tag}">${t.name}</span>${hasAccount() && subjectGrade(k) ? `<span class="pill ok" title="All lessons up to this level are done">Grade: ${subjectGrade(k)}</span>` : ''}</span>
   <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h1 style="margin:0;min-width:0;overflow-wrap:anywhere">${t.name}</h1>${(() => { const st = trackStats(k); return `<span class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="small muted" style="text-align:right">${st.lessons}/${st.n} lessons${st.bonus ? ` · +${st.bonus} bonus` : ''}<br>${st.stars}/${openTests(t).length * 3} stars · ${st.tasks}/${t.tasks.length} tasks</span>${ring(st.pct, 72)}</span>`; })()}</div>
   <p class="lede">${t.intro}</p>
   ${!subjectLive(k) ? '<div class="msg info small">Admin view: this subject is coming soon and closed for learners.</div>' : ''}
@@ -808,7 +808,7 @@ function viewTheory(k) {
     <span class="dot ${P.lessons[l.id] ? 'done' : ''}">${P.lessons[l.id] ? '✓' : l.status === 'soon' ? '…' : lessonOpen(t, i) ? i + 1 : '🔒'}</span>
     <span class="stack" style="gap:2px"><b>${l.title}${l.tier ? ` <span class="pill lv-${l.tier.split(' ')[0]}">${l.tier}</span>` : ''}${l.kind ? ` <span class="pill kind">${l.kind}</span>` : ''}${l.status === 'soon' ? ' <span class="pill">Coming soon</span>' : ''}</b><span class="small muted">${l.sum}</span>${l.before ? `<span class="small" style="color:var(--accent)">Learn first: ${TRACKS[l.before.k].name} · ${TRACKS[l.before.k].lessons[l.before.i].title}${P.lessons[TRACKS[l.before.k].lessons[l.before.i].id] ? ' ✓' : ''}</span>` : ''}</span>
   </button>`).join('')}
-  <p class="small muted">${hasAccount() ? 'Finish a lesson by passing its quiz.' : 'Without an account you can read the Basic lessons (🔒 = needs a free account). Quizzes, tests and practice need an account.'}${t.setup ? ` Want to practise on a real server too? See <a href="#${k}-setup">Setup</a>.` : ''}</p>
+  <p class="small muted">${hasAccount() ? `Finish a lesson by passing its quiz. Know a level already? <a href="#${k}-test">Take its level test</a>: 2 stars or more marks all its lessons done.` : 'Without an account you can read the Basic lessons (🔒 = needs a free account). Quizzes, tests and practice need an account.'}${t.setup ? ` Want to practise on a real server too? See <a href="#${k}-setup">Setup</a>.` : ''}</p>
 </section>`;
 }
 
@@ -849,6 +849,7 @@ const fmtDay = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { 
 function quizState(id) {
   const r = (P.quiz || {})[id];
   if (r && r.first_pass) return { cls: 'ok', label: 'Passed', note: 'on ' + fmtDay(r.first_pass) };
+  if (P.lessons[id] === 'test') return { cls: 'ok', label: 'Passed by test', note: 'you passed the level test' };
   if (P.lessons[id]) return { cls: 'ok', label: 'Passed', note: 'earlier version of the quiz' };
   if (r && r.last_try) return { cls: 'bad', label: 'Not passed', note: 'last try ' + fmtDay(r.last_try) };
   return { cls: '', label: 'Not started', note: '' };
@@ -1387,7 +1388,7 @@ function viewRun(k) {
     ${bar}<div class="card" style="align-items:center;text-align:center;padding:32px">
       <span class="eyebrow">${lv.name}</span>
       ${starsHtml(st, 'big-stars')}
-      <h2>${score} of ${lv.qs.length} correct</h2>
+      <h2>${score} of ${lv.qs.length} correct</h2>${s.testedOut ? `<div class="msg ok">You tested out of the ${lv.tier} level: ${s.testedOut} lesson${s.testedOut === 1 ? '' : 's'} now show "Passed by test".</div>` : ''}${subjectGrade(k) ? `<span class="pill">Grade: ${k ? TRACKS[k].name : ''} ${subjectGrade(k)}</span>` : ''}
       <p class="muted">${st === 3 ? 'Perfect. You know this level.' : st === 2 ? 'Good work. The next level is open.' : st === 1 ? 'Almost. Score 80% to unlock the next level.' : 'Review the theory lessons and try again.'}</p>
       <div class="row" style="justify-content:center">
         <button class="btn ghost" data-act="start-test" data-i="${s.level}">Try again</button>
@@ -1808,6 +1809,7 @@ function viewProgress() {
 <div class="card track-card" style="--tc:${t.color}">
   <div class="row" style="justify-content:space-between;align-items:center"><span class="track-tag ${t.tag}">${t.name}</span>${ring(s.pct)}</div>
   <div class="tbl-wrap"><table class="data"><tbody>
+    <tr><td>Grade</td><td class="num">${subjectGrade(k) || 'Not yet'}</td></tr>
     <tr><td>Theory lessons</td><td class="num">${s.lessons} / ${s.n}</td></tr>${s.bonus ? `<tr><td class="muted">Bonus lessons (not counted)</td><td class="num muted">${t.lessons.filter(l => isBonus(l) && P.lessons[l.id]).length} / ${s.bonus}</td></tr>` : ''}
     ${openTests(t).map(lv => `<tr><td>${lv.name}</td><td class="num">${starsHtml(P.stars[k + '-' + lv.tier] || 0)}</td></tr>`).join('')}
     <tr><td>Logic exercises</td><td class="num">${s.logic} / ${t.logic.length}</td></tr>
@@ -1929,7 +1931,7 @@ document.addEventListener('click', async e => {
   }
   if (act === 'test-next') {
     const s = view.sub; s.n++; s.pick = null;
-    if (s.n >= t.levels[s.level].qs.length) { const lvT = t.levels[s.level], sc = s.res.filter(Boolean).length, st = starsFor(sc, lvT.qs.length), key = testKey(k, s.level); lpRecord('level_test', key, k, lvT.tier, st > 0, sc, t.levels[s.level].qs.length, { stars: st }); if (st > (P.stars[key] || 0)) { P.stars[key] = st; save(); } }
+    if (s.n >= t.levels[s.level].qs.length) { const lvT = t.levels[s.level], sc = s.res.filter(Boolean).length, st = starsFor(sc, lvT.qs.length), key = testKey(k, s.level); lpRecord('level_test', key, k, lvT.tier, st > 0, sc, t.levels[s.level].qs.length, { stars: st }); if (st > (P.stars[key] || 0)) { P.stars[key] = st; save(); } if (st >= 2) { s.testedOut = testOut(k, lvT.tier); if (s.testedOut) save(); } }
     return route();
   }
   if (act === 'adm-reload') { ADM.rows = null; return route(); }
