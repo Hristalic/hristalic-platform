@@ -1436,6 +1436,7 @@ const ADM_COLS = ['learner', 'email', 'work_status', 'role', 'birth_date', 'stat
 const ADM_HEAD = ['Learner', 'Email', 'Work status', 'Position or wanted job', 'Date of birth', 'Quiz status', 'Passed on (first)', 'Last not passed', 'Failed tries before pass', 'Tries after pass', 'Last try'];
 function viewAdmin() {
   if (!ACC.ready) return `<div class="stack"><h1>Admin</h1><p class="lede">Checking your account…</p></div>`;
+  if (sbOn() && ACC.admin && hasAccount()) return viewTaskAdmin();
   if (!ACC.admin || ACC.mode !== 'cloud' || !hasAccount()) return `<div class="stack"><h1>Admin</h1><div class="msg info">Only the platform owner can open this page, logged in to their platform account.</div></div>`;
   if (!ADM.rows) { loadAdmin(); return `<div class="stack"><h1>Admin</h1><p class="lede">Loading learners' results…</p></div>`; }
   const t = TRACKS[ADM.k], users = ADM.rows, lessons = t.lessons;
