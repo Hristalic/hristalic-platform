@@ -22,6 +22,9 @@ Open `index.html` in a browser, or visit the live site (GitHub Pages). There is 
 - `js/excel-engine.js`: the Excel formula engine for the practice sheet
 - `js/app.js`: the pages, level check, lessons, admin, router and button actions
 - `js/sql-colour.js`: SQL syntax colouring
+- `js/laptop.js`: the work laptop (Mail, Tasks, Database, Chat, Files, Learn)
+- `js/sheets.js`: the Sheets app on the work laptop (spreadsheets with formulas, download as .xlsx)
+- `js/jobs.js`: Jobs: the job interview, task mails, tracking, XP and job levels
 - `js/tasks-db.js`: the task database (Supabase table `tasks`) and the owner's task form on the Admin page
 - `docs/content-structure.md`: the standard structure every subject, lesson and task follows (IDs, levels, main details, blank lesson to copy)
 - `tools/check-content.js`: run `node tools/check-content.js` to list anything that breaks that structure

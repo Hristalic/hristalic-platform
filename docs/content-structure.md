@@ -172,3 +172,14 @@ XP: Junior 100, Mid 250, Mid · Challenge 400; a repeat of a recurring task (`re
 ## Test out of a level, and the subject grade (plan B.24)
 
 Passing a level test with 2 stars or more marks every lesson of that level done (`P.lessons[id] = 'test'`, shown as "Passed by test"; lessons already passed by their quiz stay as they were). The subject grade is the highest lesson level whose lessons, and all lower levels' lessons, are done (`subjectGrade(k)`): shown next to the subject name, on My progress and on the test result. Tests and lessons never give job XP. Learning points or coins for lessons and tests: open, Hristina to decide.
+
+## Sheets app on the work laptop (plan B.23, `js/sheets.js`)
+
+- A spreadsheet app on the laptop. Formulas use the same engine as the Excel lessons (`js/excel-engine.js`), so every function taught there works. Cells keep what the learner typed; formulas are calculated on screen. A formula that returns many values shows the first one (the formula bar says so).
+- Workbooks are saved in the learner's progress (`P.laptop.books`) and count in the 15-file limit of Files, together with saved results and uploads.
+- New workbook from: a blank sheet, the company data (Orders, Products, Customers, OrderItems, Import, Raw), a saved SQL result, an upload, or the current result in Database ("Open in Sheets").
+- Excel tasks with one number as the answer have the attachment `orders_october.xlsx` in their mail. "Open in Sheets" opens it; the learner writes a formula in any cell and presses "Ada, check cell". The answer must be a formula. A right answer completes the task, gives the XP, and the reply mail shows the workbook, the cell and the formula, plus Ada's feedback and the rating. The Practice page stays as a second way.
+- "Download Excel" gives a real .xlsx with every sheet, the values and the formulas.
+- Workbooks can be attached to laptop SQL tasks like saved results.
+- Next: charts (bar, line, pie) to attach to a reply; optional upload of a real Excel file for checking.
+
