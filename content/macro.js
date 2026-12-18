@@ -15,7 +15,7 @@ addContent('macro', {
           { q: 'GDP per capita is useful to compare…', o: ['Living standards between countries', 'Company profits', 'Exchange rates', 'Tax rates'], a: 0, e: 'It adjusts for population size.' }
         ]
     },
-    'economics-3': {
+    'macro-2': {
       body: `<p><b>Inflation</b> is the general rise in prices, usually measured by the consumer price index (CPI).</p>
 <p><b>Nominal</b> figures are in today's money. <b>Real</b> figures remove inflation. If revenue grew 12% but prices rose 5%, the shop really grew by about 7%.</p>
 <p><b>At work:</b> year-on-year reports can look great in nominal terms while real sales are flat. Good analysts say which one they show.</p>`,
@@ -42,7 +42,7 @@ addContent('macro', {
   examples: {
     'macro-1': { code: `Country X: GDP 120 bn last year → 126 bn this year, population 3 million\n\ngrowth % = (126 − 120) / 120 × 100\nGDP per capita = 126,000,000,000 / 3,000,000`, out: `growth = 5%\nGDP per capita = €42,000`,
     why: `<p>The economy produced 5% more than last year. Dividing by the population shows the average output per person, which is better for comparing countries of different sizes.</p><p>If prices also rose 5%, real growth would be close to zero (next lesson).</p>` },
-    'economics-3': { code: `Revenue grew 8%. Inflation was 10%.\n\nquick rule: 8% − 10%\nexact:      1.08 / 1.10 − 1`, out: `quick rule ≈ −2%\nexact       ≈ −1.8%`,
+    'macro-2': { code: `Revenue grew 8%. Inflation was 10%.\n\nquick rule: 8% − 10%\nexact:      1.08 / 1.10 − 1`, out: `quick rule ≈ −2%\nexact       ≈ −1.8%`,
     why: `<p>Revenue went up in euros, but prices rose faster, so Hristalic Corporation actually sold <b>less</b> in real terms. A manager who reads "+8%" as good news is misled.</p><p>When inflation is high, always compare growth with inflation before calling it growth.</p>` },
     'macro-3': { code: `Laptop from an EU supplier: €600\nJanuary: 1 EUR = 19.0 MDL   ·   June: 1 EUR = 20.0 MDL\n\ncost in lei = 600 × rate`, out: `January: 11,400 lei\nJune:    12,000 lei  (+600 lei, +5.3%)`,
     why: `<p>The supplier's euro price did not change, but the leu weakened, so the same laptop costs Hristalic Corporation 600 lei more. Either the shop raises its price or its margin shrinks.</p><p>This is why importers watch the exchange rate and the central bank's interest rate decisions.</p>` }

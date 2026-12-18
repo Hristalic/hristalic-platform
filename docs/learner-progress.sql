@@ -11,7 +11,7 @@ create table if not exists public.learner_progress (
   item_type         text not null check (item_type in ('lesson', 'level_test', 'logic', 'task', 'laptop_task', 'drill')),
   item_id           text not null check (length(item_id) <= 80),   -- the lesson, test or task id used in the site, e.g. sql-t2
   subject           text not null check (length(subject) <= 40),   -- subject key, e.g. sql, excel
-  level             text check (length(level) <= 40),              -- e.g. Basic, Harder, Expert (empty when the item has none)
+  level             text check (length(level) <= 40),              -- e.g. Basic, Advanced, Expert (empty when the item has none)
   status            text not null check (status in ('passed', 'failed')),  -- passed once = stays passed
   attempts          integer not null default 1 check (attempts >= 0),
   fails_before_pass integer not null default 0 check (fails_before_pass >= 0),

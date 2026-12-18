@@ -3,7 +3,7 @@
    Lesson titles, summaries and levels are in js/catalog.js. */
 addContent('bigquery', {
   lessons: {
-    'bq-1': {
+    'bigquery-1': {
       body: `<p><b>BigQuery</b> is Google Cloud's <b>data warehouse</b>. You write SQL; Google runs it on thousands of machines. There is <b>no server</b> to install, size or tune (it is "serverless"), which is why many companies use it for analysis.</p>
 <p><b>How it is organised:</b> <b>project</b> (billing and access, e.g. <code>shopline-analytics</code>) → <b>dataset</b> (a group of tables, like a schema, e.g. <code>sales</code>) → <b>table</b>. A table's full name is <code>\`project.dataset.table\`</code>, written in <b>backticks</b>: <code>SELECT * FROM \`shopline-analytics.sales.orders\`</code>.</p>
 <p><b>Different from MySQL:</b></p>
@@ -20,7 +20,7 @@ addContent('bigquery', {
           { q: 'Why is SELECT * expensive in BigQuery?', o: ['It reads every column, and BigQuery charges by data read', 'It is not allowed', 'It deletes data', 'It locks the table'], a: 0, e: 'Name only the columns you need.' }
         ]
     },
-    'bq-2': {
+    'bigquery-2': {
       body: `<p>BigQuery charges for two things: <b>storage</b> (data kept) and <b>compute</b> (queries). With <b>on-demand</b> pricing, a query costs by the amount of data it <b>scans</b>, roughly <b>$6.25 per TiB</b> in the US region in 2026, with the <b>first 1 TiB per month free</b>. (Prices change by region and over time; check the current price page. Large companies often buy fixed capacity instead.)</p>
 <p><b>What does NOT reduce the cost:</b> <code>LIMIT 10</code> (the whole columns are still scanned) and a WHERE on a non-partitioned column (all rows are read, then filtered).</p>
 <p><b>What does reduce it:</b></p>
@@ -39,7 +39,7 @@ addContent('bigquery', {
           { q: 'Before running a big query you check…', o: ['The estimated bytes processed', 'The font size', 'The number of users', 'Nothing'], a: 0, e: 'The editor shows it before you run.' }
         ]
     },
-    'bq-3': {
+    'bigquery-3': {
       body: `<p>Indexes do not exist in BigQuery. Two table settings do the same job: they let BigQuery <b>skip data</b>.</p>
 <p><b>Partitioning</b> splits a table into separate parts, almost always <b>by date</b> (or by the time data arrived). A query with <code>WHERE order_date = '2026-10-15'</code> on a table partitioned by order_date reads only that day's part. On three years of data that is about 1/1,000 of the cost. A table can require a partition filter (<code>require_partition_filter</code>), so nobody scans everything by accident.</p>
 <p><b>Clustering</b> sorts the data <b>inside</b> each partition by up to four columns, e.g. <code>country, city</code>. Filters and GROUP BY on those columns then read fewer blocks. Order matters: the first column helps most.</p>
@@ -53,7 +53,7 @@ addContent('bigquery', {
           { q: 'In GA4 day-sharded tables, you limit the days with…', o: ['_TABLE_SUFFIX BETWEEN …', 'LIMIT', 'PARTITION BY', 'ORDER BY date'], a: 0, e: 'events_* plus a suffix filter.' }
         ]
     },
-    'bq-4': {
+    'bigquery-4': {
       body: `<p>BigQuery uses <b>GoogleSQL</b>, close to standard SQL. Most of what you learned in SQL for analysis works; a few extras save a lot of typing.</p>
 <ul><li><b>QUALIFY</b> filters on a window function directly, without a CTE: <code>QUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) = 1</code> keeps each customer's latest order (Top N lesson).</li>
 <li><b>SAFE_DIVIDE(a, b)</b> returns NULL instead of an error when b is 0; <b>SAFE_CAST</b> returns NULL when a value cannot be converted.</li>
@@ -69,7 +69,7 @@ addContent('bigquery', {
           { q: 'UNNEST(items) does what?', o: ['Turns an array into rows', 'Deletes the array', 'Sorts the table', 'Creates a struct'], a: 0, e: 'Then you can group and join the items.' }
         ]
     },
-    'bq-5': {
+    'bigquery-5': {
       body: `<p>The GA4 export (GA4 subject, lesson 5) writes one table per day, <code>events_YYYYMMDD</code>, in a dataset named <code>analytics_&lt;property id&gt;</code>. <b>One row = one event.</b> Important columns: <code>event_date</code>, <code>event_timestamp</code> (microseconds), <code>event_name</code>, <code>user_pseudo_id</code> (the browser/device id), <code>user_id</code> (if logged in), <code>traffic_source</code>, <code>device</code>, <code>geo</code>, <code>ecommerce</code> and <code>items</code>.</p>
 <p><b>Event parameters are nested:</b> <code>event_params</code> is an ARRAY of key/value STRUCTs. To read one parameter you UNNEST it in a small subquery:</p>
 <p><code>(SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_location') AS page</code></p>
@@ -86,10 +86,10 @@ addContent('bigquery', {
     }
   },
   examples: {
-    'bq-1': { code: `-- BigQuery\nSELECT city, SUM(amount) AS revenue\nFROM \`shopline-analytics.sales.orders\`\nWHERE status = 'Delivered'\nGROUP BY city\nORDER BY revenue DESC;`, out: `This query will process 46 MB when run.   (reads only city, amount, status)\ncity      revenue\nChisinau   68,040\nOrhei      59,000 …`, why: 'The same SQL as in MySQL, with the full table name in backticks; BigQuery reads only the three columns used.' },
-    'bq-2': { code: `query A: SELECT * FROM \`shop.sales.orders\` LIMIT 100\nquery B: SELECT order_id, amount FROM \`shop.sales.orders\`\n         WHERE order_date = '2026-10-15'`, out: `A: processes 3.1 TB  ≈ $19 per run (LIMIT does not help)\nB: processes 0.6 GB   ≈ $0.004 per run`, why: 'Two columns and one partition instead of everything: about 5,000 times less data for the answer the analyst actually needed.' },
-    'bq-3': { code: `CREATE TABLE \`shop.sales.orders\`\nPARTITION BY order_date\nCLUSTER BY city\nOPTIONS (require_partition_filter = TRUE)\nAS SELECT * FROM \`shop.staging.orders_raw\`;`, out: `queries without a date filter are refused\nWHERE order_date = '2026-10-15' AND city = 'Balti' → reads one day, few blocks`, why: 'The table itself protects the budget: nobody can scan five years by forgetting a WHERE.' },
-    'bq-4': { code: `SELECT customer_id, order_id, order_date, amount\nFROM \`shop.sales.orders\`\nWHERE status = 'Delivered'\nQUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) = 1;`, out: `one row per customer: their latest delivered order\n(no CTE needed, unlike MySQL)`, why: 'QUALIFY is to window functions what HAVING is to GROUP BY: the top-N pattern in four lines.' },
-    'bq-5': { code: `SELECT event_date,\n       COUNT(DISTINCT CONCAT(user_pseudo_id,\n         CAST((SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS STRING))) AS sessions,\n       COUNTIF(event_name = 'purchase') AS purchases\nFROM \`proj.analytics_123456.events_*\`\nWHERE _TABLE_SUFFIX BETWEEN '20261001' AND '20261007'\nGROUP BY event_date ORDER BY event_date;`, out: `event_date  sessions  purchases\n20261001      2,140         41\n20261002      2,310         44 …`, why: 'Sessions are rebuilt from user_pseudo_id + ga_session_id; next to purchases they give a daily conversion rate you can compare with the orders table.' }
+    'bigquery-1': { code: `-- BigQuery\nSELECT city, SUM(amount) AS revenue\nFROM \`shopline-analytics.sales.orders\`\nWHERE status = 'Delivered'\nGROUP BY city\nORDER BY revenue DESC;`, out: `This query will process 46 MB when run.   (reads only city, amount, status)\ncity      revenue\nChisinau   68,040\nOrhei      59,000 …`, why: 'The same SQL as in MySQL, with the full table name in backticks; BigQuery reads only the three columns used.' },
+    'bigquery-2': { code: `query A: SELECT * FROM \`shop.sales.orders\` LIMIT 100\nquery B: SELECT order_id, amount FROM \`shop.sales.orders\`\n         WHERE order_date = '2026-10-15'`, out: `A: processes 3.1 TB  ≈ $19 per run (LIMIT does not help)\nB: processes 0.6 GB   ≈ $0.004 per run`, why: 'Two columns and one partition instead of everything: about 5,000 times less data for the answer the analyst actually needed.' },
+    'bigquery-3': { code: `CREATE TABLE \`shop.sales.orders\`\nPARTITION BY order_date\nCLUSTER BY city\nOPTIONS (require_partition_filter = TRUE)\nAS SELECT * FROM \`shop.staging.orders_raw\`;`, out: `queries without a date filter are refused\nWHERE order_date = '2026-10-15' AND city = 'Balti' → reads one day, few blocks`, why: 'The table itself protects the budget: nobody can scan five years by forgetting a WHERE.' },
+    'bigquery-4': { code: `SELECT customer_id, order_id, order_date, amount\nFROM \`shop.sales.orders\`\nWHERE status = 'Delivered'\nQUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) = 1;`, out: `one row per customer: their latest delivered order\n(no CTE needed, unlike MySQL)`, why: 'QUALIFY is to window functions what HAVING is to GROUP BY: the top-N pattern in four lines.' },
+    'bigquery-5': { code: `SELECT event_date,\n       COUNT(DISTINCT CONCAT(user_pseudo_id,\n         CAST((SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS STRING))) AS sessions,\n       COUNTIF(event_name = 'purchase') AS purchases\nFROM \`proj.analytics_123456.events_*\`\nWHERE _TABLE_SUFFIX BETWEEN '20261001' AND '20261007'\nGROUP BY event_date ORDER BY event_date;`, out: `event_date  sessions  purchases\n20261001      2,140         41\n20261002      2,310         44 …`, why: 'Sessions are rebuilt from user_pseudo_id + ga_session_id; next to purchases they give a daily conversion rate you can compare with the orders table.' }
   }
 });

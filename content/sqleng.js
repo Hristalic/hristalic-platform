@@ -3,7 +3,7 @@
    Lesson titles, summaries and levels are in js/catalog.js. */
 addContent('sqleng', {
   lessons: {
-    'sql-catalog': {
+    'sqleng-catalog': {
       body: `<p>Before you change a database, find out exactly what is in it. Every database keeps a full description of itself, the <b>system catalog</b>, as read-only tables you query with ordinary SELECT. It is the technical metadata from Data thinking › Metadata, live and always up to date.</p>
 <p>In MySQL it is called <b>information_schema</b>. Its most useful tables:</p>
 <div class="tbl-wrap"><table class="data"><thead><tr><th>Table</th><th>What it tells you</th></tr></thead><tbody>
@@ -33,7 +33,7 @@ addContent('sqleng', {
           { q: 'A query on information_schema.tables does not show the hr tables. The likely reason is…', o: ['You have no rights on them, so they are hidden from you', 'They do not exist', 'information_schema is out of date', 'hr tables are always hidden'], a: 0, e: 'The catalog shows only objects you are allowed to see.' }
         ]
     },
-    'sql-create': {
+    'sqleng-create': {
       body: `<p>In SQL for analysis the tables already existed. <code>CREATE TABLE</code> makes a new, empty one. You give it a <b>name</b> and list its <b>columns</b>, each with a <b>data type</b> (from the Data types lesson). That is all a simple table needs:</p>
 <pre class="code sql-hl">CREATE TABLE promo_codes (
   code         VARCHAR(20),
@@ -53,7 +53,7 @@ addContent('sqleng', {
           { q: 'Which table name follows the naming habit?', o: ['order_items', 'Order Items', 'tbl1', 'OrderItemsTable!'], a: 0, e: 'Lower case, plural, words joined with underscores.' }
         ]
     },
-    'sql-insert': {
+    'sqleng-insert': {
       body: `<p><b>Why this is in engineering:</b> at work, analysts usually only read and aggregate data, and the administrator gives them no right to change shared tables. INSERT, UPDATE and DELETE are used by applications, data engineers, and by analysts in their own sandbox.</p>
 <p><code>INSERT INTO</code> adds new rows to a table. You name the table, list the columns you are filling, and give the <b>values in the same order</b> after <code>VALUES</code>.</p>
 <p><b>Writing values:</b> text and dates go in single quotes (<code>'Ana Lupu'</code>, <code>'2026-11-02'</code>), numbers without quotes (<code>150</code>), and an empty cell is written <code>NULL</code> without quotes. A column you leave out of the list gets its DEFAULT value, or NULL.</p>
@@ -68,7 +68,7 @@ addContent('sqleng', {
           { q: 'You leave the email column out of the list. The new row\'s email is…', o: ['NULL (or the DEFAULT value, if there is one)', 'An empty text', 'Copied from the row above', 'An error always'], a: 0, e: 'Missing columns get DEFAULT or NULL.' }
         ]
     },
-    'sql-update': {
+    'sqleng-update': {
       body: `<p><code>UPDATE</code> changes values in rows that already exist. <code>SET</code> says which column gets which new value. <code>WHERE</code> says <b>which rows</b> change: <code>WHERE customer_id = 'C02'</code> means "only the row whose customer_id is C02". (WHERE is explained in SQL for analysis.)</p>
 <p><b>The big danger:</b> an UPDATE <b>without WHERE changes every row</b> in the table. <code>UPDATE customers SET email = NULL;</code> wipes all emails in one second. MySQL Workbench has a "safe updates" setting that refuses this, and you should keep it on.</p>
 <p><b>Safe habit, every time:</b></p>
@@ -85,7 +85,7 @@ addContent('sqleng', {
           { q: 'After BEGIN and an UPDATE, ROLLBACK will…', o: ['Undo the changes made since BEGIN', 'Save the changes', 'Delete the table', 'Repeat the UPDATE'], a: 0, e: 'COMMIT keeps, ROLLBACK undoes.' }
         ]
     },
-    'sql-delete': {
+    'sqleng-delete': {
       body: `<p><code>DELETE FROM table WHERE condition</code> removes the rows that match the WHERE. The table and its columns stay; only those rows disappear.</p>
 <p><b>The same big danger as UPDATE:</b> <code>DELETE FROM orders;</code> without WHERE removes <b>every row</b>. Once committed, the rows are gone unless someone restores a backup.</p>
 <p><b>Three different "removes":</b></p>
@@ -102,7 +102,7 @@ addContent('sqleng', {
           { q: 'You ran BEGIN; DELETE … and see you deleted too many rows. You…', o: ['Run ROLLBACK', 'Run COMMIT', 'Run DROP TABLE', 'Close the window and hope'], a: 0, e: 'ROLLBACK undoes everything since BEGIN.' }
         ]
     },
-    'sql-alter': {
+    'sqleng-alter': {
       body: `<p>Tables change over time: marketing wants a new <code>phone</code> column, a name was badly chosen, a text column is too short. <code>ALTER TABLE</code> changes the <b>structure</b> of an existing table while the rows inside <b>stay where they are</b>.</p>
 <p><b>What you can change:</b></p>
 <ul><li><b>Add a column:</b> <code class="codeblock sql-hl">ALTER TABLE customers ADD COLUMN phone VARCHAR(20);</code> Existing rows get NULL, or the DEFAULT value if you give one.</li>
@@ -122,7 +122,7 @@ addContent('sqleng', {
           { q: 'When is DROP + CREATE acceptable instead of ALTER?', o: ['For a table that is empty or refilled from scratch anyway', 'For the main orders table', 'Whenever it is faster to type', 'Never, it is not valid SQL'], a: 0, e: 'Dropping a table loses its data and permissions.' }
         ]
     },
-    'sql-truncate': {
+    'sqleng-truncate': {
       body: `<p><code>TRUNCATE TABLE report_city;</code> removes <b>all rows</b> of a table in one go. The empty table, its columns and keys stay, ready to be filled again.</p>
 <p><b>DELETE without WHERE also empties a table, so why two commands?</b> They work differently:</p>
 <div class="tbl-wrap"><table class="data"><thead><tr><th></th><th>DELETE</th><th>TRUNCATE</th></tr></thead><tbody>
@@ -143,7 +143,7 @@ addContent('sqleng', {
           { q: 'A table with an auto-numbered id had rows 1 to 3. After TRUNCATE and one new INSERT, the new id is…', o: ['1', '4', '0', 'NULL'], a: 0, e: 'TRUNCATE restarts the numbering; DELETE does not.' }
         ]
     },
-    'sql-droptable': {
+    'sqleng-droptable': {
       body: `<p><code>DROP TABLE report_city;</code> deletes the table <b>report_city</b> completely: its columns, every row in it, and its indexes, keys and permissions. After it, the name no longer exists in the database. Compare: <b>DELETE</b> removes chosen rows, <b>TRUNCATE</b> removes all rows but keeps the empty table, <b>DROP</b> removes the table itself.</p>
 <div class="msg warn"><b>Warnings before you ever use it</b>
 <ul style="margin:6px 0 0;padding-left:1.2em">
@@ -164,7 +164,7 @@ addContent('sqleng', {
           { q: 'Where is the right place to practise DROP TABLE?', o: ['On your own MySQL server or a personal sandbox', 'On the production database, on a quiet day', 'On a colleague\'s report table', 'On the shared server, with IF EXISTS'], a: 0, e: 'Practise where nobody else depends on the tables.' }
         ]
     },
-    'sql-drop': {
+    'sqleng-drop': {
       body: `<p>The previous lesson, <a href="#sqleng-theory-8">DROP TABLE</a>, removes one table and lists the warnings. DROP works the same way for every other <b>object</b> in the database:</p>
 <pre class="code sql-hl">DROP TABLE report_city;            -- table, columns and all rows
 DROP VIEW city_sales;              -- the saved query only; the data stays
@@ -192,7 +192,7 @@ GROUP BY city;</pre>
           { q: 'Which removes only cancelled orders and keeps the table?', o: ["DELETE FROM orders WHERE status = 'Cancelled'", 'DROP TABLE orders', 'TRUNCATE TABLE orders', 'DROP TABLE IF EXISTS orders'], a: 0, e: 'Only DELETE works on chosen rows.' }
         ]
     },
-    'sql-castdeep': {
+    'sqleng-castdeep': {
       body: `<p><b>CAST and CONVERT.</b> MySQL has two spellings of the same thing: <code>CAST('25' AS SIGNED)</code> and <code>CONVERT('25', SIGNED)</code>. Types for CAST: <code>SIGNED</code> and <code>UNSIGNED</code> (whole numbers, without or with only positive values), <code>DECIMAL(p,s)</code>, <code>CHAR</code> (text), <code>DATE</code>, <code>DATETIME</code>, <code>TIME</code>.</p>
 <div class="tbl-wrap"><table class="data extbl"><thead><tr><th>function</th><th>example</th><th>result</th></tr></thead><tbody><tr><td>CONVERT</td><td><code>CONVERT('25', SIGNED)</code></td><td>25</td></tr><tr><td>number → text</td><td><code>CAST(1007 AS CHAR)</code></td><td>'1007'</td></tr><tr><td>rounding</td><td><code>CAST(3.9 AS SIGNED)</code></td><td>4 (MySQL rounds)</td></tr><tr><td>text with letters</td><td><code>CAST('12abc' AS SIGNED)</code></td><td>12, with only a warning</td></tr></tbody></table></div>
 <p><b>Hidden (implicit) conversions.</b> When two values of different types meet, MySQL converts one of them by itself, and the result can surprise you:</p>
@@ -209,7 +209,7 @@ GROUP BY city;</pre>
           { q: 'The lasting fix for prices stored as text is…', o: ['ALTER TABLE … MODIFY COLUMN price DECIMAL(10,2)', 'CAST in every query', 'UPPER(price)', 'Nothing'], a: 0, e: 'Store the right type once; CAST is the repair.' }
         ]
     },
-    'sql-insertsel': {
+    'sqleng-insertsel': {
       body: `<p>The INSERT lesson typed values by hand: <code>INSERT INTO t VALUES (…)</code>. At work, rows usually come from <b>another query</b>. There are three forms, depending on whether the target table exists already:</p>
 <ul><li><b>INSERT INTO … SELECT</b>, into an <b>existing</b> table: <code class="codeblock sql-hl">INSERT INTO report_city (city, revenue) SELECT city, SUM(amount) FROM orders … GROUP BY city;</code> Works in every database.</li>
 <li><b>CREATE TABLE … AS SELECT</b>, which <b>creates a new</b> table from the result: <code class="codeblock sql-hl">CREATE TABLE orders_2026_10 AS SELECT * FROM orders WHERE …;</code></li>
@@ -227,7 +227,7 @@ GROUP BY city;</pre>
           { q: 'You copied orders with CREATE TABLE copy AS SELECT * FROM orders. What is NOT copied?', o: ['The primary key and indexes', 'The rows', 'The column names', 'The values'], a: 0, e: 'Add keys and indexes afterwards if needed.' }
         ]
     },
-    'sql-upsert': {
+    'sqleng-upsert': {
       body: `<p>A daily load brings the latest product prices. Some products are new (INSERT them), some already exist (UPDATE their price). Doing it with a plain INSERT fails on the primary key, or creates duplicates where there is no key. An <b>upsert</b> (update + insert) does both in one statement: "insert, and if this key already exists, update instead".</p>
 <p><b>It needs a key.</b> The database decides "already exists" by a PRIMARY KEY or UNIQUE constraint (Constraints lessons). Without one, every row is new.</p>
 <ul><li><b>MySQL:</b> <code class="codeblock sql-hl">INSERT INTO prices (product_id, price) VALUES ('P01', 85) ON DUPLICATE KEY UPDATE price = VALUES(price);</code> In MySQL 8.0.20+ the new row can be named with an alias: <code class="codeblock sql-hl">… AS new ON DUPLICATE KEY UPDATE price = new.price</code></li>
@@ -242,7 +242,7 @@ GROUP BY city;</pre>
           { q: 'Why is REPLACE INTO risky for updating prices?', o: ['It deletes the old row first, losing columns not sent', 'It is slower than SELECT', 'It cannot insert', 'It locks the database forever'], a: 0, e: 'It is delete + insert, not an update.' }
         ]
     },
-    'sql-deletepart': {
+    'sqleng-deletepart': {
       body: `<p>Deleting a whole table is rare. Usually you must remove <b>exactly some rows</b> and keep everything else. The WHERE decides which ones, and it can be much more than one condition.</p>
 <p><b>1. By several rules:</b> <code class="codeblock sql-hl">DELETE FROM orders WHERE status = 'Cancelled' AND order_date &lt; '2026-01-01';</code> Only old cancelled orders go.</p>
 <p><b>2. By another table:</b> the rows to delete are chosen by data in a different table. Order lines of cancelled orders:</p>
@@ -267,7 +267,7 @@ WHERE load_id NOT IN (
           { q: 'Why delete millions of rows in batches of 10,000?', o: ['To avoid locking the table and overloading the system for a long time', 'Because SQL allows only 10,000', 'To keep the rows', 'It is faster to type'], a: 0, e: 'Small portions let other work continue.' }
         ]
     },
-    'sql-trans': {
+    'sqleng-trans': {
       body: `<p>A <b>transaction</b> is a group of changes that the database treats as <b>one unit</b>: either all of them are saved, or none. The classic example is a bank transfer: take €100 from one account and add €100 to another. If the server stops between the two steps, money must not disappear.</p>
 <p><b>The commands:</b></p>
 <ul><li><code>START TRANSACTION;</code> (or <code>BEGIN;</code>) opens the group.</li>
@@ -286,7 +286,7 @@ WHERE load_id NOT IN (
           { q: 'Why keep transactions short?', o: ['Locked rows make other users and the web shop wait', 'Long transactions are not allowed', 'COMMIT gets slower with time', 'They use more disk'], a: 0, e: 'Open transactions hold locks.' }
         ]
     },
-    'sql-backup': {
+    'sqleng-backup': {
       body: `<p>There are two levels of backup you will meet: a backup of the <b>whole database</b>, made by administrators, and a <b>quick copy of one table</b>, made by you before a risky change.</p>
 
 <p><b>MySQL: no BACKUP DATABASE command.</b> In MySQL a backup is made by a separate program, <b>mysqldump</b>, run in the terminal (not in the SQL editor). It writes a <code>.sql</code> file full of CREATE TABLE and INSERT statements; running that file again restores the data. In MySQL Workbench the same thing is in <b>Server › Data Export</b> (backup) and <b>Server › Data Import</b> (restore). The shopline_mysql.sql file from the Setup tab is exactly this kind of file. Big companies use tools that copy the data files directly (MySQL Enterprise Backup, Percona XtraBackup) because they are much faster on large databases.</p>
@@ -303,7 +303,7 @@ WHERE load_id NOT IN (
           { q: 'Why is a table copy on the same server not a real backup?', o: ['If the server or disk fails, the copy is lost with it', 'Copies cannot be read', 'Copies are always empty', 'MySQL deletes copies every night'], a: 0, e: 'A backup must be kept somewhere else.' }
         ]
     },
-    'sql-index': {
+    'sqleng-index': {
       body: `<p>Without help, a filter like <code>WHERE city = 'Balti'</code> makes the database read <b>every row</b> of the table and check each one. That is called a <b>full table scan</b>. On 12 rows nobody notices; on 50 million rows it takes minutes.</p>
 <p>An <b>index</b> works like the index at the back of a book. Instead of reading every page to find "GDPR", you look it up in the sorted index, which tells you the page numbers. A database index is a separate, <b>sorted copy of one or more columns</b>, each value with a pointer to its rows. Because it is sorted, the database can jump straight to 'Balti' instead of reading everything.</p>
 <p><b>What indexes speed up:</b> filters in WHERE (<code>=</code>, <code>&gt;</code>, <code>BETWEEN</code>, <code>LIKE 'Bal%'</code>), sorting with ORDER BY, and matching tables in a JOIN. A primary key always gets an index automatically.</p>
@@ -321,7 +321,7 @@ WHERE load_id NOT IN (
           { q: 'Which filter can use an index on order_date?', o: ["WHERE order_date >= '2026-10-01' AND order_date < '2026-11-01'", 'WHERE MONTH(order_date) = 10', "WHERE order_date LIKE '%-10-%'", 'None of them'], a: 0, e: 'A plain range on the column lets the database jump into the sorted index.' }
         ]
     },
-    'sql-explain': {
+    'sqleng-explain': {
       body: `<p>When a query is slow, guessing does not help. <code>EXPLAIN</code> in front of a SELECT asks the database for its <b>plan</b>: which tables it reads, in what order, whether it uses an index, and roughly how many rows it expects to touch. It does <b>not</b> run the query, so it is safe on production.</p>
 <p><b>What to look at in MySQL's EXPLAIN:</b></p>
 <ul><li><b>type:</b> how a table is read. <code>ALL</code> = full table scan (every row), the warning sign on a big table. <code>range</code>, <code>ref</code>, <code>eq_ref</code>, <code>const</code> = an index is used, from good to best.</li>
@@ -344,7 +344,7 @@ WHERE load_id NOT IN (
           { q: 'Which filter can use an index on order_date?', o: ["order_date >= '2026-01-01' AND order_date < '2027-01-01'", 'YEAR(order_date) = 2026', "DATE_FORMAT(order_date, '%Y') = '2026'", "order_date LIKE '%2026'"], a: 0, e: 'Keep the column bare; compare it with a range.' }
         ]
     },
-    'sql-constraints': {
+    'sqleng-constraints': {
       body: `<p>A <b>constraint</b> is a rule written into the table itself. The database checks it on every INSERT and UPDATE, and <b>refuses</b> any row that breaks it, with an error. Nobody has to remember the rule: the table protects itself.</p>
 <p><b>Why it is needed:</b> the <a href="#datathink-theory-11">data issues from Data thinking</a> (duplicates, missing values, impossible values, orders pointing to customers that do not exist) are far cheaper to stop at the door than to find and clean months later in a report. A constraint turns "please always fill the email" into "a row without an email cannot exist".</p>
 <p><b>The types, in two groups</b> (each group has its own lesson next):</p>
@@ -364,7 +364,7 @@ WHERE load_id NOT IN (
           { q: 'Why give a constraint a name with CONSTRAINT chk_amount?', o: ['Errors are easier to read and the rule is easy to remove later', 'Named rules run faster', 'MySQL requires a name', 'So users can see it in reports'], a: 0, e: 'Without a name the database invents one.' }
         ]
     },
-    'sql-cons-keys': {
+    'sqleng-cons-keys': {
       body: `<p>These rules make sure every row is <b>there</b> and can be <b>told apart</b> from all the others.</p>
 <ul><li><b>NOT NULL:</b> the cell must have a value. Use it for anything the row cannot exist without: order_id, order_date, amount. Leave it off for things that are truly optional, such as a second phone number.</li>
 <li><b>PRIMARY KEY:</b> the one column (or set of columns) that identifies each row. It is automatically <b>unique and NOT NULL</b>, and a table has <b>only one</b>. A <b>composite</b> primary key uses several columns: in order_items, <code>PRIMARY KEY (order_id, product_id)</code> means the same product can appear only once per order.</li>
@@ -384,7 +384,7 @@ WHERE load_id NOT IN (
           { q: 'Which index allows duplicate values?', o: ['A regular index made with CREATE INDEX', 'A unique index', 'The primary key index', 'None'], a: 0, e: 'A regular index is only for speed, not a rule.' }
         ]
     },
-    'sql-cons-check': {
+    'sqleng-cons-check': {
       body: `<p>These rules look at the <b>value</b> in a cell: is it allowed, what if it is missing, and does it point to something real?</p>
 <ul><li><b>CHECK:</b> a condition every row must meet. <code>CHECK (amount &gt;= 0)</code>, <code class="codeblock sql-hl">CHECK (status IN ('New', 'Delivered', 'Returned', 'Cancelled'))</code> <code>CHECK (discount_pct BETWEEN 0 AND 100)</code>, or across columns: <code>CHECK (delivery_date &gt;= order_date)</code>. A row is refused only if the condition is <b>false</b>; if it is NULL (unknown) the row passes, so add NOT NULL when the value is required. MySQL ignored CHECK completely before version 8.0.16, so old tables may contain values that look "impossible".</li>
 <li><b>DEFAULT:</b> the value used when an INSERT does not mention the column: <code>status DEFAULT 'New'</code>, <code>qty DEFAULT 1</code>, <code class="codeblock sql-hl">created_at DATETIME DEFAULT CURRENT_TIMESTAMP</code> It never refuses a row; it fills the gap. An explicit NULL in the INSERT is <b>not</b> replaced by the default.</li>
@@ -402,7 +402,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'With ON DELETE CASCADE, deleting a customer…', o: ['Also deletes all of their orders', 'Is refused while orders exist', 'Sets their orders\' customer_id to NULL', 'Does nothing to orders'], a: 0, e: 'CASCADE carries the delete down to the child rows.' }
         ]
     },
-    'sql-alterview': {
+    'sqleng-alterview': {
       body: `<p>A view holds a <b>query, not data</b>, so changing it never loses rows. You still have three ways to do it, and they are not equal.</p>
 <ul><li><b>CREATE OR REPLACE VIEW</b>: one command; if the view exists it is replaced, if not it is created. The view is never missing, and permissions on it are kept.</li>
 <li><b>ALTER VIEW</b>: the same result for an existing view, written as a change.</li>
@@ -417,7 +417,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'Which change to a view is usually safe for dashboards that read it?', o: ['Adding a new column at the end', 'Renaming a column', 'Removing a column', 'Renaming the view'], a: 0, e: 'Readers that use the old columns keep working.' }
         ]
     },
-    'sql-set': {
+    'sqleng-set': {
       body: `<p>You have already met <code>SET</code> in UPDATE. The same word does three different jobs in SQL, and it helps to tell them apart.</p>
 <p><b>1. SET in UPDATE: new values for columns.</b> <code class="codeblock sql-hl">UPDATE orders SET status = 'Delivered', amount = amount * 0.9 WHERE order_id = 1008;</code> Several columns are separated by commas. The value can be a fixed value, a calculation from the same row, or NULL. Without WHERE, every row changes.</p>
 <p><b>2. SET for variables: store a value to use later.</b> <code>SET @month_start = '2026-10-01';</code> creates a <b>user variable</b> in MySQL that lives until you disconnect. Several at once: <code>SET @a = 1, @b = 2;</code>. You can also fill one from a query: <code class="codeblock sql-hl">SELECT MAX(order_date) INTO @last_day FROM orders;</code> or <code class="codeblock sql-hl">SET @last_day = (SELECT MAX(order_date) FROM orders);</code> Inside procedures, <code>SET</code> fills local variables created with DECLARE. The next lesson, Parameters, builds on this.</p>
@@ -436,7 +436,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'Who may run SET GLOBAL …?', o: ['Administrators: it changes the whole server', 'Any user, for their own connection', 'Only analysts', 'Nobody'], a: 0, e: 'SET without GLOBAL changes only your own connection.' }
         ]
     },
-    'sql-proc': {
+    'sqleng-proc': {
       body: `<p>A <b>procedure</b> is a set of SQL steps with a <b>name</b>, run with one command, like a recipe or an Excel macro. Instead of running "delete the old report, insert fresh numbers, write a log line" by hand every morning, you put the three steps in one procedure.</p>
 <p>In SQL, procedures are almost always saved in the database, so people also call them <b>stored procedures</b>: it is the same object. This lesson covers <b>what you write inside</b> a procedure; the next one covers <b>saving, running and managing</b> it.</p>
 <p><b>The building blocks</b> (MySQL):</p>
@@ -455,7 +455,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'Why wrap DELETE and INSERT in a transaction?', o: ['So both succeed or neither does, and the report is never left empty', 'To make the procedure shorter', 'To hide it from others', 'To schedule it'], a: 0, e: 'If the INSERT fails, ROLLBACK brings back the deleted rows.' }
         ]
     },
-    'sql-sproc': {
+    'sqleng-sproc': {
       body: `<p>The previous lesson showed what goes inside a procedure. Here is its life in the database.</p>
 <p><b>1. Save it:</b> <code>CREATE PROCEDURE</code> stores the procedure inside a schema, next to the tables. In MySQL Workbench it appears in the schema's <b>Stored Procedures</b> folder. Because the body contains many <code>;</code>, MySQL needs a temporary end marker while you create it: <code>DELIMITER //</code> before and <code>DELIMITER ;</code> after. Without it, MySQL thinks the first <code>;</code> ends the whole command.</p>
 <p><b>2. Run it:</b> <code>CALL refresh_city_report('2026-10');</code>. You can call it by hand, from a script, or from a job on a schedule (next lesson).</p>
@@ -472,7 +472,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'A colleague should refresh the report but must not delete orders by hand. Give them…', o: ['EXECUTE permission on the procedure only', 'Full rights on the orders table', 'Your password', 'A copy of the database'], a: 0, e: 'Running the procedure does not need rights to change the tables directly. Never share passwords.' }
         ]
     },
-    'sql-alterproc': {
+    'sqleng-alterproc': {
       body: `<p>Procedures change when the business rules change: a new filter, an extra log column, a bug fix. Unlike a table, a procedure holds <b>no data</b>, only code, so the question is not "will I lose rows?" but "will anything that calls it fail while I change it?".</p>
 <p><b>MySQL:</b> <code>ALTER PROCEDURE</code> exists but changes only its <b>characteristics</b> (the comment, who it runs as), <b>not its steps</b>. To change the steps you <b>replace</b> it: <code>DROP PROCEDURE IF EXISTS …</code> then <code>CREATE PROCEDURE …</code> with the new code.</p>
 
@@ -489,7 +489,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'Why deploy a new procedure version at a quiet time?', o: ['Between DROP and CREATE it is missing, so a job calling it would fail', 'Procedures run faster at night', 'MySQL refuses changes in the day', 'To save disk space'], a: 0, e: 'Choose a moment when no job or user calls it.' }
         ]
     },
-    'sql-execcall': {
+    'sqleng-execcall': {
       body: `<p>Once a procedure is saved, you run it with one command: <b>CALL</b>.</p>
 <p><b>Inputs:</b> <code>CALL refresh_city_report('2026-10');</code> gives the values in the order of the parameters, so check the order in <code>SHOW CREATE PROCEDURE</code>.</p>
 <p><b>Getting a value back (OUT parameters):</b> a procedure can return a number, for example how many rows it wrote. MySQL: <code class="codeblock sql-hl">CALL count_city_orders('Balti', @n); SELECT @n;</code> (the variable is created by SET, from the SET lesson).</p>
@@ -504,7 +504,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'Why is PREPARE … EXECUTE … USING safer than gluing typed text into the SQL?', o: ['Values are passed as parameters and never become code', 'It runs faster on Mondays', 'It deletes old procedures', 'It needs no permissions'], a: 0, e: 'Gluing typed text into SQL opens the door to injection.' }
         ]
     },
-    'sql-func': {
+    'sqleng-func': {
       body: `<p>SQL comes with functions such as ROUND, UPPER and COALESCE. You can add your <b>own</b>: a <b>user-defined function</b> takes inputs and <b>returns one value</b>, and you use it inside a SELECT, WHERE or ORDER BY just like a built-in one. Typical uses: a company rule written once, for example "price without VAT", "size band of an order", "working days between two dates".</p>
 <p><b>Function or procedure?</b></p>
 <div class="tbl-wrap"><table class="data"><thead><tr><th></th><th>Function</th><th>Procedure</th></tr></thead><tbody>
@@ -523,7 +523,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'Why can a function that reads another table be slow in a big query?', o: ['It runs once for every row', 'Functions cannot read tables', 'It locks the server', 'It runs only at night'], a: 0, e: 'A JOIN is usually better for look-ups.' }
         ]
     },
-    'sql-jobs': {
+    'sqleng-jobs': {
       body: `<p>A <b>job</b> runs SQL <b>on a schedule</b>, without anyone pressing a button: "every night at 02:00, call refresh_city_report". Usually the job calls a stored procedure, so the steps live in the procedure and the timing lives in the job.</p>
 <p><b>Where jobs live:</b></p>
 <ul><li><b>MySQL: events.</b> <code class="codeblock sql-hl">CREATE EVENT … ON SCHEDULE EVERY 1 DAY STARTS '2026-12-01 02:00:00' DO CALL …</code> Events run only when the <b>event scheduler</b> is switched on (<code>SET GLOBAL event_scheduler = ON;</code>, done by an administrator). For a single run use <code>ON SCHEDULE AT '2026-12-01 02:00:00'</code>.</li>
@@ -540,7 +540,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'The job log says OK, but rows_written is 0. This means…', o: ['It ran, but found no data: check whether the source data arrived', 'Everything is fine', 'The job is disabled', 'The procedure was deleted'], a: 0, e: 'A silent problem: OK status, empty result.' }
         ]
     },
-    'sql-grant': {
+    'sqleng-grant': {
       body: `<p>Every connection to a database server logs in as a <b>user</b>, and the user's <b>privileges</b> decide what it may do. Administrators manage them with three commands.</p>
 <ul><li><b>CREATE USER</b> makes an account: <code>CREATE USER 'ana'@'%' IDENTIFIED BY '…';</code>. The part after @ is where the person may connect from (<code>'%'</code> = anywhere, <code>'localhost'</code> = only from the server itself, or a company network range).</li>
 <li><b>GRANT</b> gives privileges on a level: the whole server (<code>*.*</code>), one database (<code>shopline.*</code>), one table, even single columns. <code>GRANT SELECT ON shopline.* TO 'ana'@'%';</code> = read-only on Hristalic Corporation.</li>
@@ -556,7 +556,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'Why use roles instead of granting privileges to each user?', o: ['Rules are changed once on the role, not on every user', 'Roles make queries faster', 'Users cannot have privileges', 'Roles store data'], a: 0, e: 'Easier to manage and to review.' }
         ]
     },
-    'sql-inject': {
+    'sqleng-inject': {
       body: `<p>Websites and apps build SQL from what people type: a login form, a search box, an order number in the address bar. A careless program simply <b>glues</b> the typed text into its SQL:</p>
 <p><code class="codeblock sql-hl">sql = "SELECT * FROM orders WHERE order_id = " + typed_text</code></p>
 <p>If someone types <code>1007</code>, the query is fine. But the program does not check what was typed, so an attacker can type <b>SQL instead of a value</b>. The text stops being data and becomes part of the code. This is <b>SQL injection</b>, one of the oldest and still most common attacks on websites.</p>
@@ -576,7 +576,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'A website that only shows products logs in with an account that can only read the products table. Why?', o: ['Even a successful attack cannot change or delete data', 'It makes pages load faster', 'It is required by SQL', 'So the products are sorted'], a: 0, e: 'Least privilege limits the damage.' }
         ]
     },
-    'sql-inj-1eq1': {
+    'sqleng-inj-1eq1': {
       body: `<p>From the <a href="#sql-theory-72">1=1 and 1=0 lesson</a> you know that <code>1=1</code> is <b>always true</b>. Combined with OR, it makes the whole condition true for every row, because "anything OR true" is true.</p>
 <p><b>The attack.</b> A page shows one customer's orders, using a number from the address bar:</p>
 <p><code class="codeblock sql-hl">sql = "SELECT * FROM orders WHERE customer_id = " + typed_id</code></p>
@@ -593,7 +593,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'With a parameter, WHERE customer_id = ? and typed text 105 OR 1=1…', o: ['Finds no rows: the whole text is treated as one value', 'Returns every row', 'Deletes the table', 'Returns customer 105 only'], a: 0, e: 'The value is never read as SQL.' }
         ]
     },
-    'sql-inj-or': {
+    'sqleng-inj-or': {
       body: `<p>A login form has two boxes, user name and password. A careless program checks them like this:</p>
 <p><code class="codeblock sql-hl">sql = 'SELECT * FROM users WHERE name = "' + typed_name + '" AND pass = "' + typed_pass + '"'</code></p>
 <p>If a row comes back, the person is let in. The attacker types <code>" or ""="</code> into <b>both</b> boxes. The program builds:</p>
@@ -610,7 +610,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'How should a login check passwords?', o: ['With parameters, comparing a stored hash, not the plain password', 'By gluing the password into SQL', 'By storing passwords in plain text', 'By asking the user twice'], a: 0, e: 'A hash cannot be turned back into the password.' }
         ]
     },
-    'sql-inj-batch': {
+    'sqleng-inj-batch': {
       body: `<p>A <b>batch</b> is several SQL statements sent together, separated by semicolons. You use batches yourself in Workbench, and many tools allow them.</p>
 <p><b>The attack.</b> The page that shows one order glues the typed number into its SQL. The attacker types:</p>
 <p><code>105; DROP TABLE suppliers</code></p>
@@ -631,7 +631,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'The website account cannot DROP tables. An attacker sends ; DROP TABLE orders. What happens?', o: ['The DROP fails: the account has no right to do it', 'The table is deleted anyway', 'The whole server stops', 'The account becomes an administrator'], a: 0, e: 'Least privilege limits what any attack can do.' }
         ]
     },
-    'sql-prepared': {
+    'sqleng-prepared': {
       body: `<p>Applications usually prepare statements through their programming language, but MySQL also lets you do it <b>in SQL</b>. Seeing it there makes clear what happens behind every safe app. It builds on <a href="#sql-theory-90">Parameters</a> and the injection lessons before this one.</p>
 <p><b>MySQL, three commands:</b></p>
 <ul><li><code>PREPARE name FROM 'SQL with ? placeholders';</code> reads and checks the command once and gives it a name.</li>
@@ -650,7 +650,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'EXECUTE login USING @name with @name = \' OR \'\'=\' returns…', o: ['No rows: the text is compared as a name', 'Every user', 'An error that deletes the table', 'The administrator only'], a: 0, e: 'The command was fixed at PREPARE; the text is only data.' }
         ]
     },
-    'sql-trigger': {
+    'sqleng-trigger': {
       body: `<p>A <b>trigger</b> is SQL attached to a table that the database runs <b>automatically</b> every time a row is inserted, updated or deleted. Nobody calls it; the change itself sets it off.</p>
 <p><b>The parts:</b></p>
 <ul><li><b>When:</b> <code>BEFORE</code> (can still change or refuse the new values) or <code>AFTER</code> (the change is done; good for logging).</li>
@@ -666,7 +666,7 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
           { q: 'Why do teams use triggers sparingly?', o: ['The logic is hidden and slows bulk changes', 'They are not real SQL', 'They delete data', 'They only work in Excel'], a: 0, e: 'Document them and keep them short.' }
         ]
     },
-    'sql-json': {
+    'sqleng-json': {
       body: `<p><b>JSON</b> (JavaScript Object Notation) is the text format web apps and APIs use to send data: <code class="codeblock sql-hl">{"color": "black", "sizes": ["S", "M"], "warranty_months": 24}</code> Curly brackets hold named values, square brackets hold lists. Modern databases can store JSON in a column and query inside it.</p>
 <p><b>When it fits:</b> attributes that differ from product to product (a phone has storage, a jacket has sizes), raw events from an app, or answers from an API you load as they are. <b>When it does not:</b> values you filter, join or total all the time belong in normal columns, where types, constraints and indexes work.</p>
 <p><b>Reading JSON (MySQL):</b></p>
@@ -685,57 +685,57 @@ Because of foreign keys, tables must be loaded <b>parents first</b> (customers a
     }
   },
   examples: {
-    'sql-create': { code: `CREATE TABLE city_targets (\n  city       VARCHAR(50),\n  target_eur DECIMAL(10,2),\n  month      DATE\n);\n-- the new table is empty, so look at its columns:\nDESCRIBE city_targets;`,
+    'sqleng-create': { code: `CREATE TABLE city_targets (\n  city       VARCHAR(50),\n  target_eur DECIMAL(10,2),\n  month      DATE\n);\n-- the new table is empty, so look at its columns:\nDESCRIBE city_targets;`,
     why: `<p>The new table has no rows yet, so we look at its structure: <b>3 rows = 3 columns</b>, in the order we wrote them, each with the type we chose. Null = YES everywhere: no rules were added, so any cell may stay empty (rules like NOT NULL are in SQL for engineering).</p>` },
-    'sql-insert': { code: `INSERT INTO products (product_id, name, category, price)\nVALUES ('P99', 'Reading lamp', 'Home', 35.50);\n\nSELECT * FROM products;`,
+    'sqleng-insert': { code: `INSERT INTO products (product_id, name, category, price)\nVALUES ('P99', 'Reading lamp', 'Home', 35.50);\n\nSELECT * FROM products;`,
     why: `<p>The table had 14 products; now it shows <b>15 rows</b>. The new row, P99 Reading lamp, appears at the end with exactly the values we gave, matched to the columns in the order we listed them.</p><p>The price shows as 35.5: it is stored as a number, and a number has no trailing zero. Text values ('P99', 'Home') needed quotes; the number did not.</p>` },
-    'sql-update': { code: `UPDATE products\nSET price = price * 1.10       -- +10%\nWHERE category = 'Electronics';\n\nSELECT * FROM products;`,
+    'sqleng-update': { code: `UPDATE products\nSET price = price * 1.10       -- +10%\nWHERE category = 'Electronics';\n\nSELECT * FROM products;`,
     why: `<p>Only the <b>6 Electronics rows</b> changed: headphones 80 → 88, speaker 60 → 66, smart watch 260 → 286, phone case 20 → 22, tablet 310 → 341, fitness tracker 260 → 286. <code>price * 1.10</code> takes the old price and adds 10%.</p><p>Home and Fashion products kept their prices because <code>WHERE</code> limited the change. Without the WHERE, all 14 prices would have gone up.</p>` },
-    'sql-delete': { code: `DELETE FROM orders\nWHERE status = 'Returned';\n\nSELECT order_id, status FROM orders;`,
+    'sqleng-delete': { code: `DELETE FROM orders\nWHERE status = 'Returned';\n\nSELECT order_id, status FROM orders;`,
     why: `<p><b>10 rows</b> are left out of 12. Orders 1003 and 1009, the two Returned orders, are gone. Order 1005 (Cancelled) is still there, because the WHERE matched only 'Returned'.</p><p>On a real server these rows would now be lost unless you were inside a transaction and ran ROLLBACK.</p>` },
-    'sql-truncate': { code: `CREATE TABLE load_log (id INTEGER PRIMARY KEY AUTOINCREMENT, file TEXT);\nINSERT INTO load_log (file) VALUES ('orders_01.csv'), ('orders_02.csv'), ('orders_03.csv');\n\nDELETE FROM load_log;                                  -- empty the table\nINSERT INTO load_log (file) VALUES ('orders_04.csv');  -- one new row\n\nSELECT * FROM load_log;`,
+    'sqleng-truncate': { code: `CREATE TABLE load_log (id INTEGER PRIMARY KEY AUTOINCREMENT, file TEXT);\nINSERT INTO load_log (file) VALUES ('orders_01.csv'), ('orders_02.csv'), ('orders_03.csv');\n\nDELETE FROM load_log;                                  -- empty the table\nINSERT INTO load_log (file) VALUES ('orders_04.csv');  -- one new row\n\nSELECT * FROM load_log;`,
     why: `<p>The table was emptied and one new row added, but its id is <b>4</b>, not 1: DELETE removes rows but the automatic numbering <b>continues</b> where it was.</p><p>In MySQL, <code>TRUNCATE TABLE load_log</code> instead of the DELETE would restart the numbering, and the new row would get id <b>1</b>. That matters when other tables or reports refer to those ids.</p>` },
-    'sql-index': { code: `CREATE INDEX idx_orders_date ON orders (order_date);\n\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE order_date >= '2026-10-20';`,
+    'sqleng-index': { code: `CREATE INDEX idx_orders_date ON orders (order_date);\n\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE order_date >= '2026-10-20';`,
     why: `<p>EXPLAIN QUERY PLAN does not return the orders; it shows <b>how</b> the database will find them. <code>SEARCH orders USING INDEX idx_orders_date (order_date&gt;?)</code> means it jumps into the sorted index at 2026-10-20 and reads only the later dates.</p><p>Without the index the plan would say <code>SCAN orders</code>: read all rows and check each one. On 12 rows you cannot feel the difference; on 12 million you can.</p>` },
-    'sql-insertsel': { code: `-- Archive: copy the first half of October into a new table\nCREATE TABLE orders_archive AS\nSELECT * FROM orders\nWHERE order_date < '2026-10-15';\n\nSELECT order_id, order_date, amount FROM orders_archive;`,
+    'sqleng-insertsel': { code: `-- Archive: copy the first half of October into a new table\nCREATE TABLE orders_archive AS\nSELECT * FROM orders\nWHERE order_date < '2026-10-15';\n\nSELECT order_id, order_date, amount FROM orders_archive;`,
     why: `<p>CREATE TABLE … AS made a new table and filled it with the <b>6 orders</b> dated before 15 October (1001 to 1006). Order 1007 is dated exactly 15 October, so <code>&lt;</code> left it out.</p><p>The next steps of a real archive: compare the count (6) with a SELECT COUNT(*) on orders with the same WHERE, and only then delete those rows from orders.</p>` },
-    'sql-deletepart': { code: `-- Remove the order lines of cancelled orders\nDELETE FROM order_items\nWHERE order_id IN (SELECT order_id FROM orders WHERE status = 'Cancelled');\n\nSELECT COUNT(*) AS lines_left FROM order_items;`,
+    'sqleng-deletepart': { code: `-- Remove the order lines of cancelled orders\nDELETE FROM order_items\nWHERE order_id IN (SELECT order_id FROM orders WHERE status = 'Cancelled');\n\nSELECT COUNT(*) AS lines_left FROM order_items;`,
     why: `<p>Only one order is Cancelled: 1005, with one line (a wool scarf, €45). The subquery returned the list (1005), so exactly <b>1 of 19</b> lines was deleted and <b>18 remain</b>.</p><p>The order_items table has no status column; the decision came from the orders table. Run the subquery on its own first to see which order numbers it returns.</p>` },
-    'sql-backup': { code: `-- before an UPDATE: copy, then compare the copy with the original\nCREATE TABLE orders_bk_20261128 AS SELECT * FROM orders;\n\nSELECT 'orders' AS tbl, COUNT(*) AS row_count, SUM(amount) AS total FROM orders\nUNION ALL\nSELECT 'orders_bk_20261128', COUNT(*), SUM(amount) FROM orders_bk_20261128;`, why: 'Same number of rows and the same total: the copy is complete, so the change can start. If anything goes wrong, the rows come back from the copy.' },
-    'sql-constraints': { code: `CREATE TABLE city_targets (\n  city   TEXT NOT NULL UNIQUE,\n  target REAL NOT NULL CONSTRAINT chk_target CHECK (target > 0)\n);\nINSERT INTO city_targets VALUES ('Chisinau', 900), ('Balti', 500), ('Cahul', 400), ('Orhei', 450);\n\n-- SQLite: read the rules of a table (MySQL: SHOW CREATE TABLE city_targets;)\nSELECT sql FROM sqlite_master WHERE name = 'city_targets';`, why: 'Reading the CREATE statement tells you what the data guarantees: every city appears once and every target is a positive number, so you do not need to check those yourself.' },
-    'sql-cons-keys': { code: `CREATE TABLE basket (\n  order_id   INTEGER NOT NULL,\n  product_id TEXT    NOT NULL,\n  qty        INTEGER NOT NULL,\n  PRIMARY KEY (order_id, product_id)\n);\nINSERT INTO basket SELECT order_id, product_id, qty FROM order_items;\n-- INSERT INTO basket VALUES (1001, 'P03', 1);   -- refused: this pair exists\n\nSELECT order_id, COUNT(*) AS products, SUM(qty) AS items\nFROM basket\nGROUP BY order_id\nHAVING COUNT(*) > 1;`, why: 'The composite key allows many products per order and many orders per product, but never the same product twice in one order.' },
-    'sql-cons-check': { code: `CREATE TABLE promo_rules (\n  code         TEXT PRIMARY KEY,\n  discount_pct INTEGER NOT NULL CHECK (discount_pct BETWEEN 1 AND 50),\n  valid_from   TEXT NOT NULL,\n  valid_to     TEXT NOT NULL,\n  active       INTEGER DEFAULT 1,\n  CHECK (valid_to >= valid_from)\n);\nINSERT INTO promo_rules (code, discount_pct, valid_from, valid_to) VALUES\n  ('BF2026', 30, '2026-11-20', '2026-11-30'),\n  ('WELCOME', 10, '2026-01-01', '2026-12-31');\n-- INSERT INTO promo_rules (code, discount_pct, valid_from, valid_to)\n--   VALUES ('OOPS', 90, '2026-12-01', '2026-11-01');   -- refused twice over\n\nSELECT * FROM promo_rules;`, why: 'A 90% discount or a promotion that ends before it starts can never be saved, so reports built on this table never have to deal with them.' },
-    'sql-inject': { code: `-- The same typed text, used two ways\nSELECT 'glued into SQL' AS how, COUNT(*) AS rows_returned\nFROM orders WHERE order_id = 1007 OR 1=1          -- the text became a condition\nUNION ALL\nSELECT 'sent as a value', COUNT(*)\nFROM orders WHERE CAST(order_id AS TEXT) = '1007 OR 1=1';   -- what a parameter does`, why: 'Glued into the SQL, the text returns all 12 orders. Sent as a value, it returns 0, because no order_id equals the text "1007 OR 1=1".' },
-    'sql-inj-1eq1': { code: `-- "My orders" page for customer C04, attacked with OR 1=1\nSELECT customer_id, COUNT(*) AS orders, SUM(amount) AS total\nFROM orders\nWHERE customer_id = 'C04' OR 1=1\nGROUP BY customer_id;`, why: 'The page was meant to show one customer. With OR 1=1 it shows every customer, which is a data breach.' },
-    'sql-inj-or': { code: `CREATE TABLE app_users (name TEXT, pass TEXT, role TEXT);\nINSERT INTO app_users VALUES ('admin', 'k8#Lq2!x', 'administrator'), ('ana.rotaru', 'S0lar-77', 'sales');\n\n-- name typed: admin' --     (the rest of the line is now a comment)\nSELECT name, role FROM app_users WHERE name = 'admin' --' AND pass = 'anything'\n;`, why: 'The comment cuts off the password check, so knowing only the user name is enough to log in.' },
-    'sql-inj-batch': { code: `CREATE TABLE prices (product_id TEXT, price REAL);\nINSERT INTO prices SELECT product_id, price FROM products;\n\n-- typed: 105; UPDATE prices SET price = 1\nSELECT * FROM orders WHERE order_id = 105; UPDATE prices SET price = 1;\n\nSELECT COUNT(*) AS products_now_costing_1 FROM prices WHERE price = 1;`, why: 'The second statement quietly changed every price. A DROP is loud; an UPDATE like this can go unnoticed for days.' },
-    'sql-prepared': { code: `-- The search box: the typed text arrives as a value, as with a ? placeholder\nWITH typed AS (SELECT 'Balti'' OR ''1''=''1' AS city_box)\nSELECT 'as a value' AS how, COUNT(*) AS rows_found\nFROM orders o JOIN typed t ON 1=1\nWHERE o.city = t.city_box\nUNION ALL\n-- the same text glued into the SQL\nSELECT 'glued', COUNT(*) FROM orders WHERE city = 'Balti' OR '1'='1';`, why: 'As a value, the text finds no city with that strange name: 0 rows. Glued, it turns into an always-true condition: all 12 orders.' },
-    'sql-alter': { code: `-- A target per city: add the column, fill it, read it\nCREATE TABLE city_targets AS SELECT DISTINCT city FROM orders;\nALTER TABLE city_targets ADD COLUMN target REAL DEFAULT 400;\nUPDATE city_targets SET target = 900 WHERE city = 'Chisinau';\n\nSELECT t.city, t.target, SUM(o.amount) AS revenue\nFROM city_targets t JOIN orders o ON o.city = t.city AND o.status = 'Delivered'\nGROUP BY t.city, t.target;`, why: 'The table kept its rows while it got a new column. Every city starts with the default 400; only Chisinau needed a different value.' },
-    'sql-alterview': { code: `CREATE VIEW v_city_sales AS\nSELECT city, SUM(amount) AS revenue FROM orders WHERE status = 'Delivered' GROUP BY city;\n\n-- v2: add a column at the end, so existing reports keep working\nDROP VIEW IF EXISTS v_city_sales;\nCREATE VIEW v_city_sales AS\nSELECT city, SUM(amount) AS revenue, COUNT(*) AS orders\nFROM orders WHERE status = 'Delivered' GROUP BY city;\n\nSELECT city, revenue FROM v_city_sales ORDER BY revenue DESC;   -- the old report query`, why: 'The old report reads city and revenue only, so it still works. In MySQL you would write CREATE OR REPLACE VIEW and keep the permissions too.' },
-    'sql-set': { code: `-- Fix two things in one UPDATE: status and amount\nUPDATE orders\nSET status = 'Delivered',\n    amount = amount - 10\nWHERE order_id IN (1003, 1009) AND status = 'Returned';\n\nSELECT order_id, status, amount FROM orders WHERE order_id IN (1003, 1009);`, why: 'One SET can change several columns of the same rows; the WHERE keeps the change to exactly the rows meant.' },
-    'sql-alterproc': { code: `CREATE TABLE proc_versions (proc_name TEXT, version TEXT, method TEXT, grants_reapplied TEXT);\nINSERT INTO proc_versions VALUES\n  ('refresh_city_report', 'v2', 'DROP + CREATE', 'yes'),\n  ('load_targets',        'v2', 'DROP + CREATE', 'no'),\n  ('send_alerts',         'v4', 'CREATE OR ALTER', 'not needed');\n\n-- which changes may have broken someone's access?\nSELECT proc_name, version FROM proc_versions\nWHERE method = 'DROP + CREATE' AND grants_reapplied = 'no';`, why: 'After a DROP + CREATE the permissions are gone. A simple deployment log shows which procedure needs its EXECUTE grant back.' },
-    'sql-execcall': { code: `-- What refresh_city_report('2026-10') would write, and its OUT value rows_written\nCREATE TABLE report_city (month TEXT, city TEXT, revenue REAL);\nINSERT INTO report_city\nSELECT '2026-10', city, SUM(amount) FROM orders\nWHERE status = 'Delivered' AND order_date >= '2026-10-01' AND order_date < '2026-11-01'\nGROUP BY city;\n\nSELECT COUNT(*) AS rows_written FROM report_city;`, why: 'A procedure that returns how many rows it wrote lets the job that CALLs it stop and alert when the number is 0.' },
-    'sql-trans': { code: `-- Move 1 unit of stock between two stores: both steps or neither\nCREATE TABLE stock (store TEXT, product_id TEXT, qty INTEGER);\nINSERT INTO stock VALUES ('Chisinau', 'P03', 5), ('Balti', 'P03', 1);\n\nBEGIN;\nUPDATE stock SET qty = qty - 1 WHERE store = 'Chisinau' AND product_id = 'P03';\nUPDATE stock SET qty = qty + 1 WHERE store = 'Balti'    AND product_id = 'P03';\nCOMMIT;\n\nSELECT store, qty, (SELECT SUM(qty) FROM stock) AS total_units FROM stock;`, why: 'The total stays 6. Inside one transaction the two updates are saved together, so no unit can vanish or appear twice if something fails between them.' },
-    'sql-upsert': { code: `CREATE TABLE daily_city (day TEXT, city TEXT, revenue REAL, PRIMARY KEY (day, city));\n\n-- the same load run twice (a job was restarted)\nINSERT INTO daily_city SELECT order_date, city, SUM(amount) FROM orders GROUP BY order_date, city\nON CONFLICT (day, city) DO UPDATE SET revenue = excluded.revenue;\nINSERT INTO daily_city SELECT order_date, city, SUM(amount) FROM orders GROUP BY order_date, city\nON CONFLICT (day, city) DO UPDATE SET revenue = excluded.revenue;\n\nSELECT COUNT(*) AS rows_after_two_loads, SUM(revenue) AS total FROM daily_city;`, why: 'Two runs, still 12 rows and the same total: the load is idempotent. A plain INSERT would have doubled every number.' },
-    'sql-explain': { code: `CREATE INDEX idx_items_product ON order_items (product_id);\n\nEXPLAIN QUERY PLAN\nSELECT p.name, SUM(oi.qty) AS units\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nWHERE p.category = 'Electronics'\nGROUP BY p.name;`, why: 'The plan shows the join using the new index on order_items.product_id (SEARCH … USING INDEX) instead of scanning all order lines for every product.' },
-    'sql-func': { code: `-- size_band(amount) as a function would hide this CASE behind one name\nSELECT size_band, COUNT(*) AS orders\nFROM (SELECT CASE WHEN amount >= 300 THEN 'Large'\n                  WHEN amount >= 100 THEN 'Medium'\n                  ELSE 'Small' END AS size_band\n      FROM orders) AS t\nGROUP BY size_band;`, why: 'Written once as CREATE FUNCTION size_band(amount), the same rule would be used in every report, so "Large" means the same everywhere.' },
-    'sql-grant': { code: `CREATE TABLE role_members (role TEXT, user_name TEXT);\nCREATE TABLE role_grants (role TEXT, privilege TEXT, on_object TEXT);\nINSERT INTO role_members VALUES ('analyst_read', 'ana.rotaru'), ('analyst_read', 'pavel.rusu'), ('etl_writer', 'etl_job');\nINSERT INTO role_grants VALUES ('analyst_read', 'SELECT', 'shopline.*'), ('etl_writer', 'INSERT, UPDATE', 'shopline.report_city');\n\n-- who can do what, through their role\nSELECT m.user_name, g.privilege, g.on_object\nFROM role_members m JOIN role_grants g ON g.role = m.role\nORDER BY m.user_name;`, why: 'Access is given to roles, people are given roles. Reviewing two small lists is far easier than checking every user one by one.' },
-    'sql-trigger': { code: `CREATE TABLE orders_audit (order_id INTEGER, old_status TEXT, new_status TEXT);\nCREATE TRIGGER trg_status AFTER UPDATE OF status ON orders\nWHEN NEW.status <> OLD.status\nBEGIN\n  INSERT INTO orders_audit VALUES (OLD.order_id, OLD.status, NEW.status);\nEND;\n\nUPDATE orders SET status = 'Delivered' WHERE status = 'Returned';\nSELECT * FROM orders_audit;`, why: 'Two orders changed status and both changes were recorded without anyone writing to the audit table, which is exactly what auditors want to see.' },
-    'sql-json': { code: `-- Build one JSON object per order with its product list, ready for an app\nSELECT json_object('order', o.order_id,\n                   'city', o.city,\n                   'products', json_group_array(oi.product_id)) AS order_json\nFROM orders o JOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_id IN (1001, 1002)\nGROUP BY o.order_id;`, why: 'Apps and APIs expect JSON. MySQL writes the same with JSON_OBJECT and JSON_ARRAYAGG.' },
-    'sql-catalog': { code: `SHOW CREATE TABLE orders;`, why: 'The catalog stores the exact statement the table was created with. On a real MySQL server it also lists keys, defaults and the character set: the quickest way to copy a table structure or check it before an ALTER.' },
-    'sql-drop': { code: `-- a rebuild script you can run every morning without errors\nDROP TABLE IF EXISTS report_city;\nCREATE TABLE report_city AS\nSELECT city, COUNT(*) AS orders, SUM(amount) AS revenue\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY city;\n\nSELECT * FROM report_city ORDER BY revenue DESC;`, why: 'The first run has nothing to drop, and every later run drops the previous table and builds a fresh one. Without IF EXISTS the very first run would stop with "no such table".' },
-    'sql-droptable': { code: `CREATE TABLE city_targets AS SELECT DISTINCT city, 1000 AS target_eur FROM orders;\nCREATE TABLE city_targets_bk AS SELECT * FROM city_targets;   -- backup first\nDROP TABLE city_targets;\n\n-- restore from the backup\nCREATE TABLE city_targets AS SELECT * FROM city_targets_bk;\nSELECT * FROM city_targets ORDER BY city;`,
+    'sqleng-backup': { code: `-- before an UPDATE: copy, then compare the copy with the original\nCREATE TABLE orders_bk_20261128 AS SELECT * FROM orders;\n\nSELECT 'orders' AS tbl, COUNT(*) AS row_count, SUM(amount) AS total FROM orders\nUNION ALL\nSELECT 'orders_bk_20261128', COUNT(*), SUM(amount) FROM orders_bk_20261128;`, why: 'Same number of rows and the same total: the copy is complete, so the change can start. If anything goes wrong, the rows come back from the copy.' },
+    'sqleng-constraints': { code: `CREATE TABLE city_targets (\n  city   TEXT NOT NULL UNIQUE,\n  target REAL NOT NULL CONSTRAINT chk_target CHECK (target > 0)\n);\nINSERT INTO city_targets VALUES ('Chisinau', 900), ('Balti', 500), ('Cahul', 400), ('Orhei', 450);\n\n-- SQLite: read the rules of a table (MySQL: SHOW CREATE TABLE city_targets;)\nSELECT sql FROM sqlite_master WHERE name = 'city_targets';`, why: 'Reading the CREATE statement tells you what the data guarantees: every city appears once and every target is a positive number, so you do not need to check those yourself.' },
+    'sqleng-cons-keys': { code: `CREATE TABLE basket (\n  order_id   INTEGER NOT NULL,\n  product_id TEXT    NOT NULL,\n  qty        INTEGER NOT NULL,\n  PRIMARY KEY (order_id, product_id)\n);\nINSERT INTO basket SELECT order_id, product_id, qty FROM order_items;\n-- INSERT INTO basket VALUES (1001, 'P03', 1);   -- refused: this pair exists\n\nSELECT order_id, COUNT(*) AS products, SUM(qty) AS items\nFROM basket\nGROUP BY order_id\nHAVING COUNT(*) > 1;`, why: 'The composite key allows many products per order and many orders per product, but never the same product twice in one order.' },
+    'sqleng-cons-check': { code: `CREATE TABLE promo_rules (\n  code         TEXT PRIMARY KEY,\n  discount_pct INTEGER NOT NULL CHECK (discount_pct BETWEEN 1 AND 50),\n  valid_from   TEXT NOT NULL,\n  valid_to     TEXT NOT NULL,\n  active       INTEGER DEFAULT 1,\n  CHECK (valid_to >= valid_from)\n);\nINSERT INTO promo_rules (code, discount_pct, valid_from, valid_to) VALUES\n  ('BF2026', 30, '2026-11-20', '2026-11-30'),\n  ('WELCOME', 10, '2026-01-01', '2026-12-31');\n-- INSERT INTO promo_rules (code, discount_pct, valid_from, valid_to)\n--   VALUES ('OOPS', 90, '2026-12-01', '2026-11-01');   -- refused twice over\n\nSELECT * FROM promo_rules;`, why: 'A 90% discount or a promotion that ends before it starts can never be saved, so reports built on this table never have to deal with them.' },
+    'sqleng-inject': { code: `-- The same typed text, used two ways\nSELECT 'glued into SQL' AS how, COUNT(*) AS rows_returned\nFROM orders WHERE order_id = 1007 OR 1=1          -- the text became a condition\nUNION ALL\nSELECT 'sent as a value', COUNT(*)\nFROM orders WHERE CAST(order_id AS TEXT) = '1007 OR 1=1';   -- what a parameter does`, why: 'Glued into the SQL, the text returns all 12 orders. Sent as a value, it returns 0, because no order_id equals the text "1007 OR 1=1".' },
+    'sqleng-inj-1eq1': { code: `-- "My orders" page for customer C04, attacked with OR 1=1\nSELECT customer_id, COUNT(*) AS orders, SUM(amount) AS total\nFROM orders\nWHERE customer_id = 'C04' OR 1=1\nGROUP BY customer_id;`, why: 'The page was meant to show one customer. With OR 1=1 it shows every customer, which is a data breach.' },
+    'sqleng-inj-or': { code: `CREATE TABLE app_users (name TEXT, pass TEXT, role TEXT);\nINSERT INTO app_users VALUES ('admin', 'k8#Lq2!x', 'administrator'), ('ana.rotaru', 'S0lar-77', 'sales');\n\n-- name typed: admin' --     (the rest of the line is now a comment)\nSELECT name, role FROM app_users WHERE name = 'admin' --' AND pass = 'anything'\n;`, why: 'The comment cuts off the password check, so knowing only the user name is enough to log in.' },
+    'sqleng-inj-batch': { code: `CREATE TABLE prices (product_id TEXT, price REAL);\nINSERT INTO prices SELECT product_id, price FROM products;\n\n-- typed: 105; UPDATE prices SET price = 1\nSELECT * FROM orders WHERE order_id = 105; UPDATE prices SET price = 1;\n\nSELECT COUNT(*) AS products_now_costing_1 FROM prices WHERE price = 1;`, why: 'The second statement quietly changed every price. A DROP is loud; an UPDATE like this can go unnoticed for days.' },
+    'sqleng-prepared': { code: `-- The search box: the typed text arrives as a value, as with a ? placeholder\nWITH typed AS (SELECT 'Balti'' OR ''1''=''1' AS city_box)\nSELECT 'as a value' AS how, COUNT(*) AS rows_found\nFROM orders o JOIN typed t ON 1=1\nWHERE o.city = t.city_box\nUNION ALL\n-- the same text glued into the SQL\nSELECT 'glued', COUNT(*) FROM orders WHERE city = 'Balti' OR '1'='1';`, why: 'As a value, the text finds no city with that strange name: 0 rows. Glued, it turns into an always-true condition: all 12 orders.' },
+    'sqleng-alter': { code: `-- A target per city: add the column, fill it, read it\nCREATE TABLE city_targets AS SELECT DISTINCT city FROM orders;\nALTER TABLE city_targets ADD COLUMN target REAL DEFAULT 400;\nUPDATE city_targets SET target = 900 WHERE city = 'Chisinau';\n\nSELECT t.city, t.target, SUM(o.amount) AS revenue\nFROM city_targets t JOIN orders o ON o.city = t.city AND o.status = 'Delivered'\nGROUP BY t.city, t.target;`, why: 'The table kept its rows while it got a new column. Every city starts with the default 400; only Chisinau needed a different value.' },
+    'sqleng-alterview': { code: `CREATE VIEW v_city_sales AS\nSELECT city, SUM(amount) AS revenue FROM orders WHERE status = 'Delivered' GROUP BY city;\n\n-- v2: add a column at the end, so existing reports keep working\nDROP VIEW IF EXISTS v_city_sales;\nCREATE VIEW v_city_sales AS\nSELECT city, SUM(amount) AS revenue, COUNT(*) AS orders\nFROM orders WHERE status = 'Delivered' GROUP BY city;\n\nSELECT city, revenue FROM v_city_sales ORDER BY revenue DESC;   -- the old report query`, why: 'The old report reads city and revenue only, so it still works. In MySQL you would write CREATE OR REPLACE VIEW and keep the permissions too.' },
+    'sqleng-set': { code: `-- Fix two things in one UPDATE: status and amount\nUPDATE orders\nSET status = 'Delivered',\n    amount = amount - 10\nWHERE order_id IN (1003, 1009) AND status = 'Returned';\n\nSELECT order_id, status, amount FROM orders WHERE order_id IN (1003, 1009);`, why: 'One SET can change several columns of the same rows; the WHERE keeps the change to exactly the rows meant.' },
+    'sqleng-alterproc': { code: `CREATE TABLE proc_versions (proc_name TEXT, version TEXT, method TEXT, grants_reapplied TEXT);\nINSERT INTO proc_versions VALUES\n  ('refresh_city_report', 'v2', 'DROP + CREATE', 'yes'),\n  ('load_targets',        'v2', 'DROP + CREATE', 'no'),\n  ('send_alerts',         'v4', 'CREATE OR ALTER', 'not needed');\n\n-- which changes may have broken someone's access?\nSELECT proc_name, version FROM proc_versions\nWHERE method = 'DROP + CREATE' AND grants_reapplied = 'no';`, why: 'After a DROP + CREATE the permissions are gone. A simple deployment log shows which procedure needs its EXECUTE grant back.' },
+    'sqleng-execcall': { code: `-- What refresh_city_report('2026-10') would write, and its OUT value rows_written\nCREATE TABLE report_city (month TEXT, city TEXT, revenue REAL);\nINSERT INTO report_city\nSELECT '2026-10', city, SUM(amount) FROM orders\nWHERE status = 'Delivered' AND order_date >= '2026-10-01' AND order_date < '2026-11-01'\nGROUP BY city;\n\nSELECT COUNT(*) AS rows_written FROM report_city;`, why: 'A procedure that returns how many rows it wrote lets the job that CALLs it stop and alert when the number is 0.' },
+    'sqleng-trans': { code: `-- Move 1 unit of stock between two stores: both steps or neither\nCREATE TABLE stock (store TEXT, product_id TEXT, qty INTEGER);\nINSERT INTO stock VALUES ('Chisinau', 'P03', 5), ('Balti', 'P03', 1);\n\nBEGIN;\nUPDATE stock SET qty = qty - 1 WHERE store = 'Chisinau' AND product_id = 'P03';\nUPDATE stock SET qty = qty + 1 WHERE store = 'Balti'    AND product_id = 'P03';\nCOMMIT;\n\nSELECT store, qty, (SELECT SUM(qty) FROM stock) AS total_units FROM stock;`, why: 'The total stays 6. Inside one transaction the two updates are saved together, so no unit can vanish or appear twice if something fails between them.' },
+    'sqleng-upsert': { code: `CREATE TABLE daily_city (day TEXT, city TEXT, revenue REAL, PRIMARY KEY (day, city));\n\n-- the same load run twice (a job was restarted)\nINSERT INTO daily_city SELECT order_date, city, SUM(amount) FROM orders GROUP BY order_date, city\nON CONFLICT (day, city) DO UPDATE SET revenue = excluded.revenue;\nINSERT INTO daily_city SELECT order_date, city, SUM(amount) FROM orders GROUP BY order_date, city\nON CONFLICT (day, city) DO UPDATE SET revenue = excluded.revenue;\n\nSELECT COUNT(*) AS rows_after_two_loads, SUM(revenue) AS total FROM daily_city;`, why: 'Two runs, still 12 rows and the same total: the load is idempotent. A plain INSERT would have doubled every number.' },
+    'sqleng-explain': { code: `CREATE INDEX idx_items_product ON order_items (product_id);\n\nEXPLAIN QUERY PLAN\nSELECT p.name, SUM(oi.qty) AS units\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nWHERE p.category = 'Electronics'\nGROUP BY p.name;`, why: 'The plan shows the join using the new index on order_items.product_id (SEARCH … USING INDEX) instead of scanning all order lines for every product.' },
+    'sqleng-func': { code: `-- size_band(amount) as a function would hide this CASE behind one name\nSELECT size_band, COUNT(*) AS orders\nFROM (SELECT CASE WHEN amount >= 300 THEN 'Large'\n                  WHEN amount >= 100 THEN 'Medium'\n                  ELSE 'Small' END AS size_band\n      FROM orders) AS t\nGROUP BY size_band;`, why: 'Written once as CREATE FUNCTION size_band(amount), the same rule would be used in every report, so "Large" means the same everywhere.' },
+    'sqleng-grant': { code: `CREATE TABLE role_members (role TEXT, user_name TEXT);\nCREATE TABLE role_grants (role TEXT, privilege TEXT, on_object TEXT);\nINSERT INTO role_members VALUES ('analyst_read', 'ana.rotaru'), ('analyst_read', 'pavel.rusu'), ('etl_writer', 'etl_job');\nINSERT INTO role_grants VALUES ('analyst_read', 'SELECT', 'shopline.*'), ('etl_writer', 'INSERT, UPDATE', 'shopline.report_city');\n\n-- who can do what, through their role\nSELECT m.user_name, g.privilege, g.on_object\nFROM role_members m JOIN role_grants g ON g.role = m.role\nORDER BY m.user_name;`, why: 'Access is given to roles, people are given roles. Reviewing two small lists is far easier than checking every user one by one.' },
+    'sqleng-trigger': { code: `CREATE TABLE orders_audit (order_id INTEGER, old_status TEXT, new_status TEXT);\nCREATE TRIGGER trg_status AFTER UPDATE OF status ON orders\nWHEN NEW.status <> OLD.status\nBEGIN\n  INSERT INTO orders_audit VALUES (OLD.order_id, OLD.status, NEW.status);\nEND;\n\nUPDATE orders SET status = 'Delivered' WHERE status = 'Returned';\nSELECT * FROM orders_audit;`, why: 'Two orders changed status and both changes were recorded without anyone writing to the audit table, which is exactly what auditors want to see.' },
+    'sqleng-json': { code: `-- Build one JSON object per order with its product list, ready for an app\nSELECT json_object('order', o.order_id,\n                   'city', o.city,\n                   'products', json_group_array(oi.product_id)) AS order_json\nFROM orders o JOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_id IN (1001, 1002)\nGROUP BY o.order_id;`, why: 'Apps and APIs expect JSON. MySQL writes the same with JSON_OBJECT and JSON_ARRAYAGG.' },
+    'sqleng-catalog': { code: `SHOW CREATE TABLE orders;`, why: 'The catalog stores the exact statement the table was created with. On a real MySQL server it also lists keys, defaults and the character set: the quickest way to copy a table structure or check it before an ALTER.' },
+    'sqleng-drop': { code: `-- a rebuild script you can run every morning without errors\nDROP TABLE IF EXISTS report_city;\nCREATE TABLE report_city AS\nSELECT city, COUNT(*) AS orders, SUM(amount) AS revenue\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY city;\n\nSELECT * FROM report_city ORDER BY revenue DESC;`, why: 'The first run has nothing to drop, and every later run drops the previous table and builds a fresh one. Without IF EXISTS the very first run would stop with "no such table".' },
+    'sqleng-droptable': { code: `CREATE TABLE city_targets AS SELECT DISTINCT city, 1000 AS target_eur FROM orders;\nCREATE TABLE city_targets_bk AS SELECT * FROM city_targets;   -- backup first\nDROP TABLE city_targets;\n\n-- restore from the backup\nCREATE TABLE city_targets AS SELECT * FROM city_targets_bk;\nSELECT * FROM city_targets ORDER BY city;`,
     why: '<p>The table was dropped and then rebuilt from the backup copy, so nothing was lost. Without the backup line, the targets would be gone for good: in MySQL a DROP cannot be rolled back.</p>' },
-    'sql-castdeep': { code: `SELECT '10' < '9'                     AS compared_as_text,\n       CAST('10' AS SIGNED) < CAST('9' AS SIGNED) AS as_numbers,\n       '10' + 5                       AS hidden_conversion;`, why: 'Text compares character by character, while + quietly turns text into a number. Both happen without an error.' },
-    'sql-proc': { code: `-- The guard step of a procedure: is there data for the month?\nSELECT COUNT(*) AS rows_found,\n       CASE WHEN COUNT(*) = 0 THEN 'stop: keep the old report'\n            ELSE 'go: refresh the report' END AS decision\nFROM orders\nWHERE order_date >= '2026-11-01' AND order_date < '2026-12-01';`,
+    'sqleng-castdeep': { code: `SELECT '10' < '9'                     AS compared_as_text,\n       CAST('10' AS SIGNED) < CAST('9' AS SIGNED) AS as_numbers,\n       '10' + 5                       AS hidden_conversion;`, why: 'Text compares character by character, while + quietly turns text into a number. Both happen without an error.' },
+    'sqleng-proc': { code: `-- The guard step of a procedure: is there data for the month?\nSELECT COUNT(*) AS rows_found,\n       CASE WHEN COUNT(*) = 0 THEN 'stop: keep the old report'\n            ELSE 'go: refresh the report' END AS decision\nFROM orders\nWHERE order_date >= '2026-11-01' AND order_date < '2026-12-01';`,
     why: `<p>There are <b>0 orders for November</b> in the table yet, so the decision is <b>stop</b>. Inside a real procedure this count goes into a variable, and <code>IF v_rows = 0 THEN …</code> skips the DELETE and INSERT steps.</p><p>Without this guard, a nightly run before the data arrives would delete October's report and insert nothing, and the dashboard would show an empty month. Change the dates to October and the decision becomes <b>go</b> (12 rows).</p>` },
-    'sql-sproc': { code: `-- A log table written by every CALL\nCREATE TABLE proc_log (proc_name TEXT, called_by TEXT, run_at TEXT, rows_written INTEGER);\nINSERT INTO proc_log VALUES\n  ('refresh_city_report', 'ana.rotaru',     '2026-11-02 09:05', 4),\n  ('refresh_city_report', 'nightly_job',    '2026-11-03 02:00', 4),\n  ('refresh_city_report', 'nightly_job',    '2026-11-04 02:00', 4),\n  ('load_targets',        'diana.munteanu', '2026-11-04 10:30', 12);\n\nSELECT proc_name, COUNT(*) AS calls, MAX(run_at) AS last_call\nFROM proc_log\nGROUP BY proc_name;`,
+    'sqleng-sproc': { code: `-- A log table written by every CALL\nCREATE TABLE proc_log (proc_name TEXT, called_by TEXT, run_at TEXT, rows_written INTEGER);\nINSERT INTO proc_log VALUES\n  ('refresh_city_report', 'ana.rotaru',     '2026-11-02 09:05', 4),\n  ('refresh_city_report', 'nightly_job',    '2026-11-03 02:00', 4),\n  ('refresh_city_report', 'nightly_job',    '2026-11-04 02:00', 4),\n  ('load_targets',        'diana.munteanu', '2026-11-04 10:30', 12);\n\nSELECT proc_name, COUNT(*) AS calls, MAX(run_at) AS last_call\nFROM proc_log\nGROUP BY proc_name;`,
     why: `<p>Because each procedure writes a log row when it runs, one query answers "who ran what, and when": <b>refresh_city_report</b> ran 3 times, last on 4 November at 02:00 (by the nightly job); <b>load_targets</b> ran once.</p><p>Without the log you would only know that the procedure exists, not whether anyone used it. The called_by column also shows that Ana ran it by hand once, before the job took over.</p>` },
-    'sql-jobs': { code: `CREATE TABLE job_runs (job TEXT, started TEXT, status TEXT, rows_written INTEGER);\nINSERT INTO job_runs VALUES\n  ('nightly_city_report', '2026-11-01 02:00', 'OK', 4),\n  ('nightly_city_report', '2026-11-02 02:00', 'OK', 4),\n  ('nightly_city_report', '2026-11-03 02:00', 'FAILED', 0),\n  ('nightly_city_report', '2026-11-04 02:00', 'OK', 0),\n  ('weekly_targets',      '2026-11-02 03:00', 'OK', 12);\n\n-- runs that need attention\nSELECT job, started, status, rows_written\nFROM job_runs\nWHERE status <> 'OK' OR rows_written = 0\nORDER BY started;`,
+    'sqleng-jobs': { code: `CREATE TABLE job_runs (job TEXT, started TEXT, status TEXT, rows_written INTEGER);\nINSERT INTO job_runs VALUES\n  ('nightly_city_report', '2026-11-01 02:00', 'OK', 4),\n  ('nightly_city_report', '2026-11-02 02:00', 'OK', 4),\n  ('nightly_city_report', '2026-11-03 02:00', 'FAILED', 0),\n  ('nightly_city_report', '2026-11-04 02:00', 'OK', 0),\n  ('weekly_targets',      '2026-11-02 03:00', 'OK', 12);\n\n-- runs that need attention\nSELECT job, started, status, rows_written\nFROM job_runs\nWHERE status <> 'OK' OR rows_written = 0\nORDER BY started;`,
     why: `<p>Two runs need attention. On <b>3 November</b> the job <b>FAILED</b>: the report kept the old numbers. On <b>4 November</b> it says <b>OK but wrote 0 rows</b>: it ran, but the source data had not arrived, which is easy to miss because nothing looks red.</p><p>This is why every job should log its runs and someone, or an alert, should check this query each morning.</p>` }
   },
   useMore: {
-    'sql-insertsel': `<p><b>Typical uses:</b> a report table refreshed every night; a <b>snapshot</b> of the data on a given day for audit; an <b>archive</b>: copy old rows into an archive table, check the count, then delete them from the main table.</p>`,
-    'sql-truncate': `<p><b>When to use TRUNCATE:</b> emptying a <b>work table</b> that is rebuilt from scratch every time, such as a report table or a staging table where files are loaded before cleaning. Typical refresh: TRUNCATE, then INSERT the fresh rows.</p>`
+    'sqleng-insertsel': `<p><b>Typical uses:</b> a report table refreshed every night; a <b>snapshot</b> of the data on a given day for audit; an <b>archive</b>: copy old rows into an archive table, check the count, then delete them from the main table.</p>`,
+    'sqleng-truncate': `<p><b>When to use TRUNCATE:</b> emptying a <b>work table</b> that is rebuilt from scratch every time, such as a report table or a staging table where files are loaded before cleaning. Typical refresh: TRUNCATE, then INSERT the fresh rows.</p>`
   }
 });

@@ -3,7 +3,7 @@
    Lesson titles, summaries and levels are in js/catalog.js. */
 addContent('bizecon', {
   lessons: {
-    'economics-2': {
+    'bizecon-1': {
       body: `<p><b>Fixed costs</b> stay the same however much you sell (rent, salaries). <b>Variable costs</b> grow with every unit (purchase price, delivery).</p>
 <p>The <b>contribution margin</b> is price minus variable cost: what each sale adds toward covering fixed costs. The <b>break-even point</b> is the number of units where total profit is exactly zero.</p>
 <p><b>At work:</b> "How many do we need to sell for this campaign to pay off?" is a break-even question.</p>`,
@@ -41,7 +41,7 @@ addContent('bizecon', {
     }
   },
   examples: {
-    'economics-2': { code: `Sneakers: price €70, variable cost €42 (buy + deliver)\nFixed costs: €5,600 per month\n\ncontribution margin   = 70 − 42\ncontribution margin % = 28 / 70 × 100\nbreak-even units      = 5,600 / 28`, out: `contribution = €28 (40%)\nbreak-even   = 200 pairs per month`,
+    'bizecon-1': { code: `Sneakers: price €70, variable cost €42 (buy + deliver)\nFixed costs: €5,600 per month\n\ncontribution margin   = 70 − 42\ncontribution margin % = 28 / 70 × 100\nbreak-even units      = 5,600 / 28`, out: `contribution = €28 (40%)\nbreak-even   = 200 pairs per month`,
     why: `<p>Each pair sold leaves €28 after its own costs. The fixed costs (rent, salaries) must be covered by those €28 contributions: 200 pairs do it exactly. Pair 201 is the first one that makes profit.</p>` },
     'bizecon-2': { code: `Coffee maker: cost €60, price €90\n\nmarkup = (90 − 60) / 60\nmargin = (90 − 60) / 90\nafter 10% discount: price 81, margin = (81 − 60) / 81`, out: `markup = 50%\nmargin = 33.3%\nmargin after discount = 25.9%`,
     why: `<p>Markup and margin use the same €30 but divide by different things (cost vs price), so 50% markup is only 33% margin. Mixing them up is a classic pricing mistake.</p><p>A 10% discount cut the margin by more than 7 points, because the whole discount comes out of profit.</p>` },

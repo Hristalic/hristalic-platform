@@ -121,7 +121,7 @@ const TASK_HELP = {
   'marketing-t1': [['marketing', 2], ['marketing', 1]], 'marketing-t2': [['marketing', 2], ['bizecon', 0], ['looker', 1]], 'marketing-t3': [['marketing', 0], ['marketing', 2], ['sql', 23]],
   'workplace-t1': [['workplace', 2], ['workplace', 0]], 'privacy-t1': [['privacy', 0], ['privacy', 2], ['datathink', 19]], 'finance-t1': [['finance', 2], ['bizecon', 0]], 'acct-t1': [['acct', 1], ['acct', 2], ['finance', 0], ['datathink', 35]], 'finance-t2': [['finance', 0], ['finance', 1], ['datathink', 5]],
   'micro-t1': [['micro', 0], ['bizecon', 1]], 'macro-t1': [['macro', 2], ['macro', 1]],
-  'economics-t1': [['bizecon', 0], ['bizecon', 1]], 'bizecon-t2': [['datathink', 8], ['excel', 14], ['bizecon', 2]], 'bizecon-t3': [['bizecon', 0], ['finance', 2]],
+  'bizecon-t1': [['bizecon', 0], ['bizecon', 1]], 'bizecon-t2': [['datathink', 8], ['excel', 14], ['bizecon', 2]], 'bizecon-t3': [['bizecon', 0], ['finance', 2]],
   'pybasics-t1': [['pybasics', 1], ['pybasics', 2]], 'dataeng-t1': [['datathink', 9], ['dataeng', 3], ['python', 2]], 'python-t1': [['python', 1], ['sql', 23], ['datathink', 8], ['datathink', 35]],
   'powerbi-t1': [['powerbi', 1], ['looker', 1], ['datathink', 5]], 'tableau-t1': [['tableau', 2], ['datathink', 8]],
   'datathink-t1': [['datathink', 8], ['sql', 23], ['looker', 1]], 'looker-t1': [['looker', 1], ['datathink', 8], ['math', 0], ['datathink', 35]]
@@ -768,8 +768,8 @@ function viewTheory(k) {
   if (view.sub && view.sub.type === 'lesson') return viewLesson(k, view.sub.i);
   return trackHeader(k, 'theory') + `<section class="stack" style="--tc:${t.color}">${t.guide || ''}${t.levelsGuide ? tierPicker(t) : ''}
   ${t.lessons.map((l, i) => `<button class="lesson-item" data-act="open-lesson" data-i="${i}" data-tier="${l.tier || ''}" data-kind="${l.kind || ''}">
-    <span class="dot ${P.lessons[l.id] ? 'done' : ''}">${P.lessons[l.id] ? '✓' : lessonOpen(t, i) ? i + 1 : '🔒'}</span>
-    <span class="stack" style="gap:2px"><b>${l.title}${l.tier ? ` <span class="pill lv-${l.tier.split(' ')[0]}">${l.tier}</span>` : ''}${l.kind ? ` <span class="pill kind">${l.kind}</span>` : ''}</b><span class="small muted">${l.sum}</span>${l.before ? `<span class="small" style="color:var(--accent)">Learn first: ${TRACKS[l.before.k].name} · ${TRACKS[l.before.k].lessons[l.before.i].title}${P.lessons[TRACKS[l.before.k].lessons[l.before.i].id] ? ' ✓' : ''}</span>` : ''}</span>
+    <span class="dot ${P.lessons[l.id] ? 'done' : ''}">${P.lessons[l.id] ? '✓' : l.status === 'soon' ? '…' : lessonOpen(t, i) ? i + 1 : '🔒'}</span>
+    <span class="stack" style="gap:2px"><b>${l.title}${l.tier ? ` <span class="pill lv-${l.tier.split(' ')[0]}">${l.tier}</span>` : ''}${l.kind ? ` <span class="pill kind">${l.kind}</span>` : ''}${l.status === 'soon' ? ' <span class="pill">Coming soon</span>' : ''}</b><span class="small muted">${l.sum}</span>${l.before ? `<span class="small" style="color:var(--accent)">Learn first: ${TRACKS[l.before.k].name} · ${TRACKS[l.before.k].lessons[l.before.i].title}${P.lessons[TRACKS[l.before.k].lessons[l.before.i].id] ? ' ✓' : ''}</span>` : ''}</span>
   </button>`).join('')}
   <p class="small muted">${hasAccount() ? 'Finish a lesson by passing its quiz.' : 'Without an account you can read the Basic lessons (🔒 = needs a free account). Quizzes, tests and practice need an account.'}${t.setup ? ` Want to practise on a real server too? See <a href="#${k}-setup">Setup</a>.` : ''}</p>
 </section>`;
@@ -840,36 +840,36 @@ function quizBlock(qs, prefix) {
 const EX = {};
 
 const USE = {
-  'dv-what': ['Deciding between a chart and a table for a request', 'Naming chart parts when you discuss a report with a colleague', 'Writing chart titles that say the message'],
-  'dv-question': ['Every chart request from a manager', 'Planning the slides of a monthly report', 'Choosing visuals in Power BI, Tableau, Looker Studio or Excel'],
-  'dv-bar': ['Revenue, orders or returns by city, product or channel', 'Top 10 lists in reports', 'Comparing this year and last year per item (grouped bars)'],
-  'dv-line': ['Monthly revenue and order trends', 'Website visits per day', 'Comparing a few products or regions over time'],
-  'dv-kpi': ['The top row of every dashboard', 'Weekly management emails', 'Tracking a target through the month'],
-  'dv-table': ['Detail pages under a dashboard', 'Lists people search for their own row', 'Exports for finance and accounting'],
-  'dv-design': ['Cleaning up default charts from Excel or BI tools', 'Preparing slides for managers', 'Making reports readable for colour-blind colleagues'],
-  'dv-scatter': ['Price against units sold', 'Marketing spend against sales by channel', 'Finding unusual customers or stores (outliers)'],
-  'dv-heatmap': ['Orders or support tickets by weekday and hour', 'Sales by product and month', 'Cohort tables of customer retention'],
-  'dv-bullet': ['Sales against target per person or store', 'Budget used against budget', 'Delivery time against the promised time'],
-  'dv-stacked': ['Revenue by region split into product groups', 'Share of channels in each month (100% stacked)', 'Replacing several pie charts'],
-  'dv-waterfall': ['Explaining profit changes year on year', 'From gross to net revenue', 'Customer movements: start, new, lost, end'],
-  'dv-hist': ['Spread of order amounts, salaries or ages', 'Checking data before you report an average', 'Delivery or response times'],
-  'dv-box': ['Comparing couriers, stores or teams by time or amount', 'Finding outliers in a group', 'Salary bands across departments'],
-  'dv-care': ['Answering requests for gauges and speedometers', 'Website flow analysis (Sankey)', 'Revenue and a rate in one picture'],
-  'dv-pie': ['Simple two-part shares (phone vs computer)', 'Exploring many products by category (treemap)', 'Explaining why you replaced a pie with bars'],
-  'dv-dashboard': ['Weekly sales and marketing dashboards', 'Management overviews', 'Self-service reports with filters'],
-  'dv-trap-axis': ['Reviewing charts before they go to managers', 'Spotting misleading charts in the news or competitor reports', 'Setting axis limits in Excel and BI tools'],
-  'dv-trap-3d': ['Replacing 3D charts in old reports', 'Reviewing infographics', 'Keeping charts honest in presentations'],
-  'dv-trap-colour': ['Choosing a report colour palette', 'Making charts accessible', 'Keeping colours the same across pages'],
+  'dataviz-what': ['Deciding between a chart and a table for a request', 'Naming chart parts when you discuss a report with a colleague', 'Writing chart titles that say the message'],
+  'dataviz-question': ['Every chart request from a manager', 'Planning the slides of a monthly report', 'Choosing visuals in Power BI, Tableau, Looker Studio or Excel'],
+  'dataviz-bar': ['Revenue, orders or returns by city, product or channel', 'Top 10 lists in reports', 'Comparing this year and last year per item (grouped bars)'],
+  'dataviz-line': ['Monthly revenue and order trends', 'Website visits per day', 'Comparing a few products or regions over time'],
+  'dataviz-kpi': ['The top row of every dashboard', 'Weekly management emails', 'Tracking a target through the month'],
+  'dataviz-table': ['Detail pages under a dashboard', 'Lists people search for their own row', 'Exports for finance and accounting'],
+  'dataviz-design': ['Cleaning up default charts from Excel or BI tools', 'Preparing slides for managers', 'Making reports readable for colour-blind colleagues'],
+  'dataviz-scatter': ['Price against units sold', 'Marketing spend against sales by channel', 'Finding unusual customers or stores (outliers)'],
+  'dataviz-heatmap': ['Orders or support tickets by weekday and hour', 'Sales by product and month', 'Cohort tables of customer retention'],
+  'dataviz-bullet': ['Sales against target per person or store', 'Budget used against budget', 'Delivery time against the promised time'],
+  'dataviz-stacked': ['Revenue by region split into product groups', 'Share of channels in each month (100% stacked)', 'Replacing several pie charts'],
+  'dataviz-waterfall': ['Explaining profit changes year on year', 'From gross to net revenue', 'Customer movements: start, new, lost, end'],
+  'dataviz-hist': ['Spread of order amounts, salaries or ages', 'Checking data before you report an average', 'Delivery or response times'],
+  'dataviz-box': ['Comparing couriers, stores or teams by time or amount', 'Finding outliers in a group', 'Salary bands across departments'],
+  'dataviz-care': ['Answering requests for gauges and speedometers', 'Website flow analysis (Sankey)', 'Revenue and a rate in one picture'],
+  'dataviz-pie': ['Simple two-part shares (phone vs computer)', 'Exploring many products by category (treemap)', 'Explaining why you replaced a pie with bars'],
+  'dataviz-dashboard': ['Weekly sales and marketing dashboards', 'Management overviews', 'Self-service reports with filters'],
+  'dataviz-trap-axis': ['Reviewing charts before they go to managers', 'Spotting misleading charts in the news or competitor reports', 'Setting axis limits in Excel and BI tools'],
+  'dataviz-trap-3d': ['Replacing 3D charts in old reports', 'Reviewing infographics', 'Keeping charts honest in presentations'],
+  'dataviz-trap-colour': ['Choosing a report colour palette', 'Making charts accessible', 'Keeping colours the same across pages'],
   'sql-intro': ['Pulling numbers for a report straight from the company database', 'Answering a manager\'s ad hoc question ("how many orders yesterday?") without waiting for IT', 'Checking whether a dashboard number is right by querying the source'],
   'sql-comment': ['A header on every saved query: purpose, who asked, date, source', 'Explaining a business rule, such as what counts as revenue', 'Switching a filter off while testing (commenting out)'],
   'sql-data': ['Opening an unknown table for the first time: what does one row mean?', 'Spotting NULLs before they break a count or a filter', 'Explaining a table to a colleague or in documentation'],
   'sql-types': ['A sum fails or a sort looks wrong: check if numbers are stored as text', 'Designing a new table or an import file', 'Comparing dates: make sure the column really is a date'],
   'sql-struct': ['Connecting to a new server: find the right database and schema', 'Writing database.table or schema.table when two tables share a name', 'Asking for access: say exactly which schema you need'],
-  'sql-create': ['A small lookup table, such as targets per city or a holiday calendar', 'A sandbox copy to experiment on', 'Saving a cleaned result for a project'],
-  'sql-insert': ['Loading a few manual values (targets, mappings) into a table', 'Copying results into a sandbox table', 'Building test data'],
-  'sql-update': ['Fixing a wrong value after it is confirmed (a typo in a city name)', 'Marking rows, e.g. setting is_checked = 1 after a review', 'Filling a new column for existing rows'],
-  'sql-delete': ['Removing test or duplicate rows from your own sandbox', 'Erasing a person\'s data after a GDPR request (with approval)', 'Clearing a staging table before a fresh load'],
-  'sql-truncate': ['Emptying a report or staging table before reloading it', 'Resetting a practice table on your local server', 'Knowing why TRUNCATE is not allowed on business tables'],
+  'sqleng-create': ['A small lookup table, such as targets per city or a holiday calendar', 'A sandbox copy to experiment on', 'Saving a cleaned result for a project'],
+  'sqleng-insert': ['Loading a few manual values (targets, mappings) into a table', 'Copying results into a sandbox table', 'Building test data'],
+  'sqleng-update': ['Fixing a wrong value after it is confirmed (a typo in a city name)', 'Marking rows, e.g. setting is_checked = 1 after a review', 'Filling a new column for existing rows'],
+  'sqleng-delete': ['Removing test or duplicate rows from your own sandbox', 'Erasing a person\'s data after a GDPR request (with approval)', 'Clearing a staging table before a fresh load'],
+  'sqleng-truncate': ['Emptying a report or staging table before reloading it', 'Resetting a practice table on your local server', 'Knowing why TRUNCATE is not allowed on business tables'],
   'sql-1': ['First look at which columns a table has: SELECT *', 'Pulling only the columns a report needs', 'Every query you will ever write starts here'],
   'sql-limit': ['First look at a big table: SELECT * … LIMIT 10', 'Top lists: the 10 biggest orders or best-selling products (ORDER BY … DESC LIMIT 10)', 'Showing results page by page in an app (LIMIT … OFFSET …)', 'Testing a heavy query on a few rows before running it on all of them'],
   'sql-as': ['Giving calculated columns readable names', 'Making result headers match what the report or Excel file expects', 'Short table aliases when a query uses several tables'],
@@ -881,7 +881,7 @@ const USE = {
   'sql-between': ['Orders of one period (a week, a month)', 'Price or amount bands, e.g. €100 to €300', 'Finding values outside a normal range with NOT BETWEEN'],
   'sql-like': ['Finding products, customers or cities by part of a name', 'Emails at one domain, or excluding internal accounts with NOT LIKE', 'Codes that follow a pattern, like P0_'],
   'sql-ops': ['Combining rules: delivered AND (Balti OR big orders)', 'Excluding several values at once with NOT / NOT IN', 'Finding records where exactly one of two conditions is true (XOR)'],
-  'sql-index': ['A report query on a big table is slow', 'Choosing which columns to filter on in a scheduled query', 'Talking to a database admin about performance'],
+  'sqleng-index': ['A report query on a big table is slow', 'Choosing which columns to filter on in a scheduled query', 'Talking to a database admin about performance'],
   'sql-agg': ['Headline numbers: total revenue, number of orders, average order', 'Quick checks: smallest and biggest values, number of rows', 'Comparing COUNT(*) with COUNT(column) to find missing values'],
   'sql-3': ['Any "per something" question: revenue per city, orders per day', 'Building the table behind a bar chart', 'Checking that group totals add up to the overall total'],
   'sql-gbsteps': ['Understanding why a GROUP BY total looks wrong', 'Explaining a result to a colleague step by step', 'Checking a total by hand on a small sample'],
@@ -901,25 +901,25 @@ const USE = {
   'sql-join': ['Adding names or categories from another table to your numbers', 'Building one wide table for a report', 'Checking that two systems use the same codes before combining them'],
   'sql-jointypes': ['Finding what is missing with LEFT JOIN: customers without orders, products never sold', 'Keeping every row of the main table in a report', 'Comparing two lists from different systems (FULL JOIN)', 'Every city with every month to show zero sales (CROSS JOIN)'],
   'sql-joinrel': ['Checking row counts before and after a join', 'Avoiding double-counted revenue when joining order lines', 'Reading a database diagram: which tables are 1:N or N:M'],
-  'sql-insertsel': ['Refreshing a report table from a query every night', 'Saving a snapshot of the data for an audit', 'Archiving old rows before deleting them'],
-  'sql-deletepart': ['Removing old cancelled or test records only', 'Deleting order lines whose order was cancelled', 'Removing the extra copies after a double import', 'Cleaning up a huge log table in batches'],
+  'sqleng-insertsel': ['Refreshing a report table from a query every night', 'Saving a snapshot of the data for an audit', 'Archiving old rows before deleting them'],
+  'sqleng-deletepart': ['Removing old cancelled or test records only', 'Deleting order lines whose order was cancelled', 'Removing the extra copies after a double import', 'Cleaning up a huge log table in batches'],
   'sql-join11': ['Building every product-size or city-month combination', 'Copying a table structure before loading a new file', 'Writing filters that are easy to switch on and off'],
-  'sql-backup': ['Copying a table before a risky UPDATE or DELETE', 'Restoring rows deleted by mistake', 'Knowing how DBAs back up and restore whole databases'],
+  'sqleng-backup': ['Copying a table before a risky UPDATE or DELETE', 'Restoring rows deleted by mistake', 'Knowing how DBAs back up and restore whole databases'],
   'sql-dates': ['Last 7, 30 or 90 days reports', 'Deadlines: return, payment and delivery dates', 'Finding the comparison date for last month or last year'],
   'sql-datefmt': ['Dates in the format a report or country expects', 'Loading files with dates written as text', 'Avoiding wrong sorting in monthly reports'],
-  'sql-constraints': ['Understanding what a table guarantees about its data', 'Designing your own report and lookup tables', 'Talking with engineers about data quality at the source'],
-  'sql-cons-keys': ['Choosing the id and unique columns of a new table', 'Understanding gaps in auto-numbered ids', 'Picking the right kind of index'],
-  'sql-cons-check': ['Stopping impossible values such as negative amounts', 'Filling in standard values automatically', 'Preventing orphan rows between tables'],
-  'sql-inject': ['Writing safe queries in tools that take input from others', 'Understanding why applications use limited accounts', 'Recognising attack attempts in logs'],
-  'sql-inj-1eq1': ['Spotting OR 1=1 in web or database logs', 'Explaining a data leak in a security review', 'Checking that inputs are validated'],
-  'sql-inj-or': ['Understanding why passwords are stored as hashes', 'Spotting attacks on login forms', 'Reviewing how a small internal tool checks users'],
-  'sql-inj-batch': ['Understanding why applications send one statement at a time', 'Spotting ; DROP or ; UPDATE in logs', 'Explaining why the web account has no DROP rights'],
-  'sql-prepared': ['Writing safe dynamic SQL inside procedures', 'Reviewing scripts that take input from users', 'Explaining to a developer why a query is unsafe'],
-  'sql-alter': ['Adding a column that a new report needs', 'Fixing a badly named column', 'Making a text column longer'],
-  'sql-alterview': ['Adding a metric to a shared view', 'Fixing a definition without breaking dashboards', 'Keeping view permissions while changing it'],
-  'sql-set': ['Correcting several columns in one UPDATE', 'Keeping script values in variables', 'Fixing encoding or time zone for your connection'],
-  'sql-alterproc': ['Fixing a bug in a nightly procedure', 'Deploying a new version safely', 'Keeping permissions after a change'],
-  'sql-execcall': ['Running a report procedure by hand', 'Getting a row count back from a procedure', 'Giving a colleague the right to run, not change'],
+  'sqleng-constraints': ['Understanding what a table guarantees about its data', 'Designing your own report and lookup tables', 'Talking with engineers about data quality at the source'],
+  'sqleng-cons-keys': ['Choosing the id and unique columns of a new table', 'Understanding gaps in auto-numbered ids', 'Picking the right kind of index'],
+  'sqleng-cons-check': ['Stopping impossible values such as negative amounts', 'Filling in standard values automatically', 'Preventing orphan rows between tables'],
+  'sqleng-inject': ['Writing safe queries in tools that take input from others', 'Understanding why applications use limited accounts', 'Recognising attack attempts in logs'],
+  'sqleng-inj-1eq1': ['Spotting OR 1=1 in web or database logs', 'Explaining a data leak in a security review', 'Checking that inputs are validated'],
+  'sqleng-inj-or': ['Understanding why passwords are stored as hashes', 'Spotting attacks on login forms', 'Reviewing how a small internal tool checks users'],
+  'sqleng-inj-batch': ['Understanding why applications send one statement at a time', 'Spotting ; DROP or ; UPDATE in logs', 'Explaining why the web account has no DROP rights'],
+  'sqleng-prepared': ['Writing safe dynamic SQL inside procedures', 'Reviewing scripts that take input from users', 'Explaining to a developer why a query is unsafe'],
+  'sqleng-alter': ['Adding a column that a new report needs', 'Fixing a badly named column', 'Making a text column longer'],
+  'sqleng-alterview': ['Adding a metric to a shared view', 'Fixing a definition without breaking dashboards', 'Keeping view permissions while changing it'],
+  'sqleng-set': ['Correcting several columns in one UPDATE', 'Keeping script values in variables', 'Fixing encoding or time zone for your connection'],
+  'sqleng-alterproc': ['Fixing a bug in a nightly procedure', 'Deploying a new version safely', 'Keeping permissions after a change'],
+  'sqleng-execcall': ['Running a report procedure by hand', 'Getting a row count back from a procedure', 'Giving a colleague the right to run, not change'],
   'sql-subq': ['Comparing rows with an average or a maximum', 'Customers who did, or never did, something', 'Aggregating a result a second time'],
   'sql-calc': ['Line totals: quantity × price', 'Prices with and without VAT, discounts', 'Filtering and sorting by a calculated value'],
   'sql-divtrap': ['Percentages and rates that do not turn into 0', 'Conversion and return rates', 'Ratios where the bottom number can be 0'],
@@ -930,15 +930,15 @@ const USE = {
   'sql-selfjoin': ['Employees with their managers', 'Repeat purchases by the same customer', 'Finding duplicate records'],
   'sql-winmore': ['Share of total without subqueries', 'Customer segments by quartile', 'First purchase date on every row'],
   'sql-topn': ['Top products per category', 'Latest order or status per customer', 'A classic interview task'],
-  'sql-trans': ['Changes that must succeed together, like stock moves', 'Checking a risky UPDATE before saving it', 'Understanding locks and waiting queries'],
-  'sql-upsert': ['Daily loads that can safely run twice', 'Keeping a price or status table up to date', 'Syncing a table from a file or another system'],
-  'sql-explain': ['Finding why a report query is slow', 'Checking that an index is really used', 'Rewriting filters so they can use indexes'],
-  'sql-func': ['One shared rule for VAT, bands or flags', 'Shorter, more readable report queries', 'Knowing when a procedure fits better'],
-  'sql-grant': ['Read-only access for analysts', 'Separate rights for jobs and applications', 'Access reviews and leavers'],
+  'sqleng-trans': ['Changes that must succeed together, like stock moves', 'Checking a risky UPDATE before saving it', 'Understanding locks and waiting queries'],
+  'sqleng-upsert': ['Daily loads that can safely run twice', 'Keeping a price or status table up to date', 'Syncing a table from a file or another system'],
+  'sqleng-explain': ['Finding why a report query is slow', 'Checking that an index is really used', 'Rewriting filters so they can use indexes'],
+  'sqleng-func': ['One shared rule for VAT, bands or flags', 'Shorter, more readable report queries', 'Knowing when a procedure fits better'],
+  'sqleng-grant': ['Read-only access for analysts', 'Separate rights for jobs and applications', 'Access reviews and leavers'],
   'sql-intersect': ['Customers in both or only one segment', 'Proving two tables hold the same rows', 'Finding rows lost in a migration'],
   'sql-recursive': ['Org charts and category trees', 'Calendars with days that have no data', 'Number series for tests and reports'],
-  'sql-trigger': ['Audit logs of price or status changes', 'Keeping updated_at columns correct', 'Rules a CHECK cannot express'],
-  'sql-json': ['Reading API and app event data', 'Flexible product attributes', 'Building JSON for apps'],
+  'sqleng-trigger': ['Audit logs of price or status changes', 'Keeping updated_at columns correct', 'Rules a CHECK cannot express'],
+  'sqleng-json': ['Reading API and app event data', 'Flexible product attributes', 'Building JSON for apps'],
   'sql-median': ['Typical order value next to the average', 'Delivery time P90 targets', 'Spotting skewed data'],
   'sql-rcp-periods': ['Monthly management reports', 'Week-over-week dashboards', 'Year-over-year growth'],
   'sql-rcp-cohort': ['Are new customers coming back?', 'Comparing campaigns by customer quality', 'Retention dashboards'],
@@ -954,11 +954,11 @@ const USE = {
   'ga4-3': ['Engagement and bounce analysis', 'Explaining user counts to managers', 'Comparing landing pages'],
   'ga4-4': ['Tagging campaign links with UTMs', 'Channel and campaign reports', 'Explaining attribution differences'],
   'ga4-5': ['Funnel and path analysis', 'Explaining gaps between GA4 and orders', 'Deciding when to use BigQuery'],
-  'bq-1': ['Querying a company warehouse', 'Understanding why some queries are fast', 'Practising in the free sandbox'],
-  'bq-2': ['Keeping query costs low', 'Checking a query before running it', 'Explaining a cloud bill'],
-  'bq-3': ['Designing big tables', 'Making dashboards cheap and fast', 'Querying day-sharded exports'],
-  'bq-4': ['Shorter top-N and latest-row queries', 'Working with nested app data', 'Sharing data without personal columns'],
-  'bq-5': ['Exact web analytics from raw events', 'Joining GA4 data with orders', 'Building session and funnel tables'],
+  'bigquery-1': ['Querying a company warehouse', 'Understanding why some queries are fast', 'Practising in the free sandbox'],
+  'bigquery-2': ['Keeping query costs low', 'Checking a query before running it', 'Explaining a cloud bill'],
+  'bigquery-3': ['Designing big tables', 'Making dashboards cheap and fast', 'Querying day-sharded exports'],
+  'bigquery-4': ['Shorter top-N and latest-row queries', 'Working with nested app data', 'Sharing data without personal columns'],
+  'bigquery-5': ['Exact web analytics from raw events', 'Joining GA4 data with orders', 'Building session and funnel tables'],
   'datathink-norm': ['Understanding why company data is split into many tables', 'Finding which table holds a fact, and which key joins it', 'Spotting a wide sheet that will cause update mistakes'],
   'datathink-star': ['Querying a data warehouse', 'Building a model in Power BI, Tableau or Looker', 'Explaining why row counts grew after a join'],
   'sql-trapfan': ['Revenue looks too high after adding a table', 'Combining order totals with item details', 'Reviewing a colleague\'s query'],
@@ -993,14 +993,14 @@ const USE = {
   'sql-dedup': ['Cleaning a file that was loaded twice', 'Keeping the latest version of a record', 'Checking a key before joining'],
   'sql-rand': ['Spot-checking random rows', 'Random A/B groups', 'Picking winners or samples fairly'],
   'datathink-bool': ['Writing any filter in Excel, SQL or a dashboard', 'IF and CASE decisions', 'Counting rows that meet a rule'],
-  'sql-catalog': ['Checking a table before ALTER, DROP or a big UPDATE', 'Documenting a database', 'Finding missing keys and indexes when queries are slow'],
+  'sqleng-catalog': ['Checking a table before ALTER, DROP or a big UPDATE', 'Documenting a database', 'Finding missing keys and indexes when queries are slow'],
   'privacy-6': ['Checking your code before you share it or push it to Git', 'Setting up a new project or scheduled job', 'Code reviews of colleagues'],
-  'sql-drop': ['Rebuild scripts for report and staging tables', 'Cleaning up temporary and test objects', 'Setup scripts that must run more than once'],
-  'sql-droptable': ['Removing your own old work tables in a sandbox', 'Cleaning up after testing on your own MySQL server', 'A reviewed release script that replaces an old table (run by an engineer or administrator)'],
+  'sqleng-drop': ['Rebuild scripts for report and staging tables', 'Cleaning up temporary and test objects', 'Setup scripts that must run more than once'],
+  'sqleng-droptable': ['Removing your own old work tables in a sandbox', 'Cleaning up after testing on your own MySQL server', 'A reviewed release script that replaces an old table (run by an engineer or administrator)'],
   'sql-keywords': ['Reading a colleague\'s query and telling keywords from table and column names', 'Understanding a syntax error message and finding the mistake', 'Translating a query from MySQL to the database your company uses by searching for the equivalent'],
   'sql-gborder': ['Ranking cities, products or sales people by revenue', 'Top 5 or bottom 5 lists for a weekly report', 'Showing groups in a fixed order (A → Z) with the best item first inside each group'],
   'sql-trapdistinct': ['Reviewing a report query where someone added DISTINCT to "remove duplicates"', 'Checking a revenue number that changed after a new JOIN', 'Explaining to a colleague why their total is too high or too low'],
-  'sql-castdeep': ['Finding values that will not convert before changing a column type', 'Explaining slow queries caused by comparing text with numbers', 'Choosing the right column type when creating a table'],
+  'sqleng-castdeep': ['Finding values that will not convert before changing a column type', 'Explaining slow queries caused by comparing text with numbers', 'Choosing the right column type when creating a table'],
   'sql-substr': ['Domain and user name from an email', 'A fixed part of a code or reference number', 'The piece before or after a separator with SUBSTRING_INDEX'],
   'sql-strsplit': ['Splitting full names for a mailing list', 'Building initials or short labels', 'Fixing capitals in names typed by people'],
   'sql-grpconcat': ['All products of an order in one cell', 'Which categories, cities or channels a customer used', 'Short readable lists in a report'],
@@ -1149,9 +1149,9 @@ const USE = {
   'sql-temp': ['Splitting a heavy analysis into steps you check one by one', 'Running a slow filter or join once and reusing it in several queries', 'Freezing a snapshot of the data while you investigate a number'],
   'sql-view': ['Sharing one agreed calculation (like revenue) with the whole team', 'Giving a dashboard tool one simple name instead of a long query', 'Sharing data without personal columns such as email'],
   'sql-params': ['Monthly reports where only the dates change', 'Python scripts and apps that send values safely', 'Report filters in Power BI or Looker Studio'],
-  'sql-proc': ['Turning a by-hand routine (clear, refresh, log) into one command', 'One report procedure that works for any month through a parameter', 'Checking that data arrived before replacing an old report'],
-  'sql-sproc': ['A month-end refresh that the whole team runs the same way', 'Letting colleagues refresh a report without rights to change tables', 'Knowing who ran what and when, from a log table'],
-  'sql-jobs': ['A report that must refresh every night without you', 'Loading new targets or prices once a week', 'A morning check of the job log for failed or empty runs'],
+  'sqleng-proc': ['Turning a by-hand routine (clear, refresh, log) into one command', 'One report procedure that works for any month through a parameter', 'Checking that data arrived before replacing an old report'],
+  'sqleng-sproc': ['A month-end refresh that the whole team runs the same way', 'Letting colleagues refresh a report without rights to change tables', 'Knowing who ran what and when, from a log table'],
+  'sqleng-jobs': ['A report that must refresh every night without you', 'Loading new targets or prices once a week', 'A morning check of the job log for failed or empty runs'],
   'sql-style': ['Before sending a query for review', 'Before saving a query that a scheduled job will run', 'Rewriting an old query you inherited'],
   'math-1': ['Describing a column in a report: typical value and spread', 'Choosing median over mean when a few big values skew the data', 'Spotting unusual values far from the mean'],
   'math-2': ['Return rate for one category vs overall', 'Conversion rate at each funnel step', 'Thinking about risk: how likely is a stock-out?'],
@@ -1174,13 +1174,13 @@ const USE = {
   'privacy-5': ['Reviewing whether a tool or script is safe from injection', 'Talking with developers about secure code', 'Understanding security audit findings'],
   'privacy-4': ['Recognising phishing and suspicious requests', 'Knowing what to report and how fast', 'Understanding why access is limited and logged'],
   'privacy-3': ['Sharing data with colleagues or vendors', 'Publishing reports with small groups', 'Cleaning up files after a project'],
-  'economics-1': ['Predicting what a price change does to revenue', 'Choosing products for discounts', 'Reading sales after a price test'],
+  'micro-1': ['Predicting what a price change does to revenue', 'Choosing products for discounts', 'Reading sales after a price test'],
   'micro-2': ['Deciding whether to produce or sell one more unit', 'Understanding pricing in a competitive market', 'Spotting sunk-cost thinking'],
   'micro-3': ['Thinking about willingness to pay', 'Explaining why a discount brings new buyers', 'Designing price tiers'],
   'macro-1': ['Putting company growth in the context of the economy', 'Reading economic news', 'Comparing markets by GDP per person'],
-  'economics-3': ['Checking if revenue growth is real or just prices', 'Adjusting multi-year comparisons', 'Explaining "growth" to managers'],
+  'macro-2': ['Checking if revenue growth is real or just prices', 'Adjusting multi-year comparisons', 'Explaining "growth" to managers'],
   'macro-3': ['Costing imports in lei', 'Explaining margin changes from exchange rates', 'Understanding effects of central bank rate changes'],
-  'economics-2': ['How many units cover fixed costs', 'Judging a new store or product', 'Setting minimum sales targets'],
+  'bizecon-1': ['How many units cover fixed costs', 'Judging a new store or product', 'Setting minimum sales targets'],
   'bizecon-2': ['Setting prices from costs', 'Checking the real margin after a discount', 'Avoiding markup/margin mix-ups'],
   'bizecon-3': ['Checking if each order makes money', 'Comparing CLV with acquisition cost', 'Finding the cost that hurts profit most'],
   'pybasics-1': ['Small calculations and quick scripts', 'Storing settings like rates and dates', 'Understanding pandas code later'],
@@ -1259,14 +1259,21 @@ async function fillExamples() {
   }
 }
 
+/* Every lesson has the same 5 sections (docs/content-structure.md). A section with no content yet
+   shows a "coming soon" note instead of breaking the page. */
 const STEPS = ['Explanation', 'Used for', 'Syntax', 'Try it', 'Quiz'];
+const isEmpty = v => v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+const sectionSoon = (title, text) => `<div class="card stack" style="gap:6px;border-left:4px solid var(--tc)"><b>${title}</b>${text ? `<p class="small muted" style="margin:0">${text}</p>` : ''}</div>`;
 function viewLesson(k, i) {
   const t = TRACKS[k], l = t.lessons[i], st = Math.min(4, Math.max(0, (view.sub && view.sub.step) || 0));
   if (!lessonOpen(t, i)) return `<div class="stack" style="--tc:${t.color}"><button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
   <span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span><h2>${l.title}</h2>${gateCard('This lesson needs a free account', 'Without an account you can read the Basic lessons of every subject. Create an account to open all lessons, take quizzes and save your progress.')}</div>`;
+  if (l.status === 'soon') return `<div class="stack" style="--tc:${t.color}"><button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
+  <span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span><h2>${l.title}</h2><p class="muted">${l.sum}</p>${sectionSoon('This lesson is coming soon', 'We are still writing it. The other lessons of this subject are ready.')}</div>`;
   /* Remember the last opened lesson for the "Welcome back" home page. */
   if (!P.last || P.last.k !== k || P.last.i !== i) { P.last = { k, i, at: Date.now() }; save(); }
-  const tryArea = t.num && l.tryq.o
+  const tryArea = isEmpty(l.tryit) && isEmpty(l.tryq) ? sectionSoon('Try it is coming soon')
+    : t.num && l.tryq.o
     ? `<p>${esc(l.tryq.q)}</p><div class="opts">${shuffle(l.tryq.o.length).map(o => `<button class="opt" data-act="try-opt" data-o="${o}">${esc(l.tryq.o[o])}</button>`).join('')}</div><div id="try-out" aria-live="polite"></div>`
     : t.num
     ? `<p>${esc(l.tryq.q)}</p><div class="ansrow"><label for="try-num">Your answer<input class="numans" id="try-num" inputmode="decimal" autocomplete="off"></label>
@@ -1290,11 +1297,11 @@ function viewLesson(k, i) {
     <div class="row"><a class="btn${done ? ' ghost' : ''}" href="#${l.before.k}-theory-${l.before.i + 1}">${done ? 'Review' : 'Learn first'}: ${bt.name} · ${bl.title}</a></div></div>`; })() : ''}
   ${(st === 0 || st === 3) && l.ahead ? `<div class="msg info small"><b>Used here before its own lesson:</b> ${l.ahead.map(([lab, id]) => { const j = t.lessons.findIndex(x => x.id === id); return j < 0 ? esc(lab) : `<a href="#${k}-theory-${j + 1}">${esc(lab)}</a> (lesson ${j + 1})`; }).join(' · ')}. Copy the examples as they are for now; each one is explained in its own lesson.</div>` : ''}
   ${[
-    `<div class="prose">${l.body}</div>`,
+    isEmpty(l.body) ? sectionSoon('The explanation is coming soon') : `<div class="prose">${l.body}</div>`,
     useHtml(l, true),
-    `<pre class="code${t.sqlEngine ? ' sql-hl' : ''}">${esc(l.syntax)}</pre>${exampleHtml(k, l)}`,
+    (isEmpty(l.syntax) ? sectionSoon('Syntax is coming soon') : `<pre class="code${t.sqlEngine ? ' sql-hl' : ''}">${esc(l.syntax)}</pre>`) + exampleHtml(k, l),
     `<div class="card">${tryArea}</div>`,
-    `${!hasAccount() ? gateCard('Quizzes need an account', 'Create a free account, then add this subject to My subjects to take its quizzes. Your results are saved to your account.')
+    `${isEmpty(l.quiz) ? sectionSoon('The quiz is coming soon') : !hasAccount() ? gateCard('Quizzes need an account', 'Create a free account, then add this subject to My subjects to take its quizzes. Your results are saved to your account.')
       : !isMine(k) ? `<div class="card stack" style="border-left:4px solid var(--accent)"><b>Add ${t.name} to My subjects</b><p class="small" style="margin:0">Quizzes count towards your progress, so first add this subject to your subjects.</p><div class="row"><button class="btn" data-act="toggle-mine" data-k="${k}">+ Add to my subjects</button></div></div>`
       : view.sub.qrun ? `<div class="card stack">${quizBlock(l.quiz, l.id)}
     <div id="lesson-done"></div></div>` : quizStatusCard(l)}

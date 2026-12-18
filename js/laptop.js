@@ -38,7 +38,7 @@ const LT_TASKS = [
       { id: 'month', q: 'Which dates count as October?', a: 'October 1 to 31. All the orders in the database are from October, so you don\'t need a date filter this time.' }
     ],
     hints: { cols: ['cols', 'Ana needs two columns: the city and its revenue.'], rows: ['', 'Ana asked for the <b>top 3</b> cities.'], order: ['sort', 'Ana wants the biggest revenue first.'], values: ['status', 'Check which orders you counted: Ana said only Delivered orders count.'] } },
-  { id: 'sql-t2', k: 'sql', from: 'Diana Munteanu', first: 'Diana', role: 'Analytics Lead', init: 'DM', color: '#6b3fb8', time: '10:02', due: 'Wed 12:00', level: 'Harder',
+  { id: 'sql-t2', k: 'sql', from: 'Diana Munteanu', first: 'Diana', role: 'Analytics Lead', init: 'DM', color: '#6b3fb8', time: '10:02', due: 'Wed 12:00', level: 'Advanced',
     title: 'Customer summary for the CRM team',
     mail: `<p>Hi!</p><p>The CRM team wants to send personal offers. Can you prepare a <b>customer summary</b> for them: who buys from us, how much, and what they like?</p><p>Thanks,<br>Diana</p>`,
     desc: 'A summary per customer for the CRM team\'s personal offers: what they bought, how much, and their favourite category.',
@@ -56,7 +56,7 @@ const LT_TASKS = [
       { id: 'when', q: 'When do you need it?', a: 'By Wednesday at noon.' }
     ],
     hints: { cols: ['cols', 'Diana needs four columns: name, delivered orders, total spend and favourite category.'], rows: ['who', 'Check which customers are in: only those with at least one Delivered order.'], order: ['sort', 'Diana wants the highest spend first.'], values: ['fav', 'Check the counts, the spend and the favourite category (most spend; a tie goes to the first A to Z), using Delivered orders only.'] } },
-  { id: 'sql-t3', k: 'sql', from: 'Ion Bivol', first: 'Ion', role: 'Category Manager', init: 'IB', color: '#b4521d', time: '11:47', due: 'Thu 15:00', level: 'Harder',
+  { id: 'sql-t3', k: 'sql', from: 'Ion Bivol', first: 'Ion', role: 'Category Manager', init: 'IB', color: '#b4521d', time: '11:47', due: 'Thu 15:00', level: 'Advanced',
     title: 'Electronics range review',
     mail: `<p>Hi!</p><p>For the range review I need a <b>sales overview of our Electronics products</b>. Can you put it together from the database?</p><p>Thanks,<br>Ion</p>`,
     desc: 'A sales overview of the Electronics products for Ion\'s range review.',

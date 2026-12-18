@@ -10,7 +10,15 @@ const curTask = k => TRACKS[k].tasks[taskSel[k] || 0];
 const KEY = 'dpp-progress-v1';
 const emptyP = () => ({ lessons: {}, quiz: {}, stars: {}, logic: {}, tasks: {}, drills: {}, mine: [] });
 let P = emptyP();
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) P = Object.assign(P, s); } catch (e) {}
+/* Moves progress saved under an old lesson or task ID (see ID_ALIASES in catalog.js) to the new ID. */
+function migrateIds(p) {
+  for (const f of ['lessons', 'quiz', 'tasks']) {
+    const o = p[f]; if (!o) continue;
+    for (const id of Object.keys(o)) { const n = newId(id); if (n !== id) { if (!(n in o)) o[n] = o[id]; delete o[id]; } }
+  }
+  return p;
+}
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) P = migrateIds(Object.assign(P, s)); } catch (e) {}
 P.drills = P.drills || {};
 function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} cloudSave(); sbSave(); }
 
@@ -49,7 +57,7 @@ async function initAccount() {
         const [pr, pg] = await withTimeout(Promise.all([db.doc(`data/users/${id}/profile`).get(), db.doc(`data/users/${id}/progress`).get()]), 10000);
         ACC.mode = 'cloud'; ACC.db = db; ACC.id = id;
         ACC.profile = pr.exists ? pr.data() : null;
-        if (pg.exists) { try { P = Object.assign(emptyP(), JSON.parse(pg.data().p)); localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+        if (pg.exists) { try { P = migrateIds(Object.assign(emptyP(), JSON.parse(pg.data().p))); localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
       }
     }
   } catch (e) { ACC.mode = 'local'; }
@@ -104,7 +112,7 @@ const sbName = u => (u.user_metadata && u.user_metadata.username) || String(u.em
 /* Joins two progress objects: nothing done in either one is lost. Used when someone logs in for the
    first time on a browser where they already practised without an account. */
 function mergeP(a, b) {
-  const r = emptyP(); a = a || {}; b = b || {};
+  const r = emptyP(); a = migrateIds(a || {}); b = migrateIds(b || {});
   for (const f of ['lessons', 'logic', 'tasks', 'drills']) r[f] = Object.assign({}, a[f], b[f]);
   r.stars = Object.assign({}, a.stars); for (const k in b.stars || {}) r.stars[k] = Math.max(r.stars[k] || 0, b.stars[k] || 0);
   r.quiz = Object.assign({}, b.quiz);
@@ -223,10 +231,10 @@ function navAcc() {
   if (a) a.textContent = ACC.profile && ACC.signedIn ? 'My progress' : 'Log in';
 }
 const isMine = k => (P.mine || []).includes(k);
-/* Access: visitors without an account see only Basic lessons (first 3 where a subject has no levels).
+/* Access: visitors without an account see only Basic lessons (first 3 where a subject has no level picker).
    Tests, practice and quizzes need an account; a quiz also needs the subject in "My subjects". */
 const hasAccount = () => sbOn() ? !!SB.user : !!(ACC.profile && ACC.profile.email && ACC.signedIn);
-const lessonOpen = (t, i) => hasAccount() || (t.lessons.some(l => l.tier) ? t.lessons[i].tier === 'Basic' : i < 3);
+const lessonOpen = (t, i) => hasAccount() || (t.levelsGuide ? t.lessons[i].tier === 'Basic' : i < 3);
 function gateCard(title, text) {
   const old = !sbOn() && ACC.profile && !ACC.profile.email;
   return `<div class="card stack" style="border-left:4px solid var(--accent)"><b>🔒 ${title}</b><p class="small" style="margin:0">${text}</p>
@@ -239,8 +247,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 function shuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function starsHtml(n, cls = '') { return `<span class="stars ${cls}" aria-label="${n} of 3 stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(3 - n)}</span></span>`; }
 function starsFor(score) { return score >= 5 ? 3 : score === 4 ? 2 : score === 3 ? 1 : 0; }
-/* Bonus lessons are extra: they never count towards progress or the % ring. */
-const isBonus = l => l.tier === 'Bonus' || l.bonus === true;
+/* Bonus lessons are extra, and "Coming soon" lessons (status: 'soon') are not written yet:
+   neither counts towards progress or the % ring. */
+const isBonus = l => l.tier === 'Bonus' || l.bonus === true || l.status === 'soon';
 function trackStats(k) {
   const t = TRACKS[k];
   const core = t.lessons.filter(l => !isBonus(l)), n = core.length, bonus = t.lessons.length - n;

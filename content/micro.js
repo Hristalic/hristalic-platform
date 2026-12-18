@@ -3,7 +3,7 @@
    Lesson titles, summaries and levels are in js/catalog.js. */
 addContent('micro', {
   lessons: {
-    'economics-1': {
+    'micro-1': {
       body: `<p>The <b>law of demand</b>: when the price goes up, people usually buy less. The <b>supply</b> side works the other way: higher prices make sellers offer more.</p>
 <p><b>Price elasticity of demand</b> measures how strongly quantity reacts to price. If it is above 1 (in absolute value), demand is <b>elastic</b>: a price rise lowers revenue. Below 1 it is <b>inelastic</b>: a price rise raises revenue.</p>
 <p><b>At work:</b> before a discount or a price increase, analysts estimate elasticity from past sales to predict the effect on revenue.</p>`,
@@ -39,7 +39,7 @@ addContent('micro', {
     }
   },
   examples: {
-    'economics-1': { code: `Wool scarf: price €45 → €40.50 (−10%), sales 100 → 115 (+15%)\n\nelasticity = 15% / 10%\nrevenue before = 45 × 100\nrevenue after  = 40.50 × 115`, out: `|E| = 1.5  (elastic)\nrevenue: €4,500 → €4,657.50`,
+    'micro-1': { code: `Wool scarf: price €45 → €40.50 (−10%), sales 100 → 115 (+15%)\n\nelasticity = 15% / 10%\nrevenue before = 45 × 100\nrevenue after  = 40.50 × 115`, out: `|E| = 1.5  (elastic)\nrevenue: €4,500 → €4,657.50`,
     why: `<p>Buyers reacted strongly: sales rose 15% for a 10% price cut, so |E| = 1.5 is above 1 and demand is <b>elastic</b>. That is why the lower price brought <b>more</b> revenue.</p><p>If |E| were below 1, the same price cut would have reduced revenue.</p>` },
     'micro-2': { code: `Units   Total cost   Total revenue\n200     4,000        6,000\n201     4,018        6,025\n\nMC = (4,018 − 4,000) / 1\nMR = (6,025 − 6,000) / 1`, out: `MC = €18\nMR = €25   → MR > MC: making the 201st unit adds €7 profit`,
     why: `<p>Marginal thinking ignores the past and asks only about the next unit: it costs €18 more and brings €25 more, so it is worth making. Keep producing while MR is above MC.</p><p>Profit is highest where MR = MC; past that point each extra unit loses money.</p>` },

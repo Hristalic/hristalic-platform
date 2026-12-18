@@ -5,7 +5,7 @@
    Learners can only read live rows; only an account listed in the table "admins" can read drafts and save.
    Table setup: docs/tasks-database.sql in this repository. */
 const TDB = { rows: null, err: '', loading: false, base: null, view: 'list', draft: null, isNew: false, subject: '', q: '', msg: '', errs: [], busy: false, delAsk: false };
-const TDB_LEVELS = ['Basic', 'Harder', 'Expert'];
+const TDB_LEVELS = ['Basic', 'Advanced', 'Expert'];
 const TDB_STATUS = [['draft', 'Draft (only you)'], ['live', 'Live (learners see it)'], ['archived', 'Archived (hidden)']];
 const TDB_QC = [['cols', 'Wrong number of columns', true], ['rows', 'Wrong number of rows', true], ['order', 'Right rows, wrong order', true], ['values', 'Numbers do not match', true], ['nulls', 'Empty cells (NULL) in the result', false]];
 const TDB_KIND_NAME = { sql: 'SQL query (checked against the model solution)', excel: 'Excel formula (checked against one number)', number: 'Number answers (one or more boxes)' };
@@ -16,7 +16,7 @@ const tdbStrip = role => String(role || '').endsWith(TDB_CORP) ? String(role).sl
 const tdbInit = name => String(name || '').split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).slice(0, 2).join('');
 const tdbTaskOf = id => { for (const k in TRACKS) { const x = TRACKS[k].tasks.find(t => t && t.id === id); if (x) return [k, x]; } return [null, null]; };
 const tdbLessonId = ([k, i]) => TRACKS[k] && TRACKS[k].lessons[i] ? TRACKS[k].lessons[i].id : null;
-const tdbLessonRef = id => { for (const k in TRACKS) { const i = TRACKS[k].lessons.findIndex(l => l.id === id); if (i >= 0) return [k, i]; } return null; };
+const tdbLessonRef = id => { id = newId(id); for (const k in TRACKS) { const i = TRACKS[k].lessons.findIndex(l => l.id === id); if (i >= 0) return [k, i]; } return null; };
 
 /* One task (built-in objects) -> one table row. */
 function tdbRowFrom(k, c, l, pos) {
@@ -38,6 +38,7 @@ function tdbBuiltIn() {
 
 /* One live row -> the objects the pages use (practice task, work laptop task, "lessons that help"). */
 function tdbApply(r) {
+  r = { ...r, id: newId(r.id), level: newLevel(r.level) };  // rows saved before the 2026-12-18 renames
   const T = TRACKS[r.subject]; if (!T) return;
   const d = r.data || {};
   let [, c] = tdbTaskOf(r.id);
