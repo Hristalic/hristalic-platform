@@ -181,5 +181,6 @@ Passing a level test with 2 stars or more marks every lesson of that level done 
 - Excel tasks with one number as the answer have the attachment `orders_october.xlsx` in their mail. "Open in Sheets" opens it; the learner writes a formula in any cell and presses "Ada, check cell". The answer must be a formula. A right answer completes the task, gives the XP, and the reply mail shows the workbook, the cell and the formula, plus Ada's feedback and the rating. The Practice page stays as a second way.
 - "Download Excel" gives a real .xlsx with every sheet, the values and the formulas.
 - Workbooks can be attached to laptop SQL tasks like saved results.
-- Next: charts (bar, line, pie) to attach to a reply; optional upload of a real Excel file for checking.
+- Charts: "Insert chart" adds a bar, line or pie chart to the sheet (up to 6 per sheet, 50 points each). Sheets guesses the Labels and Values ranges; the learner can change them (also from another sheet, like `Orders!C2:C13`), the type and the title. Ada adds a short note when the chart doesn't fit the data: a pie with negative numbers or more than 5 slices, a line chart for categories, a long time series as bars, or a title that doesn't say the message. Charts download as an image (.svg); "Download Excel" has the data and formulas. Charts travel with the workbook when it is attached to a task.
+- Next (optional): upload a real Excel file for Ada to check; tasks whose answer is a chart.
 
