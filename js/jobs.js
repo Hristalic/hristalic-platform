@@ -88,3 +88,80 @@ function interviewAct(act, b) {
   if (act === 'iv-finish') { jobOf(r).interview = { date: new Date().toISOString().slice(0, 10), tools: s.tools }; save(); view.sub = null; }
   route(); window.scrollTo(0, 0); return true;
 }
+
+/* ---------- Workplace tasks (plan B.19, B.20) ----------
+   "Start task" on a role page sends the task as a mail to the work laptop. Tasks built for the laptop (LT_TASKS) use their
+   own mail, chat and QC. Every other task arrives as a mail with the full brief, the deadline, the clue lessons and,
+   for Junior tasks, the manager's tips; "Open the work file" opens it on the subject's Practice page.
+   At most JOB_MAX_OPEN tasks can be in progress at once. Saved in P.jobs[<role id>].taken[<task id>] = { at, due }. */
+const JOB_MAX_OPEN = 5;
+const JOB_DAYS = { Junior: 2, Mid: 3, Senior: 5 };
+const jobTaken = r => { const j = jobOf(r); return j.taken || (j.taken = {}); };
+const isLtTask = id => typeof ltTask === 'function' && !!ltTask(id);
+/* All tasks in progress: role tasks taken and not solved, plus laptop tasks not complete. */
+function jobOpenIds() {
+  const ids = new Set();
+  for (const r of ROLES) if (r.id && P.jobs && P.jobs[r.id]) for (const id in P.jobs[r.id].taken || {}) if (!P.tasks[id] && !isLtTask(id)) ids.add(id);
+  const lt = (P.laptop && P.laptop.tasks) || {};
+  for (const id in lt) if (lt[id].status !== 'done') ids.add(id);
+  return [...ids];
+}
+const jobIsOpen = id => jobOpenIds().includes(id);
+function jobDue(level) {
+  const d = new Date(); let n = JOB_DAYS[level] || 2;
+  while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; }
+  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' 17:00';
+}
+/* What the Start button on a role task card shows: '' (no button), or [label, disabled note]. */
+function jobStartState(id) {
+  if (P.tasks[id]) return ['Review task', ''];
+  if (jobIsOpen(id)) return ['Continue task', ''];
+  if (!isAdmin() && jobOpenIds().length >= JOB_MAX_OPEN) return ['', `You have ${JOB_MAX_OPEN} tasks in progress. Finish one before you start another.`];
+  return ['Start task', ''];
+}
+function jobStart(ri, k, i) {
+  const r = ROLES[ri], tk = TRACKS[k].tasks[i]; if (!r || !tk || !hasAccount()) return;
+  if (taskLock(r, k) && !P.tasks[tk.id]) return;
+  const [label] = jobStartState(tk.id); if (!label) return;
+  const s = ltS(); s.on = true; s.arrived = s.arrived || {};
+  if (isLtTask(tk.id)) { s.arrived[tk.id] = 1; LT.mail = 'in-' + tk.id; }
+  else { const tk0 = jobTaken(r); if (!tk0[tk.id]) tk0[tk.id] = { at: ltNow().slice(4), due: jobDue(tk.level || 'Junior') }; LT.mail = 'job-' + tk.id; }
+  s.read[LT.mail] = 1; LT.app = 'mail'; LT.folder = 'in'; LT.taskOpen = null; save();
+  location.hash = 'laptop';
+}
+/* Mails for role tasks that are not laptop tasks. */
+function jobMails() {
+  const out = [];
+  for (const r of ROLES) {
+    const taken = (P.jobs && r.id && P.jobs[r.id] && P.jobs[r.id].taken) || {};
+    for (const id in taken) {
+      if (isLtTask(id)) continue;
+      const ref = taskRef(id); if (!ref) continue;
+      const [k, i] = ref, tk = TRACKS[k].tasks[i], x = taken[id];
+      const t = { id, k, i, job: true, from: tk.from, first: String(tk.from).split(' ')[0], role: tk.role, init: tk.init, color: TRACKS[k].color, title: tk.title, due: x.due, level: tk.level || 'Junior' };
+      out.push({ id: 'job-' + id, t, from: tk.from, time: x.at, subj: tk.title, prev: strip(tk.brief).replace(/\s+/g, ' ').trim() });
+      if (P.tasks[id]) {
+        if (!x.done) x.done = ltNow().slice(4);
+        out.push({ id: 'jobres-' + id, t, sent: true, time: x.done || '', subj: 'Re: ' + tk.title, prev: 'Here is the result…' });
+        out.push({ id: 'jobok-' + id, t, from: tk.from, time: x.done || '', subj: 'Re: ' + tk.title, prev: 'Thank you, this is what I needed.' });
+      }
+    }
+  }
+  return out;
+}
+function jobMailBody(m, head) {
+  const t = m.t, tk = TRACKS[t.k].tasks[t.i], solved = P.tasks[t.id];
+  if (m.id.startsWith('job-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>Hi!</p>${/<p/.test(tk.brief) ? tk.brief : `<p>${tk.brief}</p>`}
+    <p><b>Due:</b> ${esc(t.due)} · <b>Level:</b> ${esc(t.level)}</p>
+    ${t.level === 'Junior' && tk.hints && tk.hints.length ? `<p><b>Some tips from me:</b></p><ul>${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
+    ${helpLinks(t.id, t.level === 'Junior' ? 'Lessons that help' : 'Clues: lessons that help')}
+    <p>Thanks!<br>${esc(t.first)}</p>
+    <div class="lt-mact">${solved ? '<span class="lpill ok">✓ Done</span>' : '<span class="lpill">In progress</span>'}<button class="lbtn" data-act="open-task" data-k="${t.k}" data-i="${t.i}">${solved ? 'Review my work' : 'Open the work file →'}</button></div>`;
+  if (m.id.startsWith('jobres-')) return head('To: ' + esc(t.from), m.time || 'sent') + `<p>Hi ${esc(t.first)},</p><p>Here is the result you asked for. I checked it before sending.</p><p>Best regards</p>`;
+  if (m.id.startsWith('jobok-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>Thank you, this is exactly what I needed. Great work!</p><p>${esc(t.first)}</p><div class="lt-mact"><span class="lpill ok">✓ Task approved</span></div>`;
+  return '';
+}
+function jobAct(act, b) {
+  if (act !== 'job-start') return false;
+  jobStart(+b.dataset.r, b.dataset.k, +b.dataset.i); return true;
+}

@@ -159,3 +159,7 @@ Task links (`task_roles`, `task_lessons`) are written only for tasks already sav
 ## Job interview (plan B.19, `js/jobs.js`)
 
 "Take the role" starts a short interview by the role's hiring manager (`JOB_MANAGERS`). For each Required subject: "Have you worked with it?" Yes → 5 random questions from its Basic test (4 or 5 correct = ready); No → to learn. Everyone starts as Junior. Role tasks stay locked until the interview is done, and a task stays locked while its subject is "to learn"; it opens after a retake with a pass, or after 2 stars in that subject's Basic test. Solved tasks always stay open. Saved in the progress bundle as `P.jobs[<role id>].interview` (date, answers per subject). Admin sees every task open.
+
+## Workplace tasks (plan B.19, B.20, `js/jobs.js`)
+
+"Start task" on a role task sends the task as a mail to the work laptop and opens it. Laptop tasks (`LT_TASKS`) use their own mail, chat and QC. Every other task arrives as a mail with the full brief, the deadline (Junior 2, Mid 3, Senior 5 working days), the clue lessons, and for Junior tasks the manager's tips; "Open the work file" opens it on the subject's Practice page. When it is solved, the result mail and the manager's thanks appear. At most 5 tasks can be in progress (`JOB_MAX_OPEN`). Saved as `P.jobs[<role id>].taken[<task id>]` = { at, due, done }.
