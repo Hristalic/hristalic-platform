@@ -115,11 +115,14 @@ function mergeP(a, b) {
   return r;
 }
 async function sbAfterLogin(user) {
-  const { data, error } = await withTimeout(SB.client.from('progress').select('progress').eq('user_id', user.id).maybeSingle(), 15000);
+  const { data, error } = await withTimeout(SB.client.from('progress').select('progress, profile').eq('user_id', user.id).maybeSingle(), 15000);
   if (error) throw error;
   SB.user = user; ACC.id = user.id; ACC.signedIn = true; ACC.creating = false;
   const name = sbName(user);
-  ACC.profile = { name, nickname: name, username: name, email: sbIsRealEmail(user.email) ? user.email : '' };
+  /* Profile details (name, work, goal) live in progress.profile.details. Right after sign-up they are
+     only in the account's metadata (no row exists yet while the email waits for confirmation). */
+  const details = (data && data.profile && data.profile.details) || (user.user_metadata && user.user_metadata.details) || null;
+  ACC.profile = { name, nickname: name, username: name, email: sbIsRealEmail(user.email) ? user.email : '', details };
   P = mergeP(data ? data.progress : null, P);
   try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
   await sbPush();
@@ -127,8 +130,21 @@ async function sbAfterLogin(user) {
 }
 async function sbPush() {
   if (!sbOn() || !SB.user) return;
-  const { error } = await SB.client.from('progress').upsert({ user_id: SB.user.id, profile: { username: ACC.profile.username }, progress: P, updated_at: new Date().toISOString() });
+  const { error } = await SB.client.from('progress').upsert({ user_id: SB.user.id, profile: sbProfileRow(), progress: P, updated_at: new Date().toISOString() });
   ACC.err = !error ? '' : error.code === '23505' ? 'This username was taken by someone else in the meantime. Write to us (see the privacy policy) and we will help.' : 'Your latest progress could not be saved to your account. It is still saved in this browser.';
+}
+function sbProfileRow() {
+  const r = { username: ACC.profile.username };
+  if (ACC.profile.details) r.details = ACC.profile.details;
+  return r;
+}
+/* Saves edited profile details to the account. Throws when the save fails. */
+async function sbSaveDetails(details) {
+  const old = ACC.profile.details;
+  ACC.profile.details = details;
+  await sbPush();
+  if (ACC.err) { ACC.profile.details = old; const m = ACC.err; ACC.err = ''; throw new Error(m.replace('Your latest progress', 'Your details')); }
+  try { await SB.client.auth.updateUser({ data: { details } }); } catch (e) {}
 }
 let sbTimer = null;
 function sbSave() { if (!sbOn() || !SB.user) return; clearTimeout(sbTimer); sbTimer = setTimeout(() => sbPush().catch(() => {}), 800); }
@@ -139,9 +155,9 @@ async function sbUsernameTaken(username) {
 }
 /* Sign up with email + username + password. When Supabase asks to confirm the email, no session comes
    back: the person gets a link by email and logs in after clicking it. */
-async function sbSignUp(email, username, password) {
+async function sbSignUp(email, username, password, details) {
   if (await sbUsernameTaken(username)) throw new Error('This username is taken. Choose another one.');
-  const { data, error } = await SB.client.auth.signUp({ email, password, options: { data: { username }, emailRedirectTo: sbSiteUrl() } });
+  const { data, error } = await SB.client.auth.signUp({ email, password, options: { data: { username, details }, emailRedirectTo: sbSiteUrl() } });
   if (error) {
     if (error.code === 'user_already_exists' || error.code === 'email_exists' || /already registered|already exists/i.test(error.message)) throw new Error('An account with this email already exists. Log in, or use "Forgot your password?".');
     if (error.code === 'weak_password') throw new Error('This password is too weak. Use at least 9 characters with at least 1 symbol.');
@@ -179,7 +195,7 @@ async function sbSetPassword(password) {
 async function sbLogOut() {
   clearTimeout(sbTimer); try { await sbPush(); } catch (e) {}
   try { await SB.client.auth.signOut(); } catch (e) {}
-  SB.user = null; ACC.profile = null; ACC.signedIn = false; ACC.id = null; ACC.err = ''; ACC.admin = false; TDB.rows = null; TDB.view = 'list'; TDB.draft = null;
+  SB.user = null; ACC.profile = null; ACC.signedIn = false; ACC.id = null; ACC.err = ''; ACC.editing = false; ACC.admin = false; TDB.rows = null; TDB.view = 'list'; TDB.draft = null;
   P = emptyP(); try { localStorage.removeItem(KEY); } catch (e) {}
 }
 async function sbDeleteAccount() {

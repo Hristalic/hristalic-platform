@@ -495,3 +495,10 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 .legal ul { margin: 0; padding-left: 20px; }
 .legal table.data th, .legal table.data td { white-space: normal; vertical-align: top; }
 .legal table.data { width: 100%; }
+
+/* Full profile fields (sign-up and Edit my details) */
+.pf .pd-h { margin: 10px 0 0; font-size: 1.05rem; padding-top: 10px; border-top: 1px solid var(--line); }
+.pf .pd-h:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.pf .pd-2 { gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.pf .pd-2 > label { flex: 1 1 200px; }
+.pf .pd-2[hidden] { display: none; }
