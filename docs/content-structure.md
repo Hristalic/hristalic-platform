@@ -47,7 +47,7 @@ Two separate scales:
 | Category | `js/app.js`, `CATS.foundations` or `CATS.tools` | each subject in exactly one |
 | Name | `name` | |
 | Intro | `intro` | one short paragraph |
-| Level tests | `levels` (topic tests, 5 questions each) | Each topic test belongs to a lesson level (`TEST_TIERS` in catalog.js); the site joins them into one test per level (Basic, Advanced, Expert, only levels that have lessons). Add questions for a level that has none in `EXTRA_TESTS`; until then it shows "In progress, to be added". Stars: all correct 3, 80% 2, 60% 1; 2 stars unlock the next level. |
+| Level tests | `levels` (topic tests, 5 questions each) | Each topic test belongs to a lesson level (`TEST_TIERS` in catalog.js); the site joins them into one test per level (Basic, Advanced, Expert, only levels that have lessons). Add questions for a level that has none in `EXTRA_TESTS`; until then it shows "In progress, to be added". Question bank (`js/test-bank.js`, Dec 19): every live subject has 25 Basic + 25 Advanced questions, each with a topic group `g`. A level test draws 10 questions (`TEST_SIZE`), the job interview 5 + 5, spread across topics (`testDraw`). Stars (from the drawn questions): all correct 3, 80% 2, 60% 1; 2 stars unlock the next level. |
 | Level guide | `levelsGuide` (optional) | turns on the level picker above the lessons |
 
 ## Lesson
@@ -167,7 +167,7 @@ Task links (`task_roles`, `task_lessons`) are written only for tasks already sav
 ## Task tracking, XP and job level (plan B.20, B.21, `js/jobs.js`, `docs/task-attempts.sql`)
 
 Each role task started keeps an attempt record (`P.jobs[<role id>].taken[<task id>]`): taken and due time, active seconds (only while the task is open and the page is visible), tries, hints opened, delivery time, on time or late, XP, and feedback. A copy goes to the Supabase table `task_attempts` (one row per learner, task and repeat). After a task is solved, Ada gives automatic feedback (tries, time, hints, deadline) and the learner rates clarity and difficulty (1 to 5) with an optional comment.
-XP: Junior 100, Mid 250, Mid · Challenge 400; a repeat of a recurring task (`recurring: true` or `task_type = 'recurring'`) gives half. Job levels, five steps, no Senior: Junior · New (start), Junior · Experienced (500 XP), Mid · Starter (1,500 XP + 2 Mid tasks done), Mid · Experienced (4,000 XP + 8 Mid tasks), Mid · Progressive (8,000 XP + 15 Mid tasks); Mid and Challenge tasks both count. The learner is asked "Would you like to grow?" and can say Not now. Levels never go down: after 30 days without a finished task a Mid level shows "Needs a refresh" until the next task is done.
+XP: Junior 100, Mid 250, Mid · Challenge 400; a repeat of a recurring task (`recurring: true` or `task_type = 'recurring'`) gives half. Job levels, five steps, no Senior: about 10, 15, 25 and 35 tasks per step (Hristina 2026-12-19): Junior · New (start), Junior · Experienced (1,000 XP), Mid · Starter (2,500 XP + 3 Mid tasks done), Mid · Experienced (9,000 XP + 15 Mid tasks), Mid · Progressive (18,000 XP + 30 Mid tasks); Mid and Challenge tasks both count. After the top level, about 50 more tasks earn the "Role mastered" badge (30,000 XP + 80 Mid tasks, `JOB_MASTER`). The learner is asked "Would you like to grow?" and can say Not now. Levels never go down: after 30 days without a finished task a Mid level shows "Needs a refresh" until the next task is done.
 
 ## Test out of a level, and the subject grade (plan B.24)
 

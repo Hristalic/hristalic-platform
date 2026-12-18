@@ -1370,7 +1370,7 @@ function viewTest(k) {
       <span class="lvl-badge">${i + 1}</span>
       <div class="stack" style="gap:4px;flex:1;min-width:0"><b>${lv.name} <span class="pill lv-${lv.tier}">${lv.tier} lessons</span></b>
         ${lv.topics.length ? `<span class="small muted">Covers: ${esc(lv.topics.join(', '))}</span>` : ''}
-        <span class="small muted">${lv.soon ? 'In progress, to be added' : locked ? `Earn 2 stars in the ${prev.tier} test to unlock` : lv.qs.length + ' questions'}</span></div>
+        <span class="small muted">${lv.soon ? 'In progress, to be added' : locked ? `Earn 2 stars in the ${prev.tier} test to unlock` : lv.qs.length > TEST_SIZE ? `${TEST_SIZE} questions, drawn from ${lv.qs.length}` : lv.qs.length + ' questions'}</span></div>
       ${lv.soon ? '' : `<div class="stack" style="gap:6px;align-items:flex-end">${starsHtml(st)}
         <button class="btn ${st ? 'ghost' : ''}" data-act="start-test" data-i="${i}" ${locked ? 'disabled' : ''}>${st ? 'Retry' : 'Start'}</button></div>`}
     </div>`; }).join('')}
@@ -1380,32 +1380,33 @@ function viewTest(k) {
 
 function viewRun(k) {
   const t = TRACKS[k], s = view.sub, lv = t.levels[s.level];
-  const bar = `<div class="qbar">${lv.qs.map((_, n) => `<span class="${s.res[n] === true ? 'ok' : s.res[n] === false ? 'bad' : n === s.n ? 'cur' : ''}"></span>`).join('')}</div>`;
-  if (s.n >= lv.qs.length) {
-    const score = s.res.filter(Boolean).length, st = starsFor(score, lv.qs.length), best = P.stars[testKey(k, s.level)] || 0;
+  if (!s.qs) s.qs = testDraw(lv.qs, TEST_SIZE);
+  const bar = `<div class="qbar">${s.qs.map((_, n) => `<span class="${s.res[n] === true ? 'ok' : s.res[n] === false ? 'bad' : n === s.n ? 'cur' : ''}"></span>`).join('')}</div>`;
+  if (s.n >= s.qs.length) {
+    const score = s.res.filter(Boolean).length, st = starsFor(score, s.qs.length), best = P.stars[testKey(k, s.level)] || 0;
     const next = s.level + 1 < t.levels.length && !t.levels[s.level + 1].soon && Math.max(st, best) >= 2;
     return `<div class="stack" style="--tc:${t.color};max-width:620px">
     ${bar}<div class="card" style="align-items:center;text-align:center;padding:32px">
       <span class="eyebrow">${lv.name}</span>
       ${starsHtml(st, 'big-stars')}
-      <h2>${score} of ${lv.qs.length} correct</h2>${s.testedOut ? `<div class="msg ok">You tested out of the ${lv.tier} level: ${s.testedOut} lesson${s.testedOut === 1 ? '' : 's'} now show "Passed by test".</div>` : ''}${subjectGrade(k) ? `<span class="pill">Grade: ${k ? TRACKS[k].name : ''} ${subjectGrade(k)}</span>` : ''}
+      <h2>${score} of ${s.qs.length} correct</h2>${s.testedOut ? `<div class="msg ok">You tested out of the ${lv.tier} level: ${s.testedOut} lesson${s.testedOut === 1 ? '' : 's'} now show "Passed by test".</div>` : ''}${subjectGrade(k) ? `<span class="pill">Grade: ${k ? TRACKS[k].name : ''} ${subjectGrade(k)}</span>` : ''}
       <p class="muted">${st === 3 ? 'Perfect. You know this level.' : st === 2 ? 'Good work. The next level is open.' : st === 1 ? 'Almost. Score 80% to unlock the next level.' : 'Review the theory lessons and try again.'}</p>
       <div class="row" style="justify-content:center">
         <button class="btn ghost" data-act="start-test" data-i="${s.level}">Try again</button>
         ${next ? `<button class="btn" data-act="start-test" data-i="${s.level + 1}">${t.levels[s.level + 1].name} →</button>` : `<button class="btn" data-act="back">Back to levels</button>`}
       </div></div></div>`;
   }
-  const qq = lv.qs[s.n], answered = s.res[s.n] !== undefined;
+  const qq = s.qs[s.n], answered = s.res[s.n] !== undefined;
   if (!s.ord[s.n]) s.ord[s.n] = shuffle(qq.o.length);
   const qtext = esc(qq.q).split('\n');
   return `<div class="stack" style="--tc:${t.color};max-width:620px">
-  <div class="row" style="justify-content:space-between"><button class="link-btn" data-act="back">✕ Quit</button><span class="small muted">${lv.name} · Question ${s.n + 1} of ${lv.qs.length}</span></div>
+  <div class="row" style="justify-content:space-between"><button class="link-btn" data-act="back">✕ Quit</button><span class="small muted">${lv.name} · Question ${s.n + 1} of ${s.qs.length}</span></div>
   ${bar}
   <div class="card q">
     <h3>${qtext[0]}</h3>${qtext[1] ? `<pre class="code">${qtext[1]}</pre>` : ''}
     <div class="opts">${s.ord[s.n].map(o => `<button class="opt ${answered ? (o === qq.a ? 'right' : o === s.pick ? 'wrong' : '') : ''}" data-act="test-ans" data-o="${o}" ${answered ? 'disabled' : ''}>${esc(qq.o[o])}</button>`).join('')}</div>
     ${answered ? `<div class="msg ${s.res[s.n] ? 'ok' : 'bad'}">${s.res[s.n] ? 'Correct. ' : 'Not quite. '}${esc(qq.e)}</div>
-    <div class="row"><button class="btn" data-act="test-next" autofocus>${s.n + 1 < lv.qs.length ? 'Next question' : 'See my result'}</button></div>` : ''}
+    <div class="row"><button class="btn" data-act="test-next" autofocus>${s.n + 1 < s.qs.length ? 'Next question' : 'See my result'}</button></div>` : ''}
   </div></div>`;
 }
 
@@ -1924,14 +1925,14 @@ document.addEventListener('click', async e => {
   if (act === 'lesson-step') return go({ type: 'lesson', i: view.sub.i, step: +b.dataset.s });
   if (interviewAct(act, b) || jobAct(act, b)) return;
   if (act === 'back') return go(null);
-  if (act === 'start-test') return go({ type: 'test', level: +b.dataset.i, n: 0, res: [], ord: [] });
+  if (act === 'start-test') return go({ type: 'test', level: +b.dataset.i, n: 0, res: [], ord: [], qs: testDraw(t.levels[+b.dataset.i].qs, TEST_SIZE) });
   if (act === 'test-ans') {
-    const s = view.sub, qq = t.levels[s.level].qs[s.n], o = +b.dataset.o;
+    const s = view.sub, qq = s.qs[s.n], o = +b.dataset.o;
     s.pick = o; s.res[s.n] = o === qq.a; return route();
   }
   if (act === 'test-next') {
     const s = view.sub; s.n++; s.pick = null;
-    if (s.n >= t.levels[s.level].qs.length) { const lvT = t.levels[s.level], sc = s.res.filter(Boolean).length, st = starsFor(sc, lvT.qs.length), key = testKey(k, s.level); lpRecord('level_test', key, k, lvT.tier, st > 0, sc, t.levels[s.level].qs.length, { stars: st }); if (st > (P.stars[key] || 0)) { P.stars[key] = st; save(); } if (st >= 2) { s.testedOut = testOut(k, lvT.tier); if (s.testedOut) save(); } }
+    if (s.n >= s.qs.length) { const lvT = t.levels[s.level], sc = s.res.filter(Boolean).length, st = starsFor(sc, s.qs.length), key = testKey(k, s.level); lpRecord('level_test', key, k, lvT.tier, st > 0, sc, s.qs.length, { stars: st }); if (st > (P.stars[key] || 0)) { P.stars[key] = st; save(); } if (st >= 2) { s.testedOut = testOut(k, lvT.tier); if (s.testedOut) save(); } }
     return route();
   }
   if (act === 'adm-reload') { ADM.rows = null; return route(); }

@@ -77,7 +77,7 @@ function interviewAct(act, b) {
   if (act === 'iv-quit') { view.sub = null; return true; }
   if (act === 'iv-next') s.step = 'ask';
   if (act === 'iv-no') { s.tools[tools[s.ti]] = { said: 'no', ok: false }; nextTool(); }
-  if (act === 'iv-yes') { const T = TRACKS[tools[s.ti]], pick = tier => { const lv = T.levels.find(x => x.tier === tier), pool = lv ? lv.qs : []; return shuffle(pool.length).slice(0, 5).map(i => ({ ...pool[i], tier })); };
+  if (act === 'iv-yes') { const T = TRACKS[tools[s.ti]], pick = tier => { const lv = T.levels.find(x => x.tier === tier); return testDraw(lv ? lv.qs : [], 5).map(q => ({ ...q, tier })); };
     s.qs = [...pick('Basic'), ...pick('Advanced')]; s.ord = s.qs.map(q => shuffle(q.o.length)); s.res = []; s.n = 0; s.pick = null; s.step = 'quiz';
     if (!s.qs.length) { s.tools[tools[s.ti]] = { said: 'yes', score: 0, max: 0, ok: true }; nextTool(); } }
   if (act === 'iv-ans') { const o = +b.dataset.o; s.pick = o; s.res[s.n] = o === s.qs[s.n].a; }
@@ -173,9 +173,11 @@ function jobAct(act, b) {
    { at, due, takenAt, dueAt, repeat, secs (active time, only while the task is open and the page is visible), tries,
      hints, done, doneAt, xp, onTime, fb: { clarity, difficulty, comment } }. A copy goes to Supabase task_attempts. */
 const JOB_XP = { Junior: 100, Mid: 250, Challenge: 400 };
-/* Job levels (Hristina 2026-12-19): five steps, no Senior on the platform. Each step needs more XP than the last;
-   the Mid steps also need Mid tasks done (Mid and Challenge tasks both count). [name, XP needed, Mid tasks done] */
-const JOB_LEVELS = [['Junior · New', 0, 0], ['Junior · Experienced', 500, 0], ['Mid · Starter', 1500, 2], ['Mid · Experienced', 4000, 8], ['Mid · Progressive', 8000, 15]];
+/* Job levels (Hristina 2026-12-19): five steps, no Senior on the platform. About 10, 15, 25 and 35 tasks per step,
+   so each step takes more work than the last; the Mid steps also need Mid tasks done (Mid and Challenge tasks both
+   count). After the top level, about 50 more tasks earn the "Role mastered" badge. [name, XP needed, Mid tasks done] */
+const JOB_LEVELS = [['Junior · New', 0, 0], ['Junior · Experienced', 1000, 0], ['Mid · Starter', 2500, 3], ['Mid · Experienced', 9000, 15], ['Mid · Progressive', 18000, 30]];
+const JOB_MASTER = [30000, 80];  // XP and Mid tasks done for the "Role mastered" badge
 const JOB_REFRESH_DAYS = 30;  // Mid levels show "needs a refresh" after this many days without a finished task
 function jobNewAttempt(tk, repeat) {
   const lv = tk.level || 'Junior', d = new Date(); let n = JOB_DAYS[lv] || 2;
@@ -206,7 +208,9 @@ function jobLevelCard(r, ri) {
   <div class="row" style="justify-content:space-between"><b>Your job level: <span class="pill">${esc(lv)}</span> ${esc(r.name)}${stale ? ' <span class="pill" title="No task finished in the last 30 days">Needs a refresh</span>' : ''}</b><span class="small"><b>${xp.toLocaleString('en')} XP</b></span></div>
   <div class="row" style="gap:4px">${JOB_LEVELS.map((l, n) => `<span class="small ${n <= i ? '' : 'muted'}" style="flex:1;min-width:90px;border-top:4px solid ${n <= i ? 'var(--tc)' : 'var(--line,#ddd)'};padding-top:4px">${esc(l[0])}</span>`).join('')}</div>
   ${nx ? `<div class="bar" style="height:8px;border-radius:99px;background:var(--line,#ddd);overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--tc)"></i></div>
-  <span class="small muted">Next: ${esc(nx[0])} at ${nx[1].toLocaleString('en')} XP${nx[2] ? ` and ${nx[2]} Mid tasks done (${jobMidDone(r)} so far)` : ''}. Tasks give ${JOB_XP.Junior} XP (Junior), ${JOB_XP.Mid} (Mid) or ${JOB_XP.Challenge} (Mid · Challenge); a repeat of a recurring task gives half.</span>` : '<span class="small muted">You reached the top level for this role on Hristalic.</span>'}
+  <span class="small muted">Next: ${esc(nx[0])} at ${nx[1].toLocaleString('en')} XP${nx[2] ? ` and ${nx[2]} Mid tasks done (${jobMidDone(r)} so far)` : ''}. Tasks give ${JOB_XP.Junior} XP (Junior), ${JOB_XP.Mid} (Mid) or ${JOB_XP.Challenge} (Mid · Challenge); a repeat of a recurring task gives half.</span>`
+  : xp >= JOB_MASTER[0] && jobMidDone(r) >= JOB_MASTER[1] ? `<div class="msg ok"><b>🏅 Role mastered.</b> You reached the top level and finished ${jobMidDone(r)} Mid tasks. Well done!</div>`
+  : `<span class="small muted">You reached the top level for this role on Hristalic. Next goal: the <b>Role mastered</b> badge at ${JOB_MASTER[0].toLocaleString('en')} XP and ${JOB_MASTER[1]} Mid tasks done (${jobMidDone(r)} so far).</span>`}
   ${stale ? `<span class="small">You haven't finished a task in ${JOB_REFRESH_DAYS} days. Finish one task to keep your level fresh. Your level and XP stay.</span>` : ''}
   ${grow && j.snooze !== grow ? `<div class="msg ok"><b>Would you like to grow to ${esc(grow)}?</b> You have what it needs. <div class="row" style="margin-top:8px"><button class="btn" data-act="job-grow" data-r="${ri}" data-v="${esc(grow)}">Yes, I'm ready</button><button class="btn ghost" data-act="job-snooze" data-r="${ri}" data-v="${esc(grow)}">Not now</button></div></div>` : ''}
 </div>`;

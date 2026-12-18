@@ -1939,12 +1939,22 @@ function buildTests(k, t) {
   t.topicTests = t.levels || [];
   t.levels = TEST_LEVELS.filter(has).map(lv => {
     const parts = t.topicTests.map((x, i) => i).filter(i => tiers[i] === lv);
-    const qs = parts.flatMap(i => t.topicTests[i].qs).concat((EXTRA_TESTS[k] || {})[lv] || []);
+    const bank = (typeof TEST_BANK !== 'undefined' && TEST_BANK[k] || {})[lv] || [];
+    const qs = parts.flatMap(i => t.topicTests[i].qs.map(q => ({ g: 't' + i, ...q }))).concat(((EXTRA_TESTS[k] || {})[lv] || []).map(q => ({ g: 'x', ...q })), bank);
     return { tier: lv, name: lv + ' test', topics: parts.map(i => t.topicTests[i].name), parts, qs, soon: !qs.length };
   });
 }
 for (const k in TRACKS) buildTests(k, TRACKS[k]);
 const testKey = (k, i) => k + '-' + TRACKS[k].levels[i].tier;
+/* A random set of n questions from a level's pool, spread across topics (g): one from each topic in turn. */
+const TEST_SIZE = 10;
+function testDraw(qs, n) {
+  const groups = {}; (qs || []).forEach(q => (groups[q.g || ''] = groups[q.g || ''] || []).push(q));
+  const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const lists = mix(Object.values(groups)).map(mix), out = [];
+  while (out.length < n && lists.some(l => l.length)) for (const l of lists) if (l.length && out.length < n) out.push(l.pop());
+  return mix(out);
+}
 
 const ID_ALIASES = {
   'sql-catalog': 'sqleng-catalog',
@@ -2038,7 +2048,7 @@ function loadTracks(ks) {
   return Promise.all([...new Set(ks)].filter(k => TRACKS[k] && !CONTENT_DONE.has(k)).map(k => CONTENT_LOADING[k] || (CONTENT_LOADING[k] = new Promise((ok, fail) => {
     const s = document.createElement('script');
     const bad = () => { delete CONTENT_LOADING[k]; s.remove(); fail(new Error('Could not load ' + k)); };
-    s.src = 'content/' + k + '.js?v=38';  // raise together with the ?v= numbers in index.html
+    s.src = 'content/' + k + '.js?v=39';  // raise together with the ?v= numbers in index.html
     s.onload = () => CONTENT_DONE.has(k) ? ok() : bad();
     s.onerror = bad;
     document.head.appendChild(s);
