@@ -197,7 +197,7 @@ async function sbLogOut() {
   clearTimeout(sbTimer); try { await sbPush(); } catch (e) {}
   try { await SB.client.auth.signOut(); } catch (e) {}
   SB.user = null; ACC.profile = null; ACC.signedIn = false; ACC.id = null; ACC.err = ''; ACC.editing = false; ACC.admin = false; TDB.rows = null; TDB.view = 'list'; TDB.draft = null; LPA.items = null; ADM.tab = 'tasks';
-  P = emptyP(); try { localStorage.removeItem(KEY); } catch (e) {}
+  P = emptyP(); try { localStorage.removeItem(KEY); localStorage.removeItem('hristalic-profile-badge-closed'); } catch (e) {}
 }
 async function sbDeleteAccount() {
   const { error } = await SB.client.rpc('delete_my_account');
