@@ -1,4 +1,4 @@
-/* ---------------- Sheets: a spreadsheet app on the work laptop (plan B.23, Dec 2026) ----------------
+/* ---------------- Spellsheet: the spreadsheet app on the work laptop (plan B.23, Dec 2026; named by Hristina 2026-12-19, not "Excel": trademark) ----------------
    Workbooks live in P.laptop.books (they sync with the account): { id, name, created, src, sheets: [{ name, cells, dateCols }] }.
    cells maps "A1" to what the learner typed: a number, a text, or a formula that starts with "=".
    Formulas use the practice formula engine (js/excel-engine.js) through XL_BOOK, so every function the Excel lessons
@@ -89,7 +89,7 @@ function shListView() {
   const row = b => `<div class="lt-file"><span class="lt-fic">XLS</span><span class="lt-fname"><b>${esc(b.name)}.xlsx</b><small>${b.sheets.length} sheet${b.sheets.length > 1 ? 's' : ''} · ${esc(b.created)}</small></span><span class="lt-facts"><button class="lbtn sm" data-a="sh-open" data-k="${b.id}">Open</button><button class="lbtn sm ghost" data-a="sh-dl" data-k="${b.id}">Excel</button>${ltDelBtn('sh-del', b.id, b.name)}</span></div>`;
   const pick = (a, k, name, meta) => `<button class="lt-pick" data-a="${a}" data-k="${esc(k)}"><b>${name}</b><small>${meta}</small></button>`;
   return `<div class="lt-files sh-list">
-    <div class="lt-upbox"><b>Sheets</b><span class="small muted">Your spreadsheets at ${LT_CO}. Formulas work like in Excel. Start from the company data, a saved SQL result, an upload or a blank sheet.</span>
+    <div class="lt-upbox"><b>Spellsheet</b><span class="small muted">Your spreadsheets at ${LT_CO}. Formulas work like in Excel. Start from the company data, a saved SQL result, an upload or a blank sheet.</span>
       <button class="lbtn sm" data-a="sh-new-toggle">+ New workbook</button></div>
     ${SH.newOpen ? `<div class="lt-picks sh-new">
       ${pick('sh-new-blank', '', 'Blank workbook', 'An empty sheet')}
@@ -126,11 +126,11 @@ function shBookView(b) {
     return `<div class="sh">
       <div class="sh-bar"><button class="lbtn sm ghost" data-a="sh-list">← Workbooks</button>
         <label class="sr-only" for="sh-name">Workbook name</label><input id="sh-name" class="sh-name" value="${esc(b.name)}" maxlength="40"><span class="small muted">.xlsx · saved</span>
-        <span style="flex:1"></span><button class="lbtn sm ghost" data-a="sh-dl" data-k="${b.id}">Download Excel</button></div>
+        <span style="flex:1"></span><button class="lbtn sm ghost" data-a="sh-chart">📊 Insert chart</button><button class="lbtn sm ghost" data-a="sh-dl" data-k="${b.id}" title="The data and formulas. Charts stay in Spellsheet: download them as images.">Download Excel</button></div>
       ${shTaskBar(b)}
       <div class="sh-fx"><span class="sh-ref">${SH.sel}</span><span class="sh-fxi">fx</span><input id="sh-fx" spellcheck="false" autocomplete="off" aria-label="Contents of cell ${SH.sel}" value="${esc(raw === undefined ? '' : String(raw))}" placeholder="Type a value, or a formula like =SUM(E2:E13)"></div>
       <div class="sh-info small">${info}</div>
-      <div class="sh-grid" id="sh-grid" tabindex="0" aria-label="Sheet ${esc(s.name)}. Arrow keys move, type to edit, Enter saves."><table class="sh-t">${grid}</table></div>
+      <div class="sh-main ${(s.charts || []).length ? 'with-charts' : ''}"><div class="sh-grid" id="sh-grid" tabindex="0" aria-label="Sheet ${esc(s.name)}. Arrow keys move, type to edit, Enter saves."><table class="sh-t">${grid}</table></div>${shChartsHtml(b, s)}</div>
       <div class="sh-tabs" role="tablist">${b.sheets.map((x, i) => `<button role="tab" aria-selected="${i === SH.sheet}" class="${i === SH.sheet ? 'on' : ''}" data-a="sh-tab" data-k="${i}">${esc(x.name)}</button>`).join('')}${b.sheets.length < SH_MAX_SHEETS ? '<button data-a="sh-add" title="Add a sheet" aria-label="Add a sheet">+</button>' : ''}</div>
       <div id="sh-msg">${SH.msg || ''}</div>
     </div>`;
@@ -183,6 +183,8 @@ async function shAct(a, k) {
   else if (a === 'sh-add' && b) { let n = b.sheets.length + 1; while (b.sheets.some(x => x.name === 'Sheet' + n)) n++; b.sheets.push({ name: 'Sheet' + n, cells: {}, dateCols: [] }); SH.sheet = b.sheets.length - 1; SH.sel = 'A1'; save(); }
   else if (a === 'sh-cell') { SH.sel = k; LT.focus = matchMedia('(pointer: coarse)').matches ? '#sh-fx' : '#sh-grid'; }
   else if (a === 'sh-check' && b) shCheck(b);
+  else if (a === 'sh-chart' || a === 'sh-ctype' || a === 'sh-cdel') shChartAct(a, k);
+  else if (a === 'sh-csvg') await shChartSvgDl(k);
   else if (a === 'sh-mail') { LT.app = 'mail'; LT.folder = 'in'; LT.mail = k; s.read[k] = 1; LT.tip = null; save(); }
   ltRender();
 }
@@ -264,3 +266,112 @@ function shXlsx(b) {
     ])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   } finally { shDone(); }
 }
+
+/* ---------------- Charts in Sheets (plan B.23, part 2) ----------------
+   A sheet keeps its charts in sheet.charts: [{ id, type: bar|line|pie, title, labels: 'A2:A5', values: 'B2:B5' }].
+   Ranges can name another sheet (Orders!C2:C13). Charts are drawn as SVG, can be downloaded as an image,
+   and travel with the workbook when it is attached to a task. Ada adds a short note when a chart type
+   doesn't fit the data (the rules from the Data visualization lessons). */
+const SH_COLORS = ['#3e4737', '#c9a04a', '#93a381', '#bc685d', '#5b7fa6', '#8a6bb0', '#d08a4e', '#6aa39b'];
+const SH_MAX_CHARTS = 6, SH_MAX_POINTS = 50;
+function shRange(book, sheet, str) {
+  const m = /^\s*(?:('?)([^'!]+)\1!)?\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?\s*$/i.exec(String(str || ''));
+  if (!m) throw new Error(`"${str}" is not a range. Write it like A2:A6.`);
+  const sh = m[2] ? book.sheets.find(x => x.name.toLowerCase() === m[2].toLowerCase()) : sheet;
+  if (!sh) throw new Error(`There is no sheet called "${m[2]}".`);
+  let c1 = colNum(m[3].toUpperCase()), r1 = +m[4], c2 = m[5] ? colNum(m[5].toUpperCase()) : c1, r2 = m[6] ? +m[6] : r1;
+  if (c1 > c2) [c1, c2] = [c2, c1]; if (r1 > r2) [r1, r2] = [r2, r1];
+  if ((c2 - c1 + 1) * (r2 - r1 + 1) > SH_MAX_POINTS) throw new Error(`A chart can show up to ${SH_MAX_POINTS} points.`);
+  const out = []; for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) { const ref = shRef(r, c); out.push({ ref, sheet: sh, v: shValue(book, sh, ref) }); }
+  return out;
+}
+/* The points of a chart: [{ label, value }] and any problem as text. */
+function shPoints(book, sheet, ch) {
+  const labs = shRange(book, sheet, ch.labels), vals = shRange(book, sheet, ch.values);
+  if (labs.length !== vals.length) throw new Error(`Labels have ${labs.length} cells and values have ${vals.length}. They need the same number.`);
+  return vals.map((x, i) => { const n = typeof x.v === 'number' ? x.v : x.v === null ? 0 : NaN; return { label: shShow(labs[i].v, labs[i].sheet, labs[i].ref), value: n, bad: isNaN(n) ? x.ref : null }; });
+}
+/* Ada's note on the chart choice. */
+function shChartNote(ch, pts) {
+  const bad = pts.find(p => p.bad); if (bad) return `Cell ${bad.bad} is not a number. Values must be numbers.`;
+  const isTime = pts.every(p => /^\d{4}-\d{2}(-\d{2})?$|^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)|^(Q[1-4]|W\d+|\d{4})$/i.test(p.label));
+  if (ch.type === 'pie' && pts.some(p => p.value < 0)) return 'A pie cannot show negative numbers. Use a bar chart.';
+  if (ch.type === 'pie' && pts.length > 5) return `A pie with ${pts.length} slices is hard to read. Use a bar chart, or group the small slices as "Other".`;
+  if (ch.type === 'line' && !isTime) return 'A line chart is for change over time. These labels look like categories: a bar chart fits better.';
+  if (ch.type === 'bar' && isTime && pts.length > 12) return 'For a long time series, a line chart shows the trend more clearly.';
+  if (!ch.title || /^chart \d+$/i.test(ch.title)) return 'Tip: write the message in the title, like "Chisinau brings the most revenue".';
+  return '';
+}
+function shChartSvg(ch, pts) {
+  const W = 360, H = 220, x = s => esc(String(s)), fmt = v => fmtNum(Math.round(v * 100) / 100);
+  const title = `<text x="${W / 2}" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="#2f3529">${x(ch.title || '')}</text>`;
+  if (!pts.length) return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Empty chart">${title}</svg>`;
+  if (ch.type === 'pie') {
+    const tot = pts.reduce((s, p) => s + Math.max(0, p.value), 0) || 1; let a = -Math.PI / 2; const cx = 110, cy = 120, r = 82;
+    const sl = pts.map((p, i) => { const f = Math.max(0, p.value) / tot, a2 = a + f * 2 * Math.PI, big = f > .5 ? 1 : 0;
+      const d = f >= .9999 ? `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx - .01} ${cy - r} Z` : `M ${cx} ${cy} L ${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)} A ${r} ${r} 0 ${big} 1 ${cx + r * Math.cos(a2)} ${cy + r * Math.sin(a2)} Z`; a = a2;
+      return `<path d="${d}" fill="${SH_COLORS[i % SH_COLORS.length]}" stroke="#fff" stroke-width="1.5"><title>${x(p.label)}: ${fmt(p.value)} (${Math.round(f * 100)}%)</title></path>`; }).join('');
+    const leg = pts.slice(0, 8).map((p, i) => `<rect x="215" y="${44 + i * 20}" width="10" height="10" rx="2" fill="${SH_COLORS[i % SH_COLORS.length]}"/><text x="231" y="${53 + i * 20}" font-size="11" fill="#2f3529">${x(String(p.label).slice(0, 14))} · ${Math.round(Math.max(0, p.value) / tot * 100)}%</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${x(ch.title || 'Pie chart')}">${title}${sl}${leg}</svg>`;
+  }
+  const L = 46, R = 10, T = 30, B = 38, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(0, ...pts.map(p => p.value || 0)), min = Math.min(0, ...pts.map(p => p.value || 0)), span = (max - min) || 1;
+  const y = v => T + ih - (v - min) / span * ih, n = pts.length, step = iw / n;
+  const ticks = [0, .25, .5, .75, 1].map(f => min + f * span);
+  const grid = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e2e6da"/><text x="${L - 5}" y="${y(t) + 4}" text-anchor="end" font-size="10" fill="#5b6450">${fmt(t)}</text>`).join('');
+  const every = Math.ceil(n / 8);
+  const labs = pts.map((p, i) => i % every ? '' : `<text x="${L + step * (i + .5)}" y="${H - B + 14}" text-anchor="middle" font-size="10" fill="#5b6450">${x(String(p.label).slice(0, 10))}</text>`).join('');
+  let marks;
+  if (ch.type === 'line') {
+    const xy = pts.map((p, i) => [L + step * (i + .5), y(p.value || 0)]);
+    marks = `<polyline points="${xy.map(q => q.join(',')).join(' ')}" fill="none" stroke="${SH_COLORS[0]}" stroke-width="2.5" stroke-linejoin="round"/>` + xy.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${SH_COLORS[0]}"><title>${x(pts[i].label)}: ${fmt(pts[i].value)}</title></circle>`).join('');
+  } else marks = pts.map((p, i) => { const bw = Math.min(46, step * .7), v = p.value || 0, y0 = y(Math.max(0, v)), h = Math.abs(y(v) - y(0));
+    return `<rect x="${L + step * (i + .5) - bw / 2}" y="${y0}" width="${bw}" height="${Math.max(h, .5)}" rx="2" fill="${SH_COLORS[0]}"><title>${x(p.label)}: ${fmt(v)}</title></rect>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${x(ch.title || (ch.type === 'line' ? 'Line chart' : 'Bar chart'))}">${title}${grid}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#5b6450"/>${marks}${labs}</svg>`;
+}
+/* A first guess for a new chart: labels from the first text column, values from the first number column next to it. */
+function shGuess(book, s) {
+  const [nr, nc] = shUsed(s); let lc = 1, vc = 2;
+  for (let c = 1; c <= nc; c++) { const v = shValue(book, s, shRef(2, c)); if (typeof v === 'number') { vc = c; break; } }
+  for (let c = 1; c <= nc; c++) { const v = shValue(book, s, shRef(2, c)); if (typeof v === 'string') { lc = c; break; } }
+  const last = Math.min(Math.max(nr, 2), SH_MAX_POINTS + 1);
+  return { labels: `${colName(lc)}2:${colName(lc)}${last}`, values: `${colName(vc)}2:${colName(vc)}${last}` };
+}
+function shChartsHtml(b, s) {
+  const list = s.charts || [];
+  if (!list.length) return '';
+  return `<aside class="sh-charts" aria-label="Charts on this sheet">${list.map(ch => {
+    let pts = [], err = '', note = '';
+    try { pts = shPoints(b, s, ch); note = shChartNote(ch, pts); } catch (e) { err = e.message; }
+    const f = (k, lab) => `<label><span>${lab}</span><input data-chart="${ch.id}" data-f="${k}" value="${esc(ch[k] || '')}" maxlength="${k === 'title' ? 80 : 30}"></label>`;
+    return `<div class="sh-chart" id="chart-${ch.id}">
+      ${err ? `<div class="msg bad small">${esc(err)}</div>` : shChartSvg(ch, pts.filter(p => !p.bad))}
+      ${note ? `<div class="sh-cnote small"><img src="${LT_ADA}" alt=""><span>${esc(note)}</span></div>` : ''}
+      <div class="sh-ctype" role="group" aria-label="Chart type">${[['bar', 'Bar'], ['line', 'Line'], ['pie', 'Pie']].map(([t, n]) => `<button class="${ch.type === t ? 'on' : ''}" data-a="sh-ctype" data-k="${ch.id}|${t}" aria-pressed="${ch.type === t}">${n}</button>`).join('')}</div>
+      <div class="sh-cform">${f('title', 'Title')}${f('labels', 'Labels')}${f('values', 'Values')}</div>
+      <div class="row"><button class="lbtn sm ghost" data-a="sh-csvg" data-k="${ch.id}" ${err ? 'disabled' : ''}>Download image</button><button class="lbtn sm ghost" data-a="sh-cdel" data-k="${ch.id}">Delete chart</button></div>
+    </div>`; }).join('')}</aside>`;
+}
+function shChartAct(a, k) {
+  const b = shBook(); if (!b) return; const s = b.sheets[SH.sheet]; s.charts = s.charts || [];
+  if (a === 'sh-chart') {
+    if (s.charts.length >= SH_MAX_CHARTS) { SH.msg = `<div class="msg bad">A sheet can have ${SH_MAX_CHARTS} charts.</div>`; return; }
+    shCalc(b); let g; try { g = shGuess(b, s); } finally { shDone(); }
+    s.charts.push({ id: 'c' + Date.now().toString(36), type: 'bar', title: 'Chart ' + (s.charts.length + 1), ...g }); save();
+    if (!ltS().tips.chart) { ltS().tips.chart = 1; LT.tip = 'Your chart is on the right. Change the <b>Labels</b> and <b>Values</b> ranges if I guessed wrong, pick the type, and write the message in the title.'; }
+  }
+  const [id, t] = String(k || '').split('|'), ch = s.charts.find(x => x.id === id);
+  if (a === 'sh-ctype' && ch) { ch.type = t; save(); }
+  if (a === 'sh-cdel' && ch) { s.charts = s.charts.filter(x => x !== ch); save(); }
+}
+async function shChartSvgDl(k) {
+  const b = shBook(); if (!b) return; const s = b.sheets[SH.sheet], ch = (s.charts || []).find(x => x.id === k); if (!ch) return;
+  shCalc(b); let svg; try { svg = shChartSvg(ch, shPoints(b, s, ch).filter(p => !p.bad)); } catch (e) { return; } finally { shDone(); }
+  svg = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif" style="background:#fff" width="720" height="440" ');
+  const out = { innerHTML: '' }; await offerDownload(ltFileName(ch.title || 'chart') + '.svg', new Blob([svg], { type: 'image/svg+xml' }), out); SH.msg = out.innerHTML;
+}
+document.addEventListener('change', e => {
+  const id = e.target.dataset && e.target.dataset.chart; if (!id) return;
+  const b = shBook(); if (!b) return; const ch = (b.sheets[SH.sheet].charts || []).find(x => x.id === id); if (!ch) return;
+  ch[e.target.dataset.f] = e.target.value.trim().slice(0, 80); save(); ltRender();
+});
