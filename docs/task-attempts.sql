@@ -6,13 +6,24 @@
 -- Each learner reads and changes only their own rows; admins (public.admins) read all rows.
 -- Needs docs/tasks-database.sql first (public.admins, public.is_admin()). Safe to run again.
 
+-- 1. Task levels (2026-12-19): Junior, Mid or Challenge (the hardest Mid tasks); no Senior on the platform.
+alter table public.tasks drop constraint if exists tasks_level_check;
+update public.tasks set level = 'Challenge' where level = 'Senior';
+update public.tasks set level = 'Challenge' where id = 'sql-t2';
+update public.tasks set level = 'Junior' where id = 'excel-t2';
+update public.tasks set level = 'Mid' where id in ('sql-t3', 'sqleng-t1', 'dataeng-t1', 'bizecon-t3');
+alter table public.tasks add constraint tasks_level_check check (level in ('Junior', 'Mid', 'Challenge'));
+update public.learner_progress set level = 'Challenge' where item_type in ('task', 'laptop_task') and level = 'Senior';
+
+-- 2. Task attempts
+
 create table if not exists public.task_attempts (
   id              bigint generated always as identity primary key,
   user_id         uuid not null default auth.uid() references auth.users (id) on delete cascade,
   task_id         text not null check (length(task_id) <= 80),
   role_id         text check (length(role_id) <= 40),
   repeat_no       integer not null default 1 check (repeat_no >= 1),
-  level           text check (level in ('Junior', 'Mid', 'Senior')),
+  level           text check (level in ('Junior', 'Mid', 'Challenge')),
   status          text not null default 'progress' check (status in ('progress', 'done')),
   taken_at        timestamptz not null default now(),
   deadline_at     timestamptz,
@@ -29,6 +40,8 @@ create table if not exists public.task_attempts (
   updated_at      timestamptz not null default now(),
   unique (user_id, task_id, repeat_no)
 );
+alter table public.task_attempts drop constraint if exists task_attempts_level_check;
+alter table public.task_attempts add constraint task_attempts_level_check check (level in ('Junior', 'Mid', 'Challenge'));
 create index if not exists task_attempts_task on public.task_attempts (task_id);
 
 alter table public.task_attempts enable row level security;
@@ -47,5 +60,6 @@ select task_id, count(*) filter (where status = 'done') as done, count(*) filter
        round(100.0 * avg(case when on_time then 1 else 0 end) filter (where status = 'done'), 0) as on_time_pct
 from public.task_attempts group by task_id;
 
--- Check: should return 0 rows the first time, and no error.
+-- Check: task levels (only Junior, Mid, Challenge), then attempts (0 rows the first time).
+select level, count(*) from public.tasks group by level order by level;
 select * from public.task_attempt_stats limit 5;

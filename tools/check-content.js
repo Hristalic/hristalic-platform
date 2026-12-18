@@ -21,7 +21,7 @@ ctx.EX = {}; ctx.USE_MORE = {};
 for (const k of Object.keys(ctx.TRACKS)) if (fs.existsSync(path.join(root, 'content', k + '.js'))) vm.runInContext(read('content/' + k + '.js'), ctx);
 const T = ctx.TRACKS;
 
-const LEVELS = ['Basic', 'Advanced', 'Expert', 'Bonus'], TASK_LEVELS = ['Junior', 'Mid', 'Senior'];
+const LEVELS = ['Basic', 'Advanced', 'Expert', 'Bonus'], TASK_LEVELS = ['Junior', 'Mid', 'Challenge'];
 const STATUS = ['live', 'soon'];
 const ALIASES = ctx.ID_ALIASES || {};
 const problems = [];

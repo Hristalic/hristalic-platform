@@ -687,7 +687,7 @@ function viewCat(c, role) {
   if (c === 'jobs') {
     const taskCard = (k, i, r) => { const t = TRACKS[k], tk = t.tasks[i], ok = P.tasks[tk.id], lock = r && !ok ? taskLock(r, k) : ''; return `
 <div class="card ${lock ? 'locked' : ''}">
-  <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px;align-items:flex-start"><span class="track-tag ${t.tag}" style="min-width:0">Uses ${t.name}</span><span class="row" style="gap:6px;flex-wrap:nowrap;flex-shrink:0">${ok ? '<span class="pill ok">Solved</span>' : ''}<span class="pill">${tk.level || 'Junior'}</span></span></div>
+  <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px;align-items:flex-start"><span class="track-tag ${t.tag}" style="min-width:0">Uses ${t.name}</span><span class="row" style="gap:6px;flex-wrap:nowrap;flex-shrink:0">${ok ? '<span class="pill ok">Solved</span>' : ''}<span class="pill">${levelName(tk.level)}</span></span></div>
   <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role}</div></div></div>
   <h3>${tk.title}</h3>
   <p class="muted small">${shortBrief(tk.brief)}</p>
@@ -1437,7 +1437,7 @@ function jobTaskSection(k, ti, demo) {
   ${!demo && t.tasks.length > 1 ? `<div class="tabs" role="tablist">${t.tasks.map((x, i) => `<a href="#${k}-practice" role="tab" data-act="pick-task" data-i="${i}" class="${i === ti ? 'on' : ''}">${i + 1}. ${esc(x.title)}${P.tasks[x.id] ? ' ✓' : ''}</a>`).join('')}</div>` : ''}
   <div class="card">
     <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role} · ${tk.time}</div></div></div>
-    <h3>${tk.title}</h3><span class="pill" style="align-self:flex-start">${tk.level || 'Junior'}</span><p>${tk.brief}</p>
+    <h3>${tk.title}</h3><span class="pill" style="align-self:flex-start">${levelName(tk.level)}</span><p>${tk.brief}</p>
     <details data-hint="${tk.id}"><summary>Need a hint?</summary><ol class="small">${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
     ${helpLinks(tk.id, 'Clues: lessons that help with this task')}
   </div>
