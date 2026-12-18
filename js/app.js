@@ -700,7 +700,7 @@ function viewCat(c, role) {
   <a class="link-btn" href="#jobs" style="align-self:flex-start;text-decoration:none">← Job simulator</a>
   <h1>${r.name}</h1><p class="lede">${r.what}</p></div>
 <div class="card role stack" style="--tc:${r.color}">
-  <div class="row" style="justify-content:space-between"><b>Study path</b><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} of ${r.tasks.length} tasks solved</span></div>
+  <div class="row" style="justify-content:space-between"><b>Study path</b><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} tasks done</span></div>
   <span class="small"><b>Required</b></span>${pathLinks(r.required)}
   ${r.recommended.length ? `<span class="small"><b>Recommended</b></span>${pathLinks(r.recommended)}` : ''}
   <details><summary>What employers expect</summary><ul class="small">${r.expect.map(e => `<li>${e}</li>`).join('')}</ul></details>
@@ -708,12 +708,13 @@ function viewCat(c, role) {
 </div>
 ${interviewCard(r, role)}
 ${jobLevelCard(r, role)}
-<section class="stack"><div class="row" style="justify-content:space-between"><span class="eyebrow">Tasks for this role</span>${hasAccount() ? `<span class="small muted">In progress: ${jobOpenIds().length} of ${JOB_MAX_OPEN}</span>` : ''}</div><div class="grid3">${r.tasks.map(taskRef).filter(x => x && subjectOpen(x[0])).map(([k, i]) => taskCard(k, i, r)).join('')}</div></section>`; }
-    const toggle = `<div class="tabs" role="tablist">${[['role', 'By job role'], ['subject', 'By subject']].map(([v, n]) => `<a href="#jobs" role="tab" data-act="jobs-view" data-v="${v}" class="${jobsView === v ? 'on' : ''}">${n}</a>`).join('')}</div>`;
+${jobTasksSection(r, role, taskCard)}`; }
+    if (!isAdmin()) jobsView = 'role';  /* learners see jobs, not a list of every task (plan B.28); admins keep By subject */
+    const toggle = !isAdmin() ? '' : `<div class="tabs" role="tablist">${[['role', 'By job role'], ['subject', 'By subject']].map(([v, n]) => `<a href="#jobs" role="tab" data-act="jobs-view" data-v="${v}" class="${jobsView === v ? 'on' : ''}">${n}</a>`).join('')}</div>`;
     body = toggle + (jobsView === 'role'
       ? `<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${[...ROLES.keys()].sort((a, b) => roleLive(ROLES[b]) - roleLive(ROLES[a])).map(ri => [ROLES[ri], ri]).map(([r, ri]) => !roleLive(r) && !isAdmin() ? `<div class="card role stack soon" style="--tc:${r.color};gap:8px"><div class="row" style="justify-content:space-between"><h3>${r.name}</h3><span class="pill">Coming soon</span></div><p class="small muted" style="margin:0">${r.what}</p></div>` : `<a class="card role stack" href="#role${ri}" style="--tc:${r.color};text-decoration:none;color:inherit;gap:8px">
   <h3>${r.name}</h3><p class="small muted" style="margin:0">${r.what}</p>
-  <div class="row" style="justify-content:space-between;margin-top:auto"><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} of ${r.tasks.length} tasks solved</span><b class="small" style="color:var(--accent)">Open role →</b></div></a>`).join('')}
+  <div class="row" style="justify-content:space-between;margin-top:auto"><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} tasks done</span><b class="small" style="color:var(--accent)">Open role →</b></div></a>`).join('')}
   <div class="card role stack soon" style="gap:8px"><div class="row" style="justify-content:space-between"><h3>Your own project</h3><span class="pill">Coming soon</span></div><p class="small muted" style="margin:0">Build a project of your own with real tools, step by step, and show it to employers.</p></div></div>`
       : x.groups.map(g => `<section class="stack"><span class="eyebrow">${g.name}</span><div class="grid3">${g.ks.filter(subjectOpen).map(jobCard).join('')}${g.soon.map(soonCard).join('')}</div></section>`).join(''));
   } else body = (c === 'tools' ? `<section class="stack"><span class="eyebrow">Suggested study paths in Jobs</span><div class="row" style="gap:8px">${ROLES.map((r, i) => roleLive(r) ? `<a class="btn ghost" href="#role${i}" data-act="open-role" data-i="${i}">${esc(r.name)} →</a>` : '').join('')}</div></section>` : '') + `<section class="stack"><span class="eyebrow">Choose a subject</span><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${liveFirst(x.items).map(k => GROUPS[k] ? groupCard(k) : trackCard(k)).join('')}</div></section>`;
@@ -734,7 +735,7 @@ function searchIndex(c) {
   const out = [];
   if (c === 'jobs') {
     ROLES.forEach((r, i) => (roleLive(r) || isAdmin()) && out.push({ kind: 'Job role', title: r.name, sub: r.what, href: '#role' + i, text: r.name + ' ' + r.what + ' ' + r.expect.join(' ') }));
-    Object.keys(TRACKS).filter(subjectOpen).forEach(k => (TRACKS[k].tasks || []).forEach((tk, i) => out.push({ kind: 'Task · ' + TRACKS[k].name, title: tk.title, sub: tk.from + ', ' + tk.role, k, i, text: tk.title + ' ' + strip(tk.brief) + ' ' + TRACKS[k].name })));
+    if (isAdmin()) Object.keys(TRACKS).filter(subjectOpen).forEach(k => (TRACKS[k].tasks || []).forEach((tk, i) => out.push({ kind: 'Task · ' + TRACKS[k].name, title: tk.title, sub: tk.from + ', ' + tk.role, k, i, text: tk.title + ' ' + strip(tk.brief) + ' ' + TRACKS[k].name })));
     return out;
   }
   Object.keys(TRACKS).filter(k => catOf(k) === c && subjectOpen(k)).forEach(k => {

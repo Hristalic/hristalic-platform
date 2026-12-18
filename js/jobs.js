@@ -127,7 +127,7 @@ function jobStart(ri, k, i) {
   const tk0 = jobTaken(r); if (!tk0[tk.id]) { tk0[tk.id] = jobNewAttempt(tk, 1); jobPush(r, tk.id); }
   if (isLtTask(tk.id)) { s.arrived[tk.id] = 1; LT.mail = 'in-' + tk.id; } else LT.mail = 'job-' + tk.id;
   s.read[LT.mail] = 1; LT.app = 'mail'; LT.folder = 'in'; LT.taskOpen = null; save();
-  location.hash = 'laptop';
+  if (location.hash === '#laptop' && typeof ltRender === 'function') ltRender(); else location.hash = 'laptop';
 }
 /* Mails for role tasks that are not laptop tasks. */
 function jobMails() {
@@ -150,6 +150,7 @@ function jobMails() {
   return out;
 }
 function jobMailBody(m, head) {
+  if (m.id.startsWith('offer-')) return jobOfferBody(m, head);
   const t = m.t, tk = TRACKS[t.k].tasks[t.i], solved = P.tasks[t.id], sheetTask = t.k === 'excel' && typeof tk.expect === 'number', sh = (jobRec(t.id)[1] || {}).sheet;
   if (m.id.startsWith('job-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>Hi!</p>${/<p/.test(tk.brief) ? tk.brief : `<p>${tk.brief}</p>`}
     <p><b>Due:</b> ${esc(t.due)} · <b>Level:</b> ${esc(levelName(t.level))}</p>
@@ -287,4 +288,55 @@ function jobAct2(act, b) {
   if (act === 'job-repeat') { const [r, x] = jobRec(id); if (!r || !x.done) return true; const ref = taskRef(id), tk = TRACKS[ref[0]].tasks[ref[1]];
     const nx = jobNewAttempt(tk, (x.repeat || 1) + 1); nx.pastXp = (x.pastXp || 0) + (x.xp || 0); nx.lastDoneAt = x.doneAt; P.jobs[r.id].taken[id] = nx; delete P.tasks[id]; save(); jobPush(r, id); route(); return true; }
   return false;
+}
+
+/* ---------- Role page without the full task list (plan B.28, Hristina 2026-12-19) ----------
+   Like at a real job, the learner doesn't pick from a catalogue: the page shows the tasks in progress, 3 new tasks
+   picked for the job level and the tools the learner knows, and a short summary of finished work. The offers also
+   arrive as manager mails on the work laptop. Locked tasks are counted in one line. The full list is in Admin → tasks. */
+const JOB_OFFERS = 3;
+const roleTaskRefs = r => r.tasks.map(taskRef).filter(x => x && subjectOpen(x[0])).map(([k, i]) => ({ k, i, tk: TRACKS[k].tasks[i] }));
+function jobOffers(r) {
+  if (!interviewDone(r) && !isAdmin()) return [];
+  const mid = jobLevel(r).startsWith('Mid'), rank = x => { const l = x.tk.level || 'Junior'; return mid ? (l === 'Junior' ? 1 : 0) : (l === 'Junior' ? 0 : l === 'Mid' ? 1 : 2); };
+  return roleTaskRefs(r).map((x, pos) => ({ ...x, pos })).filter(x => !P.tasks[x.tk.id] && !jobIsOpen(x.tk.id) && !taskLock(r, x.k))
+    .sort((a, b) => rank(a) - rank(b) || a.pos - b.pos).slice(0, JOB_OFFERS);
+}
+/* "3 more tasks open when you learn Excel Basic", one line per locked tool. */
+function jobLockedLines(r) {
+  if (!interviewDone(r)) return [];
+  const by = {}; roleTaskRefs(r).forEach(x => { if (!P.tasks[x.tk.id] && taskLock(r, x.k)) by[x.k] = (by[x.k] || 0) + 1; });
+  return Object.entries(by).map(([k, n]) => `🔒 ${n} more task${n === 1 ? '' : 's'} open${n === 1 ? 's' : ''} when you know ${TRACKS[k].name}: learn its Basic level, or earn 2 stars in its Basic test.`);
+}
+function jobTasksSection(r, ri, card) {
+  if (!hasAccount()) { const ex = roleTaskRefs(r).slice(0, JOB_OFFERS); return `<section class="stack"><span class="eyebrow">Example tasks for this role</span><div class="grid3">${ex.map(x => card(x.k, x.i, null)).join('')}</div><p class="small muted">Log in to take the job interview and get tasks of your own.</p></section>`; }
+  const all = roleTaskRefs(r), open = all.filter(x => jobIsOpen(x.tk.id) && !P.tasks[x.tk.id]), done = all.filter(x => P.tasks[x.tk.id]), offers = jobOffers(r), locked = jobLockedLines(r);
+  const xp = jobXp(r);
+  return `<section class="stack"><div class="row" style="justify-content:space-between"><span class="eyebrow">In progress</span><span class="small muted">${jobOpenIds().length} of ${JOB_MAX_OPEN}</span></div>
+  ${open.length ? `<div class="grid3">${open.map(x => card(x.k, x.i, r)).join('')}</div>` : `<p class="small muted" style="margin:0">${interviewDone(r) ? 'No tasks in progress. Start one of the new tasks below.' : 'Take the job interview first: then Mira sends you your first tasks.'}</p>`}</section>
+  ${interviewDone(r) || isAdmin() ? `<section class="stack"><span class="eyebrow">New for you</span>
+  ${offers.length ? `<div class="grid3">${offers.map(x => card(x.k, x.i, r)).join('')}</div><span class="small muted">Picked for your level (${esc(jobLevel(r))}) and the tools you know. They are also in your work laptop's inbox. When you finish a task, a new one comes.</span>` : `<p class="small muted" style="margin:0">No new tasks right now. More tasks are on the way.</p>`}
+  ${locked.map(l => `<span class="small muted">${esc(l)}</span>`).join('')}</section>` : ''}
+  ${done.length ? `<section class="stack"><span class="eyebrow">Completed</span><div class="card"><div class="row" style="justify-content:space-between"><b>${done.length} task${done.length === 1 ? '' : 's'} done · ${xp.toLocaleString('en')} XP</b></div>
+  <details><summary class="small">See my finished tasks</summary><ul class="small" style="margin:8px 0 0">${done.map(x => `<li>${esc(x.tk.title)} <span class="muted">· ${esc(levelName(x.tk.level))}</span> <button class="link-btn" data-act="open-task" data-k="${x.k}" data-i="${x.i}">Review</button></li>`).join('')}</ul></details></div></section>` : ''}`;
+}
+/* Offer mails on the laptop: one per new task of every role the learner works in. */
+function jobOfferMails() {
+  const out = [];
+  if (!hasAccount()) return out;
+  for (const r of ROLES) {
+    if (!r.id || !roleLive(r) || !interviewDone(r)) continue;
+    for (const x of jobOffers(r)) {
+      if (isLtTask(x.tk.id) && typeof ltArrived === 'function' && ltArrived().some(t => t.id === x.tk.id)) continue;  // its own laptop mail is already in the inbox
+      const t = { id: x.tk.id, k: x.k, i: x.i, job: true, offer: true, ri: ROLES.indexOf(r), from: x.tk.from, first: String(x.tk.from).split(' ')[0], role: x.tk.role, init: x.tk.init, color: TRACKS[x.k].color, title: x.tk.title, level: x.tk.level || 'Junior' };
+      out.push({ id: 'offer-' + x.tk.id, t, from: x.tk.from, time: 'New', subj: 'New task: ' + x.tk.title, prev: strip(x.tk.brief).replace(/\s+/g, ' ').trim() });
+    }
+  }
+  return out;
+}
+function jobOfferBody(m, head) {
+  const t = m.t, tk = TRACKS[t.k].tasks[t.i], [lab, note] = jobStartState(t.id);
+  return head(esc(t.from), `${esc(t.role)} · new task`) + `<p>Hi!</p><p>I have a new task for you: <b>${esc(tk.title)}</b>.</p><p>${shortBrief(tk.brief)}</p>
+    <p><b>Level:</b> ${esc(levelName(t.level))} · <b>Deadline:</b> ${JOB_DAYS[t.level] || 2} working days from when you take it.</p><p>Can you take it?<br>${esc(t.first)}</p>
+    <div class="lt-mact">${lab ? `<button class="lbtn" data-act="job-start" data-r="${t.ri}" data-k="${t.k}" data-i="${t.i}">Take this task</button>` : `<span class="small muted">${esc(note)}</span>`}</div>`;
 }

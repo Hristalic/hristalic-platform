@@ -184,3 +184,9 @@ Passing a level test with 2 stars or more marks every lesson of that level done 
 - Charts: In Spellsheet, "Insert chart" adds a bar, line or pie chart to the sheet (up to 6 per sheet, 50 points each). Spellsheet guesses the Labels and Values ranges; the learner can change them (also from another sheet, like `Orders!C2:C13`), the type and the title. Ada adds a short note when the chart doesn't fit the data: a pie with negative numbers or more than 5 slices, a line chart for categories, a long time series as bars, or a title that doesn't say the message. Charts download as an image (.svg); "Download Excel" has the data and formulas. Charts travel with the workbook when it is attached to a task.
 - Next (optional): upload a real Excel file for Ada to check; tasks whose answer is a chart.
 
+## Role page and task offers (plan B.28, `js/jobs.js`)
+
+- Learners never see the full task list. A role page shows: **In progress** (up to 5), **New for you** (3 tasks picked by `jobOffers`: open subjects, not done, not in progress, not locked; Junior tasks first for Junior levels, Mid and Challenge first for Mid levels), locked tasks as one line per tool ("3 more tasks open when you know Excel…"), and **Completed** as a summary (tasks done, XP) with the list folded.
+- The 3 offers also arrive as manager mails on the work laptop ("New task: …", `jobOfferMails`) with a **Take this task** button. A laptop task whose own mail already arrived is not offered twice.
+- Logged-out visitors see 3 example tasks. The "By subject" list of all tasks and tasks in the Jobs search are for admins only; the full list is in Admin → tasks.
+
