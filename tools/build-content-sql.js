@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const ctx = { console, document: {}, viewSetupSql() {}, viewDatasets() {}, ordersMini: () => '' };
 vm.createContext(ctx);
+vm.runInContext(read('js/test-bank.js').replace(/^const /gm, 'var '), ctx);
 vm.runInContext(read('js/catalog.js').replace(/^const /gm, 'var '), ctx);
 const app = read('js/app.js');
 const grabObj = name => { const s = app.indexOf('const ' + name + ' = {'); let d = 0; const i = app.indexOf('{', s);

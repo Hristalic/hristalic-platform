@@ -77,7 +77,7 @@ function interviewAct(act, b) {
   if (act === 'iv-quit') { view.sub = null; return true; }
   if (act === 'iv-next') s.step = 'ask';
   if (act === 'iv-no') { s.tools[tools[s.ti]] = { said: 'no', ok: false }; nextTool(); }
-  if (act === 'iv-yes') { const T = TRACKS[tools[s.ti]], pick = tier => { const lv = T.levels.find(x => x.tier === tier), pool = lv ? lv.qs : []; return shuffle(pool.length).slice(0, 5).map(i => ({ ...pool[i], tier })); };
+  if (act === 'iv-yes') { const T = TRACKS[tools[s.ti]], pick = tier => { const lv = T.levels.find(x => x.tier === tier); return testDraw(lv ? lv.qs : [], 5).map(q => ({ ...q, tier })); };
     s.qs = [...pick('Basic'), ...pick('Advanced')]; s.ord = s.qs.map(q => shuffle(q.o.length)); s.res = []; s.n = 0; s.pick = null; s.step = 'quiz';
     if (!s.qs.length) { s.tools[tools[s.ti]] = { said: 'yes', score: 0, max: 0, ok: true }; nextTool(); } }
   if (act === 'iv-ans') { const o = +b.dataset.o; s.pick = o; s.res[s.n] = o === s.qs[s.n].a; }

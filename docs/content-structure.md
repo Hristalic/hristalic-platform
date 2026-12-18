@@ -47,7 +47,7 @@ Two separate scales:
 | Category | `js/app.js`, `CATS.foundations` or `CATS.tools` | each subject in exactly one |
 | Name | `name` | |
 | Intro | `intro` | one short paragraph |
-| Level tests | `levels` (topic tests, 5 questions each) | Each topic test belongs to a lesson level (`TEST_TIERS` in catalog.js); the site joins them into one test per level (Basic, Advanced, Expert, only levels that have lessons). Add questions for a level that has none in `EXTRA_TESTS`; until then it shows "In progress, to be added". Stars: all correct 3, 80% 2, 60% 1; 2 stars unlock the next level. |
+| Level tests | `levels` (topic tests, 5 questions each) | Each topic test belongs to a lesson level (`TEST_TIERS` in catalog.js); the site joins them into one test per level (Basic, Advanced, Expert, only levels that have lessons). Add questions for a level that has none in `EXTRA_TESTS`; until then it shows "In progress, to be added". Question bank (`js/test-bank.js`, Dec 19): every live subject has 25 Basic + 25 Advanced questions, each with a topic group `g`. A level test draws 10 questions (`TEST_SIZE`), the job interview 5 + 5, spread across topics (`testDraw`). Stars (from the drawn questions): all correct 3, 80% 2, 60% 1; 2 stars unlock the next level. |
 | Level guide | `levelsGuide` (optional) | turns on the level picker above the lessons |
 
 ## Lesson

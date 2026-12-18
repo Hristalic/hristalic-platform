@@ -9,6 +9,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const ctx = { console, document: {}, window: {}, location: { hash: '' }, localStorage: { getItem: () => null, setItem() {} },
   viewSetupSql() {}, viewDatasets() {}, ordersMini: () => '', addEventListener() {} };
 vm.createContext(ctx);
+vm.runInContext(read('js/test-bank.js').replace(/^const /gm, 'var '), ctx);
 vm.runInContext(read('js/catalog.js').replace(/^const /gm, 'var '), ctx);
 // USE ("Used for") and CATS (Foundations / Tools) live in app.js: take just those two objects.
 const app = read('js/app.js');

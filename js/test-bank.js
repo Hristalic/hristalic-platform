@@ -1,0 +1,161 @@
+/* ---------------- Test question bank (Hristina 2026-12-19) ----------------
+   Every live subject has 25 questions for the Basic level and 25 for the Advanced level (the written topic tests
+   in catalog.js plus the questions below). The job interview draws 5 + 5 of them, the level tests draw 10,
+   spread across topics (g = topic group). Format: { g, q, o: [options], a: index of the right option, e: why }.
+   Options are shuffled on screen. Loaded before js/catalog.js. */
+const TEST_BANK = {
+  sql: {
+    Basic: [
+      { g: 'basics', q: 'In a table, one row is…', o: ['One record, like one order', 'One column of data', 'The table name', 'A saved query'], a: 0, e: 'Each row is one record; columns hold its fields.' },
+      { g: 'basics', q: 'NULL in a column means…', o: ['The value is unknown or missing', 'The number zero', 'An empty text ""', 'The word NULL as text'], a: 0, e: 'NULL is "no value", not 0 and not empty text.' },
+      { g: 'basics', q: 'Which data type fits an order amount like 249.90?', o: ['DECIMAL(10,2)', 'VARCHAR(10)', 'DATE', 'INT'], a: 0, e: 'DECIMAL keeps exact money values with two decimals.' },
+      { g: 'select', q: 'Return only the first 5 rows of a result:', o: ['LIMIT 5', 'TOP ROWS 5', 'WHERE rows = 5', 'FIRST 5'], a: 0, e: 'In MySQL, LIMIT goes at the end of the query.' },
+      { g: 'select', q: 'Rename the column SUM(amount) to revenue in the result:', o: ['SUM(amount) AS revenue', 'SUM(amount) = revenue', 'RENAME SUM(amount) revenue', 'SUM(amount) TO revenue'], a: 0, e: 'AS gives a column or table an alias.' },
+      { g: 'select', q: 'SELECT DISTINCT city FROM orders returns…', o: ['Each city once', 'Only cities with one order', 'All orders sorted by city', 'The number of cities'], a: 0, e: 'DISTINCT removes repeated rows from the result.' },
+      { g: 'filter', q: 'Orders from Balti, Cahul or Orhei, in the shortest way:', o: ["WHERE city IN ('Balti', 'Cahul', 'Orhei')", "WHERE city = 'Balti, Cahul, Orhei'", "WHERE city LIKE 'Balti|Cahul|Orhei'", "WHERE city BETWEEN 'Balti' AND 'Orhei'"], a: 0, e: 'IN matches any value from a list.' },
+      { g: 'filter', q: 'amount BETWEEN 100 AND 300 keeps…', o: ['100 and 300 too, and everything between', 'Only values strictly between 100 and 300', 'Only 100 and 300', 'Values below 100 or above 300'], a: 0, e: 'BETWEEN includes both ends.' },
+      { g: 'filter', q: "Names that start with 'Ana':", o: ["WHERE name LIKE 'Ana%'", "WHERE name LIKE '%Ana'", "WHERE name = 'Ana*'", "WHERE name IN ('Ana%')"], a: 0, e: '% stands for any text, so Ana% means "starts with Ana".' },
+      { g: 'filter', q: 'Keep rows where email is empty (NULL):', o: ['WHERE email IS NULL', 'WHERE email = NULL', "WHERE email = ''", 'WHERE email == NULL'], a: 0, e: '= NULL is never true; NULL needs IS NULL.' },
+      { g: 'calc', q: 'In MySQL, 7 / 2 returns…', o: ['3.5000', '3', '4', 'An error'], a: 0, e: 'MySQL\'s / always gives a decimal result; DIV gives the whole part.' },
+      { g: 'calc', q: 'ROUND(2.567, 1) gives…', o: ['2.6', '2.5', '3', '2.57'], a: 0, e: 'One decimal place; 2.567 rounds up to 2.6.' },
+      { g: 'group', q: 'You GROUP BY city. Which column can you also SELECT without a total function?', o: ['city', 'amount', 'order_id', 'order_date'], a: 0, e: 'Only the grouping columns, or totals like SUM(amount).' },
+      { g: 'group', q: 'Keep only categories with more than 3 orders:', o: ['HAVING COUNT(*) > 3', 'WHERE COUNT(*) > 3', 'GROUP BY COUNT(*) > 3', 'LIMIT 3'], a: 0, e: 'Conditions on totals go in HAVING, after GROUP BY.' },
+      { g: 'group', q: 'AVG(amount) on a column with some NULLs…', o: ['Ignores the NULL rows', 'Counts NULL as 0', 'Returns NULL', 'Gives an error'], a: 0, e: 'Total functions skip NULLs (except COUNT(*)).' }
+    ],
+    Advanced: [
+      { g: 'case', q: "Count delivered orders in one column next to all orders:", o: ["SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END)", "COUNT(status = 'Delivered')", "COUNT(*) WHERE status = 'Delivered'", "SUM(status = Delivered)"], a: 0, e: 'A CASE inside SUM counts only the rows that meet the condition.' },
+      { g: 'case', q: 'A CASE without ELSE returns ___ when no condition is true.', o: ['NULL', '0', 'An error', 'The last THEN value'], a: 0, e: 'Missing ELSE means NULL.' },
+      { g: 'case', q: 'CASE checks its WHEN conditions…', o: ['Top to bottom and stops at the first true one', 'All of them and takes the last true one', 'In random order', 'Only the first one'], a: 0, e: 'Put the most specific condition first.' },
+      { g: 'null', q: 'Avoid dividing by zero when orders can be 0:', o: ['revenue / NULLIF(orders, 0)', 'revenue / COALESCE(orders, 0)', 'revenue / IFNULL(orders, 0)', 'revenue / ROUND(orders)'], a: 0, e: 'NULLIF turns 0 into NULL, and dividing by NULL gives NULL, not an error.' },
+      { g: 'null', q: "CAST('2026-10-05' AS DATE) is used to…", o: ['Turn text into a real date', 'Format a date as text', 'Round a date to a month', 'Check if a date exists'], a: 0, e: 'CAST changes the data type.' },
+      { g: 'join', q: 'A foreign key is…', o: ['A column that points to the primary key of another table', 'A column that must be unique', 'A key used to encrypt data', 'The first column of every table'], a: 0, e: 'orders.customer_id points to customers.customer_id.' },
+      { g: 'join', q: 'INNER JOIN of orders and customers returns…', o: ['Only orders that have a matching customer', 'All orders, matched or not', 'All customers, matched or not', 'Every order with every customer'], a: 0, e: 'INNER keeps only matches on both sides.' },
+      { g: 'join', q: 'Customers who never ordered:', o: ['customers LEFT JOIN orders … WHERE orders.order_id IS NULL', 'customers INNER JOIN orders', "orders WHERE customer_id = ''", 'customers RIGHT JOIN orders'], a: 0, e: 'LEFT JOIN keeps all customers; no match leaves the order columns NULL.' },
+      { g: 'join', q: 'One order has many order_items. Orders to order_items is…', o: ['One-to-many', 'One-to-one', 'Many-to-many', 'No relationship'], a: 0, e: 'One order row, many item rows.' },
+      { g: 'join', q: 'After joining orders to order_items, SUM(orders.amount) is too big because…', o: ['Each order amount repeats on every item row', 'JOIN rounds the numbers', 'SUM counts NULLs', 'order_items has no keys'], a: 0, e: 'Joining to a more detailed table repeats the order rows. Sum before joining, or sum item values.' },
+      { g: 'join', q: 'Show each employee with their manager\'s name from the same table:', o: ['A self join: employees e JOIN employees m ON e.manager_id = m.emp_id', 'UNION employees with employees', 'GROUP BY manager_id', 'A CROSS JOIN with managers'], a: 0, e: 'Join the table to itself with two aliases.' },
+      { g: 'text', q: "UPPER(TRIM('  balti ')) gives…", o: ["'BALTI'", "'  BALTI '", "'Balti'", "'balti'"], a: 0, e: 'TRIM removes the spaces, UPPER makes capitals.' },
+      { g: 'text', q: "LEFT('ORD-1001', 3) gives…", o: ["'ORD'", "'1001'", "'ORD-'", "'D-1'"], a: 0, e: 'LEFT takes characters from the start.' },
+      { g: 'text', q: "CONCAT('Ana', ' ', 'Rotaru') gives…", o: ["'Ana Rotaru'", "'AnaRotaru'", "'Ana, Rotaru'", 'NULL'], a: 0, e: 'CONCAT joins texts; the middle part is the space.' },
+      { g: 'date', q: "MONTH('2026-10-15') gives…", o: ['10', '15', 'October', '2026'], a: 0, e: 'MONTH returns the month number.' },
+      { g: 'date', q: 'The date 30 days after order_date:', o: ['DATE_ADD(order_date, INTERVAL 30 DAY)', 'order_date + 30 DAYS', 'DATEDIFF(order_date, 30)', 'ADD_DAYS(order_date, 30)'], a: 0, e: 'DATE_ADD with an INTERVAL adds time to a date.' },
+      { g: 'date', q: "DATEDIFF('2026-10-10', '2026-10-01') gives…", o: ['9', '-9', '10', '1'], a: 0, e: 'DATEDIFF(later, earlier) counts the days between.' },
+      { g: 'sets', q: 'UNION vs UNION ALL:', o: ['UNION removes duplicate rows, UNION ALL keeps them', 'UNION ALL removes duplicates', 'They are the same', 'UNION joins columns side by side'], a: 0, e: 'UNION ALL is faster when duplicates are fine or impossible.' },
+      { g: 'sets', q: 'Orders above the average amount:', o: ['WHERE amount > (SELECT AVG(amount) FROM orders)', 'WHERE amount > AVG(amount)', 'HAVING amount > AVG', 'WHERE AVG(amount) < amount GROUP BY amount'], a: 0, e: 'A subquery calculates the one average first.' },
+      { g: 'sets', q: 'A CTE starts with…', o: ['WITH name AS ( … )', 'CREATE TEMP name', 'DECLARE name', 'SELECT INTO name'], a: 0, e: 'WITH names a step you can use in the main query.' }
+    ]
+  },
+  excel: {
+    Basic: [
+      { g: 'basics', q: 'A2:C5 is…', o: ['A range of 12 cells', 'Two cells, A2 and C5', 'A sheet name', 'A formula'], a: 0, e: '3 columns (A to C) × 4 rows (2 to 5) = 12 cells.' },
+      { g: 'basics', q: 'A number stored as text usually shows…', o: ['Aligned left, often with a green triangle', 'Aligned right', 'In bold', 'With a dollar sign'], a: 0, e: 'Numbers align right; text-numbers align left and SUM skips them.' },
+      { g: 'basics', q: 'A good data table has…', o: ['One header row and one record per row', 'Merged cells for groups', 'Empty rows between months', 'Totals in the middle'], a: 0, e: 'Clean tables are easy to filter, sort and pivot.' },
+      { g: 'refs', q: 'You copy =A2*$B$1 from C2 down to C3. C3 holds…', o: ['=A3*$B$1', '=A3*$B$2', '=A2*$B$1', '=B3*$C$1'], a: 0, e: 'A2 moves down, $B$1 stays fixed.' },
+      { g: 'refs', q: 'Which reference keeps the column fixed but lets the row change?', o: ['$A2', 'A$2', '$A$2', 'A2'], a: 0, e: 'The $ sits before the part that must not move.' },
+      { g: 'refs', q: 'The shortcut that adds $ signs to a reference while editing (Windows):', o: ['F4', 'F2', 'Ctrl+$', 'F9'], a: 0, e: 'F4 cycles through A1, $A$1, A$1, $A1.' },
+      { g: 'math', q: 'How many cells in E2:E13 hold numbers?', o: ['=COUNT(E2:E13)', '=COUNTA(E2:E13)', '=SUM(E2:E13)', '=ROWS(E2:E13)'], a: 0, e: 'COUNT counts numbers; COUNTA counts anything not empty.' },
+      { g: 'math', q: 'Sales went from 200 to 250. The change in % is…', o: ['=(250-200)/200 → 25%', '=(250-200)/250 → 20%', '=250/200 → 125%', '=250-200 → 50%'], a: 0, e: 'Change = (new − old) / old.' },
+      { g: 'math', q: '=ROUNDDOWN(4.78, 0) gives…', o: ['4', '5', '4.8', '4.7'], a: 0, e: 'ROUNDDOWN always goes toward zero.' },
+      { g: 'math', q: 'A cell shows 0.25 and you want 25%. You…', o: ['Apply the Percentage format', 'Multiply the cell by 100', 'Type 25% in a new cell', 'Use =TEXT(0.25)'], a: 0, e: 'The value stays 0.25; only the look changes.' },
+      { g: 'logic', q: '=IF(E2>=300, "Large", "Small") with E2 = 300 gives…', o: ['Large', 'Small', 'FALSE', '#VALUE!'], a: 0, e: '>= includes 300.' },
+      { g: 'logic', q: 'True when the city is Chisinau OR Balti:', o: ['=OR(C2="Chisinau", C2="Balti")', '=AND(C2="Chisinau", C2="Balti")', '=C2="Chisinau, Balti"', '=IF(C2="Chisinau")+IF(C2="Balti")'], a: 0, e: 'OR is true when at least one test is true.' },
+      { g: 'logic', q: 'Count orders in Chisinau that are Delivered:', o: ['=COUNTIFS(C2:C13, "Chisinau", F2:F13, "Delivered")', '=COUNTIF(C2:C13, "Chisinau", "Delivered")', '=COUNT(C2:C13="Chisinau")', '=SUMIFS(C2:C13, "Chisinau")'], a: 0, e: 'COUNTIFS takes pairs of range and condition.' },
+      { g: 'text', q: 'The first 3 characters of "ORD-1001" in A2:', o: ['=LEFT(A2, 3)', '=RIGHT(A2, 3)', '=MID(A2, 3)', '=FIRST(A2, 3)'], a: 0, e: 'LEFT takes characters from the start.' },
+      { g: 'text', q: 'Excel stores the date 2026-10-01 as…', o: ['A number of days, so you can subtract dates', 'Text', 'Three separate numbers', 'A formula'], a: 0, e: 'Dates are serial numbers; =B3-B2 gives days between.' }
+    ],
+    Advanced: [
+      { g: 'tables', q: 'A big advantage of an Excel Table (Ctrl+T):', o: ['Formulas and charts grow with new rows', 'It makes the file smaller', 'It locks the data', 'It removes duplicates'], a: 0, e: 'Tables expand automatically and use readable names like Orders[Amount].' },
+      { g: 'logic', q: 'Three price bands in one formula, without nesting:', o: ['=IFS(E2<100, "Low", E2<300, "Mid", TRUE, "High")', '=IF(E2<100, "Low", "Mid", "High")', '=SWITCH(E2<100, "Low")', '=CHOOSE(E2, "Low", "Mid", "High")'], a: 0, e: 'IFS checks pairs in order; TRUE catches the rest.' },
+      { g: 'logic', q: 'IFNA vs IFERROR:', o: ['IFNA catches only #N/A; IFERROR catches every error', 'They are the same', 'IFERROR catches only #N/A', 'IFNA works only in VLOOKUP'], a: 0, e: 'IFNA keeps real mistakes like #DIV/0! visible.' },
+      { g: 'lookup', q: 'XLOOKUP can look to the left of the key column. VLOOKUP…', o: ['Cannot: it only returns columns to the right', 'Can, with a negative number', 'Can, with TRUE', 'Can, if the table is sorted'], a: 0, e: 'That is a main reason to use XLOOKUP or INDEX/MATCH.' },
+      { g: 'lookup', q: '=MATCH("P03", A2:A15, 0) returns…', o: ['The position of P03 in the list', 'The value next to P03', 'TRUE or FALSE', 'The row number of the sheet'], a: 0, e: 'MATCH gives a position; INDEX then takes the value at that position.' },
+      { g: 'lookup', q: 'Find a discount band for an amount (0, 100, 300 …), sorted ascending:', o: ['An approximate match (XLOOKUP with match mode -1, or VLOOKUP TRUE)', 'An exact match', 'COUNTIF', 'A nested IF for every amount'], a: 0, e: 'Approximate match takes the next smaller band start.' },
+      { g: 'text', q: 'Show 0.256 as "25.6%" inside a sentence:', o: ['=TEXT(A2, "0.0%")', '=A2&"%"', '=ROUND(A2, 1)&"%"', '=FORMAT(A2)'], a: 0, e: 'TEXT applies a number format and returns text.' },
+      { g: 'text', q: 'Replace every "-" with "/" in A2:', o: ['=SUBSTITUTE(A2, "-", "/")', '=REPLACE(A2, "-", "/")', '=TRIM(A2, "-")', '=CLEAN(A2)'], a: 0, e: 'SUBSTITUTE swaps text by content; REPLACE works by position.' },
+      { g: 'dates', q: 'The last day of the month of B2:', o: ['=EOMONTH(B2, 0)', '=EDATE(B2, 1)', '=MONTH(B2)+30', '=DAY(B2)'], a: 0, e: 'EOMONTH(date, 0) is the end of the same month.' },
+      { g: 'dynamic', q: '=SORT(UNIQUE(C2:C13)) returns…', o: ['Each city once, A to Z, spilled down', 'The number of cities', 'The cities with counts', 'The first city only'], a: 0, e: 'UNIQUE removes repeats, SORT orders them, the result spills.' },
+      { g: 'dynamic', q: '=SUMPRODUCT((D2:D13="Home")*E2:E13) gives…', o: ['The total amount of Home orders', 'The number of Home orders', 'The average Home order', 'An error'], a: 0, e: 'The test gives 1 or 0 per row, times the amount, then sums.' },
+      { g: 'pivot', q: 'In a PivotTable, which area makes one row per city?', o: ['Rows', 'Values', 'Filters', 'Columns'], a: 0, e: 'Rows lists the groups; Values holds the totals.' },
+      { g: 'pivot', q: 'New rows were added to the source. The PivotTable…', o: ['Needs Refresh (unless the source is a Table and you refresh)', 'Updates by itself at once', 'Must be rebuilt from scratch', 'Ignores them forever'], a: 0, e: 'Pivots keep a copy of the data until you refresh.' },
+      { g: 'report', q: 'Stop people typing anything other than "Yes" or "No" in a column:', o: ['Data Validation with a list', 'Conditional formatting', 'Protect the whole sheet', 'A PivotTable'], a: 0, e: 'Data Validation limits what can be typed and can show a dropdown.' },
+      { g: 'report', q: 'A quick check that your SUMIFS split adds up:', o: ['Compare the sum of the parts with the grand total', 'Look at the formula colour', 'Press F9 twice', 'Sort the data'], a: 0, e: 'Parts that don\'t add up to the total show a missing or double-counted group.' }
+    ]
+  },
+  math: {
+    Basic: [
+      { g: 'centre', q: 'The mean of 2, 4, 6, 8 is…', o: ['5', '4', '6', '20'], a: 0, e: '(2 + 4 + 6 + 8) / 4 = 5.' },
+      { g: 'centre', q: 'Median of 3, 9, 1, 7, 5 (sort first):', o: ['5', '7', '9', '5.5'], a: 0, e: 'Sorted: 1, 3, 5, 7, 9; the middle is 5.' },
+      { g: 'centre', q: 'Salaries 1,000, 1,100, 1,200 and one of 20,000. The best "typical" salary is…', o: ['The median', 'The mean', 'The maximum', 'The sum'], a: 0, e: 'One huge value pulls the mean up; the median stays in the middle.' },
+      { g: 'centre', q: 'Mean above median usually means…', o: ['A few large values pull the mean up (right skew)', 'The data has no outliers', 'All values are equal', 'There is a mistake'], a: 0, e: 'Long right tail: mean > median.' },
+      { g: 'spread', q: 'Standard deviation tells you…', o: ['How far values usually are from the mean', 'The middle value', 'The most common value', 'The total'], a: 0, e: 'Small SD = values close together; large SD = spread out.' },
+      { g: 'spread', q: 'Two shops both average €200 per order. Shop A has SD €10, shop B €90. Which is true?', o: ['Shop B\'s orders vary much more', 'Shop A earns more', 'Shop B has more orders', 'They are the same'], a: 0, e: 'Same mean, different spread.' },
+      { g: 'spread', q: 'If every value goes up by 10, the standard deviation…', o: ['Stays the same', 'Goes up by 10', 'Doubles', 'Becomes 10'], a: 0, e: 'Moving all values together doesn\'t change their spread.' },
+      { g: 'spread', q: 'Standard deviation is the square root of…', o: ['The variance', 'The mean', 'The range', 'The median'], a: 0, e: 'Variance is in squared units; the root brings it back to normal units.' },
+      { g: 'logic', q: 'TRUE AND FALSE is…', o: ['FALSE', 'TRUE', 'NULL', 'Both'], a: 0, e: 'AND needs both sides true.' },
+      { g: 'logic', q: 'TRUE OR FALSE is…', o: ['TRUE', 'FALSE', 'NULL', 'Neither'], a: 0, e: 'OR needs at least one side true.' },
+      { g: 'logic', q: 'NOT (amount > 100) is the same as…', o: ['amount <= 100', 'amount < 100', 'amount >= 100', 'amount = 100'], a: 0, e: 'The opposite of "greater than" is "less than or equal".' },
+      { g: 'logic', q: 'XOR is true when…', o: ['Exactly one side is true', 'Both sides are true', 'Both sides are false', 'At least one side is true'], a: 0, e: 'eXclusive OR: one or the other, not both.' },
+      { g: 'logic', q: 'NOT (A AND B) equals…', o: ['NOT A OR NOT B', 'NOT A AND NOT B', 'A OR B', 'A AND NOT B'], a: 0, e: 'De Morgan\'s law: the AND flips to OR.' },
+      { g: 'logic', q: 'In a truth table with 2 conditions, how many rows are there?', o: ['4', '2', '3', '8'], a: 0, e: 'Each condition is true or false: 2 × 2 = 4.' },
+      { g: 'ratio', q: 'Shop A: 10 orders from 100 visits. Shop B: 90 from 900. Total conversion is…', o: ['10%: 100 orders / 1,000 visits', '20%: 10% + 10%', '5%', '50%'], a: 0, e: 'Add the parts first, then divide: a ratio of totals.' },
+      { g: 'ratio', q: 'Team rates 50% (2 people) and 10% (200 people). The average of the two rates (30%) is…', o: ['Misleading: the big team should weigh more', 'The right company rate', 'Always equal to the total rate', 'A median'], a: 0, e: 'Use total successes / total people, not the average of rates.' },
+      { g: 'ratio', q: 'Average order value is…', o: ['Total revenue / number of orders', 'Total revenue / number of customers', 'The biggest order', 'The average of daily averages'], a: 0, e: 'AOV = revenue ÷ orders.' },
+      { g: 'ratio', q: '15 returns out of 300 orders is a return rate of…', o: ['5%', '15%', '20%', '0.5%'], a: 0, e: '15 / 300 = 0.05 = 5%.' },
+      { g: 'ratio', q: 'Revenue grew from €800 to €1,000. Growth is…', o: ['25%', '20%', '200%', '1.25%'], a: 0, e: '(1,000 − 800) / 800 = 0.25.' },
+      { g: 'ratio', q: 'A ratio of 3 : 1 between delivered and returned orders means returns are…', o: ['25% of all orders', '33% of all orders', '3% of orders', '75% of orders'], a: 0, e: '1 part of 4 parts in total = 25%.' }
+    ],
+    Advanced: [
+      { g: 'prob', q: 'A fair coin is flipped twice. Probability of two heads?', o: ['0.25', '0.5', '0.75', '1'], a: 0, e: '0.5 × 0.5 = 0.25.' },
+      { g: 'prob', q: 'P(rain) = 0.3. P(no rain) is…', o: ['0.7', '0.3', '1.3', '0'], a: 0, e: 'The complement: 1 − 0.3.' },
+      { g: 'prob', q: 'Conditional probability P(A | B) means…', o: ['The chance of A when we already know B happened', 'The chance of A and B', 'The chance of A or B', 'The chance of B when A happened'], a: 0, e: 'We look only at the cases where B is true.' },
+      { g: 'prob', q: '200 customers, 50 bought. 20 of the 50 used a coupon. P(coupon | bought) is…', o: ['0.4', '0.1', '0.25', '0.2'], a: 0, e: '20 / 50 = 0.4: only buyers are counted.' },
+      { g: 'prob', q: 'Two events are independent when…', o: ['One happening doesn\'t change the chance of the other', 'They never happen together', 'They always happen together', 'Their probabilities add up to 1'], a: 0, e: 'Then P(A and B) = P(A) × P(B).' },
+      { g: 'prob', q: 'Rolling a die: P(even number)?', o: ['0.5', '1/6', '1/3', '2/3'], a: 0, e: '2, 4, 6: three of six outcomes.' },
+      { g: 'prob', q: 'P(A or B) for events that cannot happen together, 0.2 and 0.3:', o: ['0.5', '0.06', '0.3', '0.1'], a: 0, e: 'Mutually exclusive: just add.' },
+      { g: 'trend', q: 'A correlation of −0.9 means…', o: ['A strong link: when one goes up, the other goes down', 'No link', 'A weak link', 'One causes the other'], a: 0, e: 'Close to −1 is strong and opposite.' },
+      { g: 'trend', q: 'Ice cream sales and sunburns are correlated. This shows…', o: ['They move together, maybe both caused by sunny weather', 'Ice cream causes sunburn', 'Sunburn causes ice cream sales', 'The data is wrong'], a: 0, e: 'Correlation is not causation; look for a third factor.' },
+      { g: 'trend', q: 'A correlation of 0 means…', o: ['No straight-line link', 'A perfect link', 'Both values are 0', 'The data is missing'], a: 0, e: 'There may still be a curved pattern.' },
+      { g: 'trend', q: 'A trend line y = 50 + 20x for sales by month means…', o: ['Sales grow by about 20 each month', 'Sales start at 20', 'Sales are always 50', 'Sales fall by 20'], a: 0, e: 'The slope (20) is the change per step of x.' },
+      { g: 'trend', q: 'R² = 0.85 for a trend line means…', o: ['The line explains about 85% of the variation', '85% of the points are on the line', 'The slope is 0.85', 'The forecast is 85% sure'], a: 0, e: 'R² shows how well the line fits.' },
+      { g: 'trend', q: 'Using a trend line far beyond the data range (extrapolation) is…', o: ['Risky: the pattern may change', 'Always accurate', 'Required', 'The same as interpolation'], a: 0, e: 'Forecasts far ahead need care and context.' },
+      { g: 'trend', q: 'A scatter plot of two measures is used to…', o: ['See whether they move together', 'Show parts of a whole', 'Show one total', 'Sort the data'], a: 0, e: 'Each point is one item with two values.' },
+      { g: 'prob', q: 'A test result is "statistically significant" (p < 0.05). This means…', o: ['The difference is unlikely to be just chance', 'The difference is big', 'The result is 95% important', 'The test is finished forever'], a: 0, e: 'Significant ≠ large; check the size of the effect too.' }
+    ]
+  },
+  datathink: {
+    Basic: [
+      { g: 'tables', q: 'Before you count anything in a new table, you first…', o: ['Find out what one row means and what each column holds', 'Make a chart', 'Delete the empty rows', 'Sort by the first column'], a: 0, e: 'Read the table before you calculate.' },
+      { g: 'tables', q: 'Customer names stored only in customers, and orders pointing to them by ID, means…', o: ['Tables connect through keys', 'The data is duplicated', 'The orders table is broken', 'Names are missing'], a: 0, e: 'The ID links each order to one customer.' },
+      { g: 'business', q: 'A manager asks "How are sales going?". A good analyst first asks…', o: ['Which metric, which period, compared with what', 'Nothing, and starts querying', 'For admin access', 'For a new dashboard tool'], a: 0, e: 'Turn a vague question into a clear metric.' },
+      { g: 'business', q: 'A finding is best shown as…', o: ['The answer first, then the number that proves it', 'All the raw data', 'The SQL query', 'A long story of the steps'], a: 0, e: 'Lead with the message; details on request.' },
+      { g: 'quality', q: 'Two rows for the same order, identical in every column, are…', o: ['Duplicates to check and remove', 'Normal for orders', 'A key', 'A missing value'], a: 0, e: 'Duplicates double-count revenue.' },
+      { g: 'quality', q: 'A date column holds "05/10/2026" and "2026-10-05". The issue is…', o: ['Different formats of the same kind of value', 'Missing values', 'Duplicates', 'Too many rows'], a: 0, e: 'Make the format the same before you group by month.' },
+      { g: 'quality', q: 'Amounts saved as text ("€120") cause…', o: ['Totals that skip or break on them', 'Faster queries', 'Better rounding', 'Nothing'], a: 0, e: 'Wrong types break calculations; convert to numbers.' },
+      { g: 'work', q: 'You test a new query that changes data. Run it first in…', o: ['The test environment', 'Production', 'A live dashboard', 'The manager\'s laptop'], a: 0, e: 'Test is where mistakes are safe.' },
+      { g: 'work', q: 'A table named tbl_final_v2_new is a problem because…', o: ['The name doesn\'t say what the data is', 'It is too short', 'It has numbers', 'It is in lower case'], a: 0, e: 'Clear names like orders_daily help the whole team.' },
+      { g: 'metrics', q: 'Share of delivered orders: delivered / ___', o: ['All orders in the same period', 'All customers', 'Returned orders', 'Last month\'s orders'], a: 0, e: 'Always say "a part of which whole".' }
+    ],
+    Advanced: [
+      { g: 'quality', q: 'A delivery date before the order date is…', o: ['An impossible value to investigate', 'Normal', 'A time zone feature', 'A duplicate'], a: 0, e: 'Things can\'t arrive before they are ordered.' },
+      { g: 'quality', q: 'orders.customer_id = C99, but there is no C99 in customers. This is…', o: ['A broken link (orphan row)', 'A duplicate', 'A normal new customer', 'A time zone issue'], a: 0, e: 'An INNER JOIN would silently drop that order.' },
+      { g: 'quality', q: 'Store all dates in one time zone (often UTC) because…', o: ['Comparing and summing across places stays correct', 'It makes dates shorter', 'Local time is illegal', 'Databases can\'t store local time'], a: 0, e: 'Convert to local time only when you show it.' },
+      { g: 'model', q: 'Normalization means…', o: ['Each fact is stored in one place only', 'All data in one big table', 'Rounding numbers', 'Deleting old data'], a: 0, e: 'Change a customer\'s city once, not in every order.' },
+      { g: 'model', q: 'In a star schema, the fact table holds…', o: ['Events with numbers, like sales', 'Descriptions, like product names', 'Only dates', 'User passwords'], a: 0, e: 'Facts in the middle, dimensions around them.' },
+      { g: 'model', q: 'A data warehouse is mainly for…', o: ['Analysis and reports over history', 'Running the web shop checkout', 'Storing images', 'Sending emails'], a: 0, e: 'Operational databases run the business; the warehouse analyses it.' },
+      { g: 'model', q: 'A large, column-based file format built for analytics:', o: ['Parquet', 'CSV', 'TXT', 'DOCX'], a: 0, e: 'Parquet is compressed and fast to read by column.' },
+      { g: 'model', q: 'Metadata is…', o: ['Data about data: column meanings, owners, update times', 'Deleted data', 'Data from the future', 'A backup'], a: 0, e: 'It tells you what a table means and how fresh it is.' },
+      { g: 'servers', q: 'A query sorts 50 million rows and the server slows down. Which resource is hit most?', o: ['Memory and CPU', 'The monitor', 'The keyboard', 'The network cable colour'], a: 0, e: 'Big sorts and joins use memory and CPU.' },
+      { g: 'servers', q: 'Good practice on a shared server:', o: ['Filter early and select only the columns you need', 'SELECT * on the biggest table', 'Run the same heavy query many times', 'Turn off limits'], a: 0, e: 'Your query shares resources with the whole team.' },
+      { g: 'servers', q: 'A backup is useful only if…', o: ['You can actually restore it', 'It is on the same disk', 'Nobody knows where it is', 'It is made once'], a: 0, e: 'Test restores; keep copies apart from the original.' },
+      { g: 'servers', q: 'An analyst who only reads reports needs…', o: ['Read-only access', 'Administrator access', 'Delete rights', 'The server password'], a: 0, e: 'Give the least access the job needs.' },
+      { g: 'team', q: 'Before your code goes to the shared repository, it should be…', o: ['Reviewed by a colleague', 'Emailed as a file', 'Hidden in a comment', 'Copied to the desktop'], a: 0, e: 'Review catches mistakes early.' },
+      { g: 'team', q: 'Your total doesn\'t match finance. A good first step:', o: ['Check the query block by block, comparing counts at each step', 'Change the number to match', 'Start over in a new tool', 'Ignore it'], a: 0, e: 'Find the step where the numbers split.' },
+      { g: 'metrics', q: 'Revenue is 3% lower than last Monday. Before raising an alarm you…', o: ['Compare it with the usual week-to-week variation', 'Send an alert at once', 'Delete Monday', 'Change the target'], a: 0, e: 'Small differences are often normal noise.' },
+      { g: 'metrics', q: 'In an A/B test, users should be split…', o: ['Randomly between A and B', 'By city', 'By who signed up first', 'By the analyst\'s choice'], a: 0, e: 'Random split keeps the groups comparable.' },
+      { g: 'metrics', q: 'Customer retention rate measures…', o: ['The share of customers who come back in a later period', 'New customers per day', 'Average order value', 'Returned orders'], a: 0, e: 'Retention = returning customers / customers at the start.' },
+      { g: 'metrics', q: 'In RFM, the R stands for…', o: ['Recency: how recently the customer bought', 'Revenue', 'Returns', 'Region'], a: 0, e: 'Recency, Frequency, Monetary.' },
+      { g: 'metrics', q: 'ABC analysis usually finds that…', o: ['A few products bring most of the revenue', 'All products sell the same', 'C products bring the most', 'It only works for services'], a: 0, e: 'The Pareto idea: about 20% of items make about 80% of revenue.' },
+      { g: 'metrics', q: 'Q1 = 100, Q3 = 200. With the IQR rule, an upper outlier is above…', o: ['350', '300', '250', '400'], a: 0, e: 'IQR = 100; Q3 + 1.5 × IQR = 350.' }
+    ]
+  }
+};
