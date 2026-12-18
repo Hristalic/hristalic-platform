@@ -85,19 +85,28 @@ function xlParse(src) {
 /* --- references --- */
 const colNum = s => [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
 const colName = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+/* XL_BOOK: set by the laptop Sheets app (js/sheets.js) while it calculates a learner's workbook. Then refs read that
+   workbook: { sheets: { name: sheet }, cur: name of the sheet the formula is on }. Its sheets have get(r, c) and nrows. */
+let XL_BOOK = null;
 function xlSheet(name) {
+  if (XL_BOOK) {
+    if (!name) return XL_BOOK.sheets[XL_BOOK.cur];
+    const b = Object.keys(XL_BOOK.sheets).find(x => x.toLowerCase() === name.toLowerCase());
+    if (!b) throw new XlSyntax(`There is no sheet called "${name}" in this workbook. Its sheets are ${Object.keys(XL_BOOK.sheets).join(', ')}.`);
+    return XL_BOOK.sheets[b];
+  }
   if (!name) return XL_SHEETS.Orders;
   const k = Object.keys(XL_SHEETS).find(x => x.toLowerCase() === name.toLowerCase());
   if (!k) throw new XlSyntax(`There is no sheet called "${name}". The sheets are ${Object.keys(XL_SHEETS).join(', ')}.`);
   return XL_SHEETS[k];
 }
-const xlCell = (sh, r, c) => r === 1 ? (sh.head[c - 1] ?? null) : sh.rows[r - 2] ? (sh.rows[r - 2][c - 1] ?? null) : null;
+const xlCell = (sh, r, c) => sh.get ? sh.get(r, c) : r === 1 ? (sh.head[c - 1] ?? null) : sh.rows[r - 2] ? (sh.rows[r - 2][c - 1] ?? null) : null;
 function xlRef(node) {
   const sh = xlSheet(node.sheet), v = node.v; let m;
   if ((m = /^([A-Z]{1,3})(\d+)$/.exec(v))) return xlCell(sh, +m[2], colNum(m[1]));
   let c1, r1, c2, r2;
   if ((m = /^([A-Z]{1,3})(\d+):([A-Z]{1,3})(\d+)$/.exec(v))) { c1 = colNum(m[1]); r1 = +m[2]; c2 = colNum(m[3]); r2 = +m[4]; }
-  else if ((m = /^([A-Z]{1,3}):([A-Z]{1,3})$/.exec(v))) { c1 = colNum(m[1]); c2 = colNum(m[2]); r1 = 1; r2 = sh.rows.length + 1; }
+  else if ((m = /^([A-Z]{1,3}):([A-Z]{1,3})$/.exec(v))) { c1 = colNum(m[1]); c2 = colNum(m[2]); r1 = 1; r2 = sh.get ? sh.nrows : sh.rows.length + 1; }
   if (c1 > c2) [c1, c2] = [c2, c1]; if (r1 > r2) [r1, r2] = [r2, r1];
   if (r2 - r1 > 5000 || c2 - c1 > 50) throw new XlSyntax('This range is too big for the practice sheet. Use the rows that hold data, like E2:E13.');
   const rows = []; for (let r = r1; r <= r2; r++) { const row = []; for (let c = c1; c <= c2; c++) row.push(xlCell(sh, r, c)); rows.push(row); }

@@ -150,15 +150,16 @@ function jobMails() {
   return out;
 }
 function jobMailBody(m, head) {
-  const t = m.t, tk = TRACKS[t.k].tasks[t.i], solved = P.tasks[t.id];
+  const t = m.t, tk = TRACKS[t.k].tasks[t.i], solved = P.tasks[t.id], sheetTask = t.k === 'excel' && typeof tk.expect === 'number', sh = (jobRec(t.id)[1] || {}).sheet;
   if (m.id.startsWith('job-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>Hi!</p>${/<p/.test(tk.brief) ? tk.brief : `<p>${tk.brief}</p>`}
     <p><b>Due:</b> ${esc(t.due)} · <b>Level:</b> ${esc(levelName(t.level))}</p>
     ${t.level === 'Junior' && tk.hints && tk.hints.length ? `<p><b>Some tips from me:</b></p><ul>${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
     ${helpLinks(t.id, t.level === 'Junior' ? 'Lessons that help' : 'Clues: lessons that help')}
     <p>Thanks!<br>${esc(t.first)}</p>
-    <div class="lt-mact">${solved ? '<span class="lpill ok">✓ Done</span>' : '<span class="lpill">In progress</span>'}<button class="lbtn" data-act="open-task" data-k="${t.k}" data-i="${t.i}">${solved ? 'Review my work' : 'Open the work file →'}</button></div>`;
-  if (m.id.startsWith('jobres-')) return head('To: ' + esc(t.from), m.time || 'sent') + `<p>Hi ${esc(t.first)},</p><p>Here is the result you asked for. I checked it before sending.</p><p>Best regards</p>`;
-  if (m.id.startsWith('jobok-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>Thank you, this is exactly what I needed. Great work!</p><p>${esc(t.first)}</p><div class="lt-mact"><span class="lpill ok">✓ Task approved</span></div>`;
+    ${sheetTask ? `<div class="lt-attach">📎 orders_october.xlsx · the company data <button class="lbtn sm ${solved ? 'ghost' : 'gold'}" data-a="sh-att" data-k="${t.id}">Open in Sheets</button></div>` : ''}
+    <div class="lt-mact">${solved ? '<span class="lpill ok">✓ Done</span>' : '<span class="lpill">In progress</span>'}<button class="lbtn ${sheetTask ? 'ghost' : ''}" data-act="open-task" data-k="${t.k}" data-i="${t.i}">${solved ? 'Review my work' : sheetTask ? 'Or answer on the Practice page' : 'Open the work file →'}</button></div>`;
+  if (m.id.startsWith('jobres-')) return head('To: ' + esc(t.from), m.time || 'sent') + `<p>Hi ${esc(t.first)},</p><p>Here is the result you asked for. I checked it before sending.</p><p>Best regards</p>${sh ? `<div class="lt-attach">📎 ${esc(sh.book)}.xlsx · answer in ${esc(sh.cell)}</div><pre class="code">${esc(sh.formula)}</pre>` : ''}`;
+  if (m.id.startsWith('jobok-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>Thank you, this is exactly what I needed. Great work!</p><p>${esc(t.first)}</p><div class="lt-mact"><span class="lpill ok">✓ Task approved</span></div>${jobFeedbackCard(t.id)}`;
   return '';
 }
 function jobAct(act, b) {
@@ -262,7 +263,7 @@ setInterval(() => {
   const h = (location.hash || '').slice(1); let id = null;
   const m = h.match(/^([a-z0-9]+)-practice$/);
   if (m && TRACKS[m[1]] && typeof taskSel !== 'undefined') { const tk = TRACKS[m[1]].tasks[taskSel[m[1]] || 0]; id = tk && tk.id; }
-  else if (h === 'laptop' && typeof LT !== 'undefined') id = LT.taskOpen || (LT.mail && LT.mail.replace(/^(in|job)-/, '')) || LT.forTask || null;
+  else if (h === 'laptop' && typeof LT !== 'undefined') id = LT.taskOpen || (LT.app === 'sheets' && typeof shTasks === 'function' && shBook() && (shTasks().find(t => t.id === (SH.task || shBook().task)) || shTasks()[0] || {}).id) || (LT.mail && LT.mail.replace(/^(in|job)-/, '')) || LT.forTask || null;
   const [r, x] = id ? jobRec(id) : [null, null]; if (!r || x.done) return;
   x.secs = (x.secs || 0) + 5;
   if (++jobTickN % 12 === 0) { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }  // keep the browser copy fresh each minute
