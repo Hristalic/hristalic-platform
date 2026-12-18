@@ -40,7 +40,7 @@ const lpTaskOf = id => { for (const k in TRACKS) { const x = TRACKS[k].tasks.fin
 function lpTitle(type, id, subject) {
   const t = TRACKS[subject];
   if (type === 'lesson') { const [, l] = lpLessonOf(id); return l ? l.title : id; }
-  if (type === 'level_test') { const i = +String(id).split('-').pop(); return t && t.levels[i] ? `Level ${i + 1}: ${t.levels[i].name}` : id; }
+  if (type === 'level_test') { const lv = String(id).split('-').pop(); return /^\d+$/.test(lv) ? `Topic test ${+lv + 1}` : lv + ' test'; }
   if (type === 'logic') { const i = +String(id).split('-').pop(); const q = t && t.logic[i]; return q ? String(q.s || q.q || id).replace(/<[^>]+>/g, '').replace(/^"|"$/g, '') : id; }
   if (type === 'task' || type === 'laptop_task') { const [, x] = lpTaskOf(id); return x && x.title ? x.title : id; }
   if (type === 'drill') { const d = typeof DRILLS !== 'undefined' && DRILLS.find(x => x.id === id); return d ? String(d.q || d.title || id).replace(/<[^>]+>/g, '') : id; }
@@ -62,13 +62,13 @@ async function lpBackfill() {
   }
   for (const key in P.stars || {}) {
     const st = P.stars[key], i = key.lastIndexOf('-'), k = key.slice(0, i), t = TRACKS[k]; if (!t || !st) continue;
-    add({ item_type: 'level_test', item_id: key, subject: k, level: 'Level ' + (+key.slice(i + 1) + 1), details: { stars: st, from: 'earlier progress' } });
+    add({ item_type: 'level_test', item_id: key, subject: k, level: key.slice(i + 1), details: { stars: st, from: 'earlier progress' } });
   }
   for (const key in P.logic || {}) { const k = key.slice(0, key.lastIndexOf('-')); if (TRACKS[k] && P.logic[key]) add({ item_type: 'logic', item_id: key, subject: k }); }
-  for (const id in P.tasks || {}) { const [k, x] = lpTaskOf(id); if (k && P.tasks[id]) add({ item_type: 'task', item_id: id, subject: k, level: x.level || 'Basic' }); }
+  for (const id in P.tasks || {}) { const [k, x] = lpTaskOf(id); if (k && P.tasks[id]) add({ item_type: 'task', item_id: id, subject: k, level: x.level || 'Junior' }); }
   for (const id in P.drills || {}) if (P.drills[id]) add({ item_type: 'drill', item_id: id, subject: 'sql' });
   const lt = (P.laptop && P.laptop.tasks) || {};
-  for (const id in lt) { if (!['ready', 'done'].includes(lt[id].status)) continue; const [k, x] = lpTaskOf(id); add({ item_type: 'laptop_task', item_id: id, subject: k || 'sql', level: (x && x.level) || 'Basic', details: { sent: lt[id].status === 'done', from: 'earlier progress' } }); }
+  for (const id in lt) { if (!['ready', 'done'].includes(lt[id].status)) continue; const [k, x] = lpTaskOf(id); add({ item_type: 'laptop_task', item_id: id, subject: k || 'sql', level: (x && x.level) || 'Junior', details: { sent: lt[id].status === 'done', from: 'earlier progress' } }); }
   try {
     for (let i = 0; i < rows.length; i += 200) {
       const { error } = await withTimeout(SB.client.from('learner_progress').upsert(rows.slice(i, i + 200), { onConflict: 'user_id,item_type,item_id', ignoreDuplicates: true }), 15000);

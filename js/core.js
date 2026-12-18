@@ -16,6 +16,17 @@ function migrateIds(p) {
     const o = p[f]; if (!o) continue;
     for (const id of Object.keys(o)) { const n = newId(id); if (n !== id) { if (!(n in o)) o[n] = o[id]; delete o[id]; } }
   }
+  /* Old test stars were saved per topic test ('sql-0'); tests now follow the lesson levels ('sql-Basic').
+     A level test keeps the lowest stars of the old topic tests it joins, and only if all of them were taken. */
+  const st = p.stars || {};
+  for (const k in TRACKS) {
+    const old = Object.keys(st).filter(x => x.startsWith(k + '-') && /^\d+$/.test(x.slice(k.length + 1))); if (!old.length) continue;
+    for (const lv of TRACKS[k].levels) {
+      const vals = lv.parts.map(i => st[k + '-' + i] || 0), key = k + '-' + lv.tier;
+      if (vals.length && vals.every(v => v > 0) && !(st[key] >= Math.min(...vals))) st[key] = Math.min(...vals);
+    }
+    old.forEach(x => delete st[x]);
+  }
   return p;
 }
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) P = migrateIds(Object.assign(P, s)); } catch (e) {}
@@ -252,7 +263,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function shuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function starsHtml(n, cls = '') { return `<span class="stars ${cls}" aria-label="${n} of 3 stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(3 - n)}</span></span>`; }
-function starsFor(score) { return score >= 5 ? 3 : score === 4 ? 2 : score === 3 ? 1 : 0; }
+/* Stars for a level test: all correct = 3, at least 80% = 2, at least 60% = 1 (5 questions: 5 / 4 / 3). */
+function starsFor(score, total = 5) { const r = score / total; return r >= 1 ? 3 : r >= 0.8 ? 2 : r >= 0.6 ? 1 : 0; }
+const openTests = t => t.levels.filter(lv => !lv.soon);
 /* Bonus lessons are extra, and "Coming soon" lessons (status: 'soon') are not written yet:
    neither counts towards progress or the % ring. */
 const isBonus = l => l.tier === 'Bonus' || l.bonus === true || l.status === 'soon';
@@ -260,9 +273,9 @@ function trackStats(k) {
   const t = TRACKS[k];
   const core = t.lessons.filter(l => !isBonus(l)), n = core.length, bonus = t.lessons.length - n;
   const lessons = core.filter(l => P.lessons[l.id]).length;
-  const stars = t.levels.reduce((s, _, i) => s + (P.stars[k + '-' + i] || 0), 0);
+  const stars = openTests(t).reduce((s, lv) => s + (P.stars[k + '-' + lv.tier] || 0), 0);
   const logic = t.logic.filter((_, i) => P.logic[k + '-' + i]).length;
   const tasks = t.tasks.filter(x => P.tasks[x.id]).length;
-  const total = n + t.levels.length * 3 + t.logic.length + t.tasks.length;
+  const total = n + openTests(t).length * 3 + t.logic.length + t.tasks.length;
   return { lessons, n, bonus, stars, logic, tasks, pct: Math.round(100 * (lessons + stars + logic + tasks) / total) };
 }
