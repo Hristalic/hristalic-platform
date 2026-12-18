@@ -16,7 +16,7 @@ const LT_I = {
   files: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   power: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>'
 };
-const LT_APPS = [['mail', 'Mail'], ['tasks', 'Tasks'], ['db', 'Database'], ['sheets', 'Sheets'], ['chat', 'Chat'], ['files', 'Files'], ['learn', 'Learn']];
+const LT_APPS = [['mail', 'Mail'], ['tasks', 'Tasks'], ['db', 'Database'], ['sheets', 'Spellsheet'], ['chat', 'Chat'], ['files', 'Files'], ['learn', 'Learn']];
 
 /* Tasks on the laptop. The mail brief is short on purpose: the key details come from asking the manager in Chat.
    key: true = needed to solve the task (scored). fact = what the card shows once asked; miss = what is still unknown.
@@ -153,7 +153,7 @@ const LT_TIPS = {
   tasks: 'Your <b>Task board</b>. A task moves from <b>In progress</b> to <b>QC</b> (I check it), then <b>Ready to send</b>, then <b>Complete</b>.',
   db: 'The <b>Database</b>. The tables are on the left. Write SQL, press <b>Run</b> (or Ctrl+Enter), and attach your query to the task when it looks right.',
   chat: 'The <b>Team chat</b>. Briefs are often short, so real analysts ask questions first. Pick your questions for the manager: asking the key ones earns points.',
-  sheets: '<b>Sheets</b> is your spreadsheet. Click a cell and type a value or a formula like <code>=SUM(E2:E13)</code>, then press Enter. Arrow keys move. While you type a formula, click a cell to add its address.',
+  sheets: '<b>Spellsheet</b> is your spreadsheet. Click a cell and type a value or a formula like <code>=SUM(E2:E13)</code>, then press Enter. Arrow keys move. While you type a formula, click a cell to add its address.',
   files: '<b>Files</b> keeps your saved results and uploads. Download them as CSV or Excel, or upload your own CSV or Excel file to query it in the Database.',
   learn: '<b>Learn</b> shows only the lessons that help with your current tasks.'
 };
@@ -185,7 +185,7 @@ const LT_VIEW = {
       ${open.length ? `<button class="lbtn gold" data-a="attach" ${LT.res ? '' : 'disabled title="Run your query first"'}>Attach to task</button>` : ''}</div>
       <div id="lt-out">${LT.out || '<p class="small muted">Results appear here.</p>'}</div>
       ${LT.res && ltLast(LT.res).columns.length ? `<div class="lt-save"><label for="lt-fname" class="small muted">File name</label><input id="lt-fname" class="lt-fname-in" value="${esc(LT.fname || 'result_' + ltNow().slice(4).replace(':', ''))}" maxlength="40">
-        <button class="lbtn sm ghost" data-a="save-file">Save to Files</button><button class="lbtn sm ghost" data-a="sh-from-db">Open in Sheets</button>${ltMeter(1)}<button class="lbtn sm ghost" data-a="dl-csv">Download CSV</button><button class="lbtn sm ghost" data-a="dl-xlsx">Download Excel</button></div>` : ''}
+        <button class="lbtn sm ghost" data-a="save-file">Save to Files</button><button class="lbtn sm ghost" data-a="sh-from-db">Open in Spellsheet</button>${ltMeter(1)}<button class="lbtn sm ghost" data-a="dl-csv">Download CSV</button><button class="lbtn sm ghost" data-a="dl-xlsx">Download Excel</button></div>` : ''}
       <div id="lt-dlout">${LT.dlmsg || ''}</div></div></div>`;
   },
   chat() {
@@ -216,7 +216,7 @@ function ltMailBody(m) {
       <div><span class="ic">${LT_I.mail}</span><span><b>Mail</b><br>Managers send tasks here. You reply with your results.</span></div>
       <div><span class="ic">${LT_I.tasks}</span><span><b>Tasks</b><br>Your task board: In progress, QC, Ready to send, Complete.</span></div>
       <div><span class="ic">${LT_I.db}</span><span><b>Database</b><br>The company's tables. Write and run your SQL here.</span></div>
-      <div><span class="ic">${LT_I.sheets}</span><span><b>Sheets</b><br>Spreadsheets with formulas, for the Excel tasks.</span></div>
+      <div><span class="ic">${LT_I.sheets}</span><span><b>Spellsheet</b><br>Spreadsheets with formulas, for the Excel tasks.</span></div>
       <div><span class="ic">${LT_I.chat}</span><span><b>Chat</b><br>Ask the manager for details before you start.</span></div>
       <div><span class="ic">${LT_I.files}</span><span><b>Files</b><br>Save and download results, upload your own CSV or Excel.</span></div>
       <div><span class="ic">${LT_I.learn}</span><span><b>Learn</b><br>The lessons that help with your current task.</span></div>
@@ -258,9 +258,9 @@ function ltAttHtml(t, st) {
   if (edit && LT.attPick === t.id) {
     const s = ltS(), has = (k, r) => list.some(a => a.kind === k && a.ref === r);
     const opts = [...(s.files || []).slice().reverse().filter(f => !has('saved', f.id)).map(f => `<button class="lt-pick" data-a="att-add" data-k="${t.id}|saved|${f.id}"><b>${esc(f.name)}</b><small>${f.rows} rows · saved result</small></button>`),
-      ...(s.books || []).slice().reverse().filter(b => !has('book', b.id)).map(b => `<button class="lt-pick" data-a="att-add" data-k="${t.id}|book|${b.id}"><b>${esc(b.name)}.xlsx</b><small>workbook from Sheets</small></button>`),
+      ...(s.books || []).slice().reverse().filter(b => !has('book', b.id)).map(b => `<button class="lt-pick" data-a="att-add" data-k="${t.id}|book|${b.id}"><b>${esc(b.name)}.xlsx</b><small>workbook from Spellsheet</small></button>`),
       ...Object.entries(ltUploads()).filter(([k]) => !has('upload', k)).map(([k, d]) => `<button class="lt-pick" data-a="att-add" data-k="${t.id}|upload|${k}"><b>${esc(k)}</b><small>${d.rows.length} rows · upload</small></button>`)];
-    pick = `<div class="lt-picks">${opts.length ? opts.join('') : '<p class="small muted">No files yet. Save a result in Database, make a workbook in Sheets, or upload one below.</p>'}<button class="lbtn sm ghost" data-a="att-pick" data-k="">Cancel</button></div>`;
+    pick = `<div class="lt-picks">${opts.length ? opts.join('') : '<p class="small muted">No files yet. Save a result in Database, make a workbook in Spellsheet, or upload one below.</p>'}<button class="lbtn sm ghost" data-a="att-pick" data-k="">Cancel</button></div>`;
   }
   return `<section class="lt-atts"><b class="small">Attachments (${list.length} of ${LT_MAX_ATT})</b>${rows || (edit ? '<p class="small muted">Share files with ' + esc(t.first) + ' together with your result.</p>' : '')}
     ${edit && !full ? `<div class="lt-attbtns"><button class="lbtn sm ghost" data-a="att-pick" data-k="${t.id}">📁 From Files</button><label class="lbtn sm ghost" for="lt-att-up">⬆ Upload from computer</label><input type="file" id="lt-att-up" data-k="${t.id}" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>` : ''}
@@ -598,7 +598,7 @@ function ltFilesView() {
     <h3>Saved results</h3>
     ${saved.length ? saved.slice().reverse().map(f => LT.renaming === f.id ? ltRenRow('SQL', f.id, f.name) : row('SQL', esc(f.name), `${f.rows} rows · saved ${esc(f.created)}`, `<button class="lbtn sm ghost" data-a="ren-ask" data-k="${f.id}">Rename</button><button class="lbtn sm ghost" data-a="f-open" data-k="${f.id}">Open</button><button class="lbtn sm ghost" data-a="f-csv" data-k="${f.id}">CSV</button><button class="lbtn sm ghost" data-a="f-xlsx" data-k="${f.id}">Excel</button>${ltDelBtn('f-del', f.id, f.name)}`)).join('') : '<p class="small muted">Nothing yet. In Database, run a query and press <b>Save to Files</b>.</p>'}
     <h3>Workbooks</h3>
-    ${(s.books || []).length ? s.books.slice().reverse().map(b => row('XLS', esc(b.name) + '.xlsx', `${b.sheets.length} sheet${b.sheets.length > 1 ? 's' : ''} · made in Sheets ${esc(b.created)}`, `<button class="lbtn sm ghost" data-a="sh-open" data-k="${b.id}">Open in Sheets</button><button class="lbtn sm ghost" data-a="sh-dl" data-k="${b.id}">Excel</button>${ltDelBtn('sh-del', b.id, b.name)}`)).join('') : '<p class="small muted">No workbooks yet. Make one in <b>Sheets</b>.</p>'}
+    ${(s.books || []).length ? s.books.slice().reverse().map(b => row('XLS', esc(b.name) + '.xlsx', `${b.sheets.length} sheet${b.sheets.length > 1 ? 's' : ''} · made in Spellsheet ${esc(b.created)}`, `<button class="lbtn sm ghost" data-a="sh-open" data-k="${b.id}">Open in Spellsheet</button><button class="lbtn sm ghost" data-a="sh-dl" data-k="${b.id}">Excel</button>${ltDelBtn('sh-del', b.id, b.name)}`)).join('') : '<p class="small muted">No workbooks yet. Make one in <b>Spellsheet</b>.</p>'}
     <h3>My uploads <span class="small muted">(this browser only)</span></h3>
     ${Object.keys(up).length ? Object.entries(up).map(([t, d]) => row(/\.xlsx$/i.test(d.name) ? 'XLS' : 'CSV', esc(t), `from ${esc(d.name)} · ${d.rows.length} rows · ${d.cols.length} columns`, `<button class="lbtn sm ghost" data-a="u-query" data-k="${t}">Query it</button>${ltDelBtn('u-del', t, t)}`)).join('') : '<p class="small muted">No uploads yet.</p>'}
   </div>`;

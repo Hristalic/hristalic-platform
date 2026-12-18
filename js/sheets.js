@@ -1,4 +1,4 @@
-/* ---------------- Sheets: a spreadsheet app on the work laptop (plan B.23, Dec 2026) ----------------
+/* ---------------- Spellsheet: the spreadsheet app on the work laptop (plan B.23, Dec 2026; named by Hristina 2026-12-19, not "Excel": trademark) ----------------
    Workbooks live in P.laptop.books (they sync with the account): { id, name, created, src, sheets: [{ name, cells, dateCols }] }.
    cells maps "A1" to what the learner typed: a number, a text, or a formula that starts with "=".
    Formulas use the practice formula engine (js/excel-engine.js) through XL_BOOK, so every function the Excel lessons
@@ -89,7 +89,7 @@ function shListView() {
   const row = b => `<div class="lt-file"><span class="lt-fic">XLS</span><span class="lt-fname"><b>${esc(b.name)}.xlsx</b><small>${b.sheets.length} sheet${b.sheets.length > 1 ? 's' : ''} · ${esc(b.created)}</small></span><span class="lt-facts"><button class="lbtn sm" data-a="sh-open" data-k="${b.id}">Open</button><button class="lbtn sm ghost" data-a="sh-dl" data-k="${b.id}">Excel</button>${ltDelBtn('sh-del', b.id, b.name)}</span></div>`;
   const pick = (a, k, name, meta) => `<button class="lt-pick" data-a="${a}" data-k="${esc(k)}"><b>${name}</b><small>${meta}</small></button>`;
   return `<div class="lt-files sh-list">
-    <div class="lt-upbox"><b>Sheets</b><span class="small muted">Your spreadsheets at ${LT_CO}. Formulas work like in Excel. Start from the company data, a saved SQL result, an upload or a blank sheet.</span>
+    <div class="lt-upbox"><b>Spellsheet</b><span class="small muted">Your spreadsheets at ${LT_CO}. Formulas work like in Excel. Start from the company data, a saved SQL result, an upload or a blank sheet.</span>
       <button class="lbtn sm" data-a="sh-new-toggle">+ New workbook</button></div>
     ${SH.newOpen ? `<div class="lt-picks sh-new">
       ${pick('sh-new-blank', '', 'Blank workbook', 'An empty sheet')}
@@ -126,7 +126,7 @@ function shBookView(b) {
     return `<div class="sh">
       <div class="sh-bar"><button class="lbtn sm ghost" data-a="sh-list">← Workbooks</button>
         <label class="sr-only" for="sh-name">Workbook name</label><input id="sh-name" class="sh-name" value="${esc(b.name)}" maxlength="40"><span class="small muted">.xlsx · saved</span>
-        <span style="flex:1"></span><button class="lbtn sm ghost" data-a="sh-chart">📊 Insert chart</button><button class="lbtn sm ghost" data-a="sh-dl" data-k="${b.id}" title="The data and formulas. Charts stay in Sheets: download them as images.">Download Excel</button></div>
+        <span style="flex:1"></span><button class="lbtn sm ghost" data-a="sh-chart">📊 Insert chart</button><button class="lbtn sm ghost" data-a="sh-dl" data-k="${b.id}" title="The data and formulas. Charts stay in Spellsheet: download them as images.">Download Excel</button></div>
       ${shTaskBar(b)}
       <div class="sh-fx"><span class="sh-ref">${SH.sel}</span><span class="sh-fxi">fx</span><input id="sh-fx" spellcheck="false" autocomplete="off" aria-label="Contents of cell ${SH.sel}" value="${esc(raw === undefined ? '' : String(raw))}" placeholder="Type a value, or a formula like =SUM(E2:E13)"></div>
       <div class="sh-info small">${info}</div>

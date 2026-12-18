@@ -156,7 +156,7 @@ function jobMailBody(m, head) {
     ${t.level === 'Junior' && tk.hints && tk.hints.length ? `<p><b>Some tips from me:</b></p><ul>${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
     ${helpLinks(t.id, t.level === 'Junior' ? 'Lessons that help' : 'Clues: lessons that help')}
     <p>Thanks!<br>${esc(t.first)}</p>
-    ${sheetTask ? `<div class="lt-attach">📎 orders_october.xlsx · the company data <button class="lbtn sm ${solved ? 'ghost' : 'gold'}" data-a="sh-att" data-k="${t.id}">Open in Sheets</button></div>` : ''}
+    ${sheetTask ? `<div class="lt-attach">📎 orders_october.xlsx · the company data <button class="lbtn sm ${solved ? 'ghost' : 'gold'}" data-a="sh-att" data-k="${t.id}">Open in Spellsheet</button></div>` : ''}
     <div class="lt-mact">${solved ? '<span class="lpill ok">✓ Done</span>' : '<span class="lpill">In progress</span>'}<button class="lbtn ${sheetTask ? 'ghost' : ''}" data-act="open-task" data-k="${t.k}" data-i="${t.i}">${solved ? 'Review my work' : sheetTask ? 'Or answer on the Practice page' : 'Open the work file →'}</button></div>`;
   if (m.id.startsWith('jobres-')) return head('To: ' + esc(t.from), m.time || 'sent') + `<p>Hi ${esc(t.first)},</p><p>Here is the result you asked for. I checked it before sending.</p><p>Best regards</p>${sh ? `<div class="lt-attach">📎 ${esc(sh.book)}.xlsx · answer in ${esc(sh.cell)}</div><pre class="code">${esc(sh.formula)}</pre>` : ''}`;
   if (m.id.startsWith('jobok-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>Thank you, this is exactly what I needed. Great work!</p><p>${esc(t.first)}</p><div class="lt-mact"><span class="lpill ok">✓ Task approved</span></div>${jobFeedbackCard(t.id)}`;

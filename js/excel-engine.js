@@ -85,7 +85,7 @@ function xlParse(src) {
 /* --- references --- */
 const colNum = s => [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
 const colName = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
-/* XL_BOOK: set by the laptop Sheets app (js/sheets.js) while it calculates a learner's workbook. Then refs read that
+/* XL_BOOK: set by the laptop Spellsheet app (js/sheets.js) while it calculates a learner's workbook. Then refs read that
    workbook: { sheets: { name: sheet }, cur: name of the sheet the formula is on }. Its sheets have get(r, c) and nrows. */
 let XL_BOOK = null;
 function xlSheet(name) {
