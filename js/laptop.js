@@ -413,7 +413,7 @@ async function ltAct(a, k, b) {
   }
   else if (a === 'qc') { const t = ltTask(k), st = ltState(k); st.status = 'qc'; LT.tip = null; ltRender(); await new Promise(r => setTimeout(r, 1200)); await ltQC(t); save(); }
   else if (a === 'send') {
-    const t = ltTask(k), st = ltState(k); st.status = 'done'; st.tSent = ltNow().slice(4); st.tOk = st.tSent; P.tasks[k] = true; save();
+    const t = ltTask(k), st = ltState(k); st.status = 'done'; st.tSent = ltNow().slice(4); st.tOk = st.tSent; P.tasks[k] = true; save(); if (typeof jobOnCheck === 'function') jobOnCheck(k, true);
     LT.app = 'mail'; LT.folder = 'in'; LT.mail = 'ok-' + k;
     s.read['ok-' + k] = 1; save();
     const next = LT_TASKS.find(x => !s.tasks[x.id]);

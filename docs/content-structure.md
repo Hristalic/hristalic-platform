@@ -163,3 +163,8 @@ Task links (`task_roles`, `task_lessons`) are written only for tasks already sav
 ## Workplace tasks (plan B.19, B.20, `js/jobs.js`)
 
 "Start task" on a role task sends the task as a mail to the work laptop and opens it. Laptop tasks (`LT_TASKS`) use their own mail, chat and QC. Every other task arrives as a mail with the full brief, the deadline (Junior 2, Mid 3, Senior 5 working days), the clue lessons, and for Junior tasks the manager's tips; "Open the work file" opens it on the subject's Practice page. When it is solved, the result mail and the manager's thanks appear. At most 5 tasks can be in progress (`JOB_MAX_OPEN`). Saved as `P.jobs[<role id>].taken[<task id>]` = { at, due, done }.
+
+## Task tracking, XP and job level (plan B.20, B.21, `js/jobs.js`, `docs/task-attempts.sql`)
+
+Each role task started keeps an attempt record (`P.jobs[<role id>].taken[<task id>]`): taken and due time, active seconds (only while the task is open and the page is visible), tries, hints opened, delivery time, on time or late, XP, and feedback. A copy goes to the Supabase table `task_attempts` (one row per learner, task and repeat). After a task is solved, Ada gives automatic feedback (tries, time, hints, deadline) and the learner rates clarity and difficulty (1 to 5) with an optional comment.
+XP: Junior 100, Mid 250, Senior 500; a repeat of a recurring task (`recurring: true` or `task_type = 'recurring'`) gives half. Job level: Junior → Mid at 1,000 XP plus 2 Mid tasks done; Mid → Senior at 6,000 XP plus 5 Senior tasks done. The learner is asked "Would you like to grow?" and can say Not now.

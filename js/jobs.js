@@ -124,8 +124,8 @@ function jobStart(ri, k, i) {
   if (taskLock(r, k) && !P.tasks[tk.id]) return;
   const [label] = jobStartState(tk.id); if (!label) return;
   const s = ltS(); s.on = true; s.arrived = s.arrived || {};
-  if (isLtTask(tk.id)) { s.arrived[tk.id] = 1; LT.mail = 'in-' + tk.id; }
-  else { const tk0 = jobTaken(r); if (!tk0[tk.id]) tk0[tk.id] = { at: ltNow().slice(4), due: jobDue(tk.level || 'Junior') }; LT.mail = 'job-' + tk.id; }
+  const tk0 = jobTaken(r); if (!tk0[tk.id]) { tk0[tk.id] = jobNewAttempt(tk, 1); jobPush(r, tk.id); }
+  if (isLtTask(tk.id)) { s.arrived[tk.id] = 1; LT.mail = 'in-' + tk.id; } else LT.mail = 'job-' + tk.id;
   s.read[LT.mail] = 1; LT.app = 'mail'; LT.folder = 'in'; LT.taskOpen = null; save();
   location.hash = 'laptop';
 }
@@ -162,6 +162,118 @@ function jobMailBody(m, head) {
   return '';
 }
 function jobAct(act, b) {
+  if (jobAct2(act, b)) return true;
   if (act !== 'job-start') return false;
   jobStart(+b.dataset.r, b.dataset.k, +b.dataset.i); return true;
+}
+
+/* ---------- Tracking, XP, job level, feedback, recurring tasks (plan B.20, B.21) ----------
+   Each started role task keeps one attempt record in P.jobs[<role id>].taken[<task id>]:
+   { at, due, takenAt, dueAt, repeat, secs (active time, only while the task is open and the page is visible), tries,
+     hints, done, doneAt, xp, onTime, fb: { clarity, difficulty, comment } }. A copy goes to Supabase task_attempts. */
+const JOB_XP = { Junior: 100, Mid: 250, Senior: 500 };
+/* Growing takes longer at each level (Hristina 2026-12-19): Junior -> Mid ≈ 10 Junior tasks (1,000 XP) + 2 Mid tasks;
+   Mid -> Senior ≈ 20 more Mid tasks (6,000 XP) + 5 Senior tasks. */
+const JOB_LEVELS = [['Junior', 0, 0], ['Mid', 1000, 2], ['Senior', 6000, 5]];  // name, XP needed, tasks of that level done
+function jobNewAttempt(tk, repeat) {
+  const lv = tk.level || 'Junior', d = new Date(); let n = JOB_DAYS[lv] || 2;
+  while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } d.setHours(17, 0, 0, 0);
+  return { at: ltNow().slice(4), due: jobDue(lv), takenAt: new Date().toISOString(), dueAt: d.toISOString(), repeat, level: lv, secs: 0, tries: 0, hints: 0 };
+}
+/* The role and attempt record of a task, if it was started from a role. */
+function jobRec(id) {
+  for (const r of ROLES) { const x = r.id && P.jobs && P.jobs[r.id] && P.jobs[r.id].taken && P.jobs[r.id].taken[id]; if (x) return [r, x]; }
+  return [null, null];
+}
+const jobXp = r => { const t = (P.jobs && P.jobs[r.id] && P.jobs[r.id].taken) || {}; let n = 0; for (const id in t) n += (t[id].xp || 0) + (t[id].pastXp || 0); return n; };
+const jobDoneAt = (r, lv) => Object.values((P.jobs && P.jobs[r.id] && P.jobs[r.id].taken) || {}).filter(x => x.done && x.level === lv).length;
+const jobLevel = r => (P.jobs && P.jobs[r.id] && P.jobs[r.id].level) || 'Junior';
+/* The next level the learner can grow to now, or null. */
+function jobCanGrow(r) {
+  const i = JOB_LEVELS.findIndex(l => l[0] === jobLevel(r)), nx = JOB_LEVELS[i + 1];
+  return nx && jobXp(r) >= nx[1] && jobDoneAt(r, nx[0]) >= nx[2] ? nx[0] : null;
+}
+function jobLevelCard(r, ri) {
+  if (!interviewDone(r)) return '';
+  const lv = jobLevel(r), xp = jobXp(r), i = JOB_LEVELS.findIndex(l => l[0] === lv), nx = JOB_LEVELS[i + 1], grow = jobCanGrow(r), j = jobOf(r);
+  const pct = nx ? Math.min(100, Math.round(100 * xp / nx[1])) : 100;
+  return `<div class="card stack" style="--tc:${r.color}">
+  <div class="row" style="justify-content:space-between"><b>Your job level: <span class="pill">${lv}</span> ${esc(r.name)}</b><span class="small"><b>${xp.toLocaleString('en')} XP</b></span></div>
+  ${nx ? `<div class="bar" style="height:8px;border-radius:99px;background:var(--line,#ddd);overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--tc)"></i></div>
+  <span class="small muted">Next: ${nx[0]} at ${nx[1].toLocaleString('en')} XP and ${nx[2]} ${nx[0]} tasks done (${jobDoneAt(r, nx[0])} so far). Tasks give ${JOB_XP.Junior} XP (Junior), ${JOB_XP.Mid} (Mid) or ${JOB_XP.Senior} (Senior); a repeat of a recurring task gives half.</span>` : '<span class="small muted">You reached the top level for this role.</span>'}
+  ${grow && j.snooze !== grow ? `<div class="msg ok"><b>Would you like to grow to ${grow}?</b> You have the XP and the ${grow} tasks it needs. <div class="row" style="margin-top:8px"><button class="btn" data-act="job-grow" data-r="${ri}" data-v="${grow}">Yes, I'm ready</button><button class="btn ghost" data-act="job-snooze" data-r="${ri}" data-v="${grow}">Not now</button></div></div>` : ''}
+</div>`;
+}
+/* Called after every check of a task's answer on the Practice page (and when a laptop task is approved). */
+function jobOnCheck(id, ok) {
+  const [r, x] = jobRec(id); if (!r || x.done) return;
+  x.tries = (x.tries || 0) + 1;
+  if (ok) {
+    x.done = ltNow().slice(4); x.doneAt = new Date().toISOString(); x.onTime = !x.dueAt || x.doneAt <= x.dueAt;
+    const full = JOB_XP[x.level] || JOB_XP.Junior; x.xp = x.repeat > 1 ? Math.round(full / 2) : full;
+  }
+  save(); jobPush(r, id);
+  if (ok) { const slot = document.getElementById('job-fb-slot'); if (slot) slot.innerHTML = jobFeedbackCard(id); }
+}
+/* Ada's automatic feedback, from what was tracked. */
+function jobAda(x) {
+  const m = Math.max(1, Math.round((x.secs || 0) / 60)), out = [];
+  out.push(x.tries <= 1 ? 'Right on the first try. Well done!' : `Solved after ${x.tries} tries. Check your work once more before you send it next time.`);
+  out.push(`You worked on it for about ${m} minute${m === 1 ? '' : 's'}${x.hints ? ` and opened the hints ${x.hints} time${x.hints === 1 ? '' : 's'}` : ' without hints'}.`);
+  out.push(x.onTime ? 'Delivered before the deadline.' : 'Delivered after the deadline: tell the manager early when you need more time.');
+  return out;
+}
+function jobFeedbackCard(id) {
+  const [r, x] = jobRec(id); if (!r || !x.done) return '';
+  const tk = taskRef(id) && TRACKS[taskRef(id)[0]].tasks[taskRef(id)[1]], rec = TASK_FB[id] || {};
+  const scale = (key, q, lo, hi) => `<div class="stack" style="gap:6px"><span class="small"><b>${q}</b> <span class="muted">(1 = ${lo}, 5 = ${hi})</span></span><div class="row" style="gap:6px">${[1, 2, 3, 4, 5].map(n => `<button class="btn ${rec[key] === n || (x.fb && x.fb[key] === n) ? '' : 'ghost'}" data-act="job-fb-pick" data-id="${id}" data-key="${key}" data-v="${n}" ${x.fb ? 'disabled' : ''} aria-label="${n}">${n}</button>`).join('')}</div></div>`;
+  return `<div class="card stack" id="job-fb">
+  <div class="row" style="gap:10px;align-items:flex-start"><img src="img/mascot-happy.webp" alt="" width="44" height="44" style="border-radius:50%"><div class="stack" style="gap:4px"><b>Ada's feedback · +${x.xp} XP</b>${jobAda(x).map(t => `<span class="small">${esc(t)}</span>`).join('')}</div></div>
+  ${x.fb ? `<p class="small muted" style="margin:0">Thanks for your feedback: clarity ${x.fb.clarity}/5, difficulty ${x.fb.difficulty}/5.</p>` : `<b>Your feedback on this task</b>
+  ${scale('clarity', 'How clear was the task?', 'very unclear', 'very clear')}
+  ${scale('difficulty', 'How hard was it?', 'very easy', 'very hard')}
+  <label class="small" for="job-fb-c"><b>Anything to add?</b> <span class="muted">(optional)</span></label><textarea id="job-fb-c" rows="2" maxlength="1000" style="width:100%"></textarea>
+  <div class="row"><button class="btn" data-act="job-fb-send" data-id="${id}" ${rec.clarity && rec.difficulty ? '' : 'disabled'}>Send feedback</button></div>`}
+  ${tk && (tk.recurring || tk.task_type === 'recurring') ? `<div class="row"><button class="btn ghost" data-act="job-repeat" data-id="${id}">Do it again for the next period (half XP)</button></div>` : ''}
+</div>`;
+}
+const TASK_FB = {};
+/* Supabase copy of one attempt (if the task_attempts table exists; errors are ignored). */
+async function jobPush(r, id) {
+  if (typeof sbOn !== 'function' || !sbOn() || !SB.user || JOB_DB_OFF) return;
+  const x = r && P.jobs[r.id].taken[id]; if (!x) return;
+  const row = { task_id: id, role_id: r.id, repeat_no: x.repeat || 1, level: x.level, status: x.done ? 'done' : 'progress', taken_at: x.takenAt, deadline_at: x.dueAt || null,
+    submitted_at: x.doneAt || null, active_seconds: Math.round(x.secs || 0), tries: x.tries || 0, hints_opened: x.hints || 0, xp: x.xp || 0, on_time: x.done ? !!x.onTime : null,
+    ada_feedback: x.done ? { notes: jobAda(x) } : {}, clarity: x.fb ? x.fb.clarity : null, difficulty: x.fb ? x.fb.difficulty : null, comment: x.fb && x.fb.comment ? x.fb.comment : null, updated_at: new Date().toISOString() };
+  try { const { error } = await SB.client.from('task_attempts').upsert(row, { onConflict: 'user_id,task_id,repeat_no' }); if (error && (error.code === '42P01' || error.code === 'PGRST205')) JOB_DB_OFF = true; } catch (e) {}
+}
+let JOB_DB_OFF = false;
+
+/* Active time: every 5 seconds, while the page is visible, the task open on the Practice page (or the laptop task being read) gets 5 seconds. */
+let jobTickN = 0;
+setInterval(() => {
+  if (typeof document === 'undefined' || document.visibilityState !== 'visible' || typeof P === 'undefined') return;
+  const h = (location.hash || '').slice(1); let id = null;
+  const m = h.match(/^([a-z0-9]+)-practice$/);
+  if (m && TRACKS[m[1]] && typeof taskSel !== 'undefined') { const tk = TRACKS[m[1]].tasks[taskSel[m[1]] || 0]; id = tk && tk.id; }
+  else if (h === 'laptop' && typeof LT !== 'undefined') id = LT.taskOpen || (LT.mail && LT.mail.replace(/^(in|job)-/, '')) || LT.forTask || null;
+  const [r, x] = id ? jobRec(id) : [null, null]; if (!r || x.done) return;
+  x.secs = (x.secs || 0) + 5;
+  if (++jobTickN % 12 === 0) { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }  // keep the browser copy fresh each minute
+  if (jobTickN % 60 === 0) save();  // and the account copy every 5 minutes
+}, 5000);
+/* Hints opened on the Practice page. */
+document.addEventListener('toggle', e => { const d = e.target; if (!d.dataset || !d.dataset.hint || !d.open) return; const [r, x] = jobRec(d.dataset.hint); if (r && !x.done) { x.hints = (x.hints || 0) + 1; save(); } }, true);
+
+function jobAct2(act, b) {
+  const ri = +b.dataset.r, id = b.dataset.id;
+  if (act === 'job-grow') { const r = ROLES[ri]; if (jobCanGrow(r) === b.dataset.v) { jobOf(r).level = b.dataset.v; save(); } route(); return true; }
+  if (act === 'job-snooze') { jobOf(ROLES[ri]).snooze = b.dataset.v; save(); route(); return true; }
+  if (act === 'job-fb-pick') { const f = TASK_FB[id] = TASK_FB[id] || {}; f[b.dataset.key] = +b.dataset.v; const box = document.getElementById('job-fb'); if (box) box.outerHTML = jobFeedbackCard(id); return true; }
+  if (act === 'job-fb-send') { const [r, x] = jobRec(id), f = TASK_FB[id] || {}; if (!r || !f.clarity || !f.difficulty) return true;
+    const c = document.getElementById('job-fb-c'); x.fb = { clarity: f.clarity, difficulty: f.difficulty, comment: c ? c.value.trim().slice(0, 1000) : '' }; save(); jobPush(r, id);
+    const box = document.getElementById('job-fb'); if (box) box.outerHTML = jobFeedbackCard(id); return true; }
+  if (act === 'job-repeat') { const [r, x] = jobRec(id); if (!r || !x.done) return true; const ref = taskRef(id), tk = TRACKS[ref[0]].tasks[ref[1]];
+    const nx = jobNewAttempt(tk, (x.repeat || 1) + 1); nx.pastXp = (x.pastXp || 0) + (x.xp || 0); P.jobs[r.id].taken[id] = nx; delete P.tasks[id]; save(); jobPush(r, id); route(); return true; }
+  return false;
 }

@@ -707,12 +707,14 @@ function viewCat(c, role) {
   <details><summary>Lessons that raise your level for this role</summary><div class="row" style="gap:6px;margin-top:8px">${roleLevelUp(r).map(lessonLink).join('')}</div></details>
 </div>
 ${interviewCard(r, role)}
+${jobLevelCard(r, role)}
 <section class="stack"><div class="row" style="justify-content:space-between"><span class="eyebrow">Tasks for this role</span>${hasAccount() ? `<span class="small muted">In progress: ${jobOpenIds().length} of ${JOB_MAX_OPEN}</span>` : ''}</div><div class="grid3">${r.tasks.map(taskRef).filter(x => x && subjectOpen(x[0])).map(([k, i]) => taskCard(k, i, r)).join('')}</div></section>`; }
     const toggle = `<div class="tabs" role="tablist">${[['role', 'By job role'], ['subject', 'By subject']].map(([v, n]) => `<a href="#jobs" role="tab" data-act="jobs-view" data-v="${v}" class="${jobsView === v ? 'on' : ''}">${n}</a>`).join('')}</div>`;
     body = toggle + (jobsView === 'role'
       ? `<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${[...ROLES.keys()].sort((a, b) => roleLive(ROLES[b]) - roleLive(ROLES[a])).map(ri => [ROLES[ri], ri]).map(([r, ri]) => !roleLive(r) && !isAdmin() ? `<div class="card role stack soon" style="--tc:${r.color};gap:8px"><div class="row" style="justify-content:space-between"><h3>${r.name}</h3><span class="pill">Coming soon</span></div><p class="small muted" style="margin:0">${r.what}</p></div>` : `<a class="card role stack" href="#role${ri}" style="--tc:${r.color};text-decoration:none;color:inherit;gap:8px">
   <h3>${r.name}</h3><p class="small muted" style="margin:0">${r.what}</p>
-  <div class="row" style="justify-content:space-between;margin-top:auto"><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} of ${r.tasks.length} tasks solved</span><b class="small" style="color:var(--accent)">Open role →</b></div></a>`).join('')}</div>`
+  <div class="row" style="justify-content:space-between;margin-top:auto"><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} of ${r.tasks.length} tasks solved</span><b class="small" style="color:var(--accent)">Open role →</b></div></a>`).join('')}
+  <div class="card role stack soon" style="gap:8px"><div class="row" style="justify-content:space-between"><h3>Your own project</h3><span class="pill">Coming soon</span></div><p class="small muted" style="margin:0">Build a project of your own with real tools, step by step, and show it to employers.</p></div></div>`
       : x.groups.map(g => `<section class="stack"><span class="eyebrow">${g.name}</span><div class="grid3">${g.ks.filter(subjectOpen).map(jobCard).join('')}${g.soon.map(soonCard).join('')}</div></section>`).join(''));
   } else body = (c === 'tools' ? `<section class="stack"><span class="eyebrow">Suggested study paths in Jobs</span><div class="row" style="gap:8px">${ROLES.map((r, i) => roleLive(r) ? `<a class="btn ghost" href="#role${i}" data-act="open-role" data-i="${i}">${esc(r.name)} →</a>` : '').join('')}</div></section>` : '') + `<section class="stack"><span class="eyebrow">Choose a subject</span><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${liveFirst(x.items).map(k => GROUPS[k] ? groupCard(k) : trackCard(k)).join('')}</div></section>`;
   return `<div class="stack" style="--tc:${x.color}">
@@ -1436,12 +1438,12 @@ function jobTaskSection(k, ti, demo) {
   <div class="card">
     <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role} · ${tk.time}</div></div></div>
     <h3>${tk.title}</h3><span class="pill" style="align-self:flex-start">${tk.level || 'Junior'}</span><p>${tk.brief}</p>
-    <details><summary>Need a hint?</summary><ol class="small">${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
+    <details data-hint="${tk.id}"><summary>Need a hint?</summary><ol class="small">${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
     ${helpLinks(tk.id, 'Clues: lessons that help with this task')}
   </div>
   ${demo ? gateCard('Solve this task with a free account', 'Anyone can read the task. To write your query, check your answer and save your progress, log in or create a free account. It takes a minute: just an email, a username and a password.') : `<div class="card">${work}<div id="task-out" aria-live="polite"></div>
     <details id="sol" ${solved ? '' : 'hidden'}><summary>Model solution</summary><pre class="code" style="white-space:pre-wrap">${esc(tk.solution)}</pre></details>
-  </div>`}
+  </div><div id="job-fb-slot">${jobFeedbackCard(tk.id)}</div>`}
   ${demo ? '<p class="small muted">Hristalic Corporation is a fictional company and all data is made up.</p>' : '<p class="small muted">More Hristalic Corporation tasks are on the way.</p>'}
 </section>`;
 }
@@ -1979,7 +1981,7 @@ document.addEventListener('click', async e => {
     const out = $('#task-out'), tk = curTask(k), sql = $('#task-sql').value;
     try {
       const [mine, exp] = [await runSql(sql), await runSql(tk.solution)];
-      const okT = sameResult(mine, exp, tk.ordered); lpRecord('task', tk.id, k, tk.level || 'Junior', okT);
+      const okT = sameResult(mine, exp, tk.ordered); lpRecord('task', tk.id, k, tk.level || 'Junior', okT); jobOnCheck(tk.id, okT);
       if (okT) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${esc(tk.okMsg)}</div>${resultTable(mine)}`; $('#sol').hidden = false; }
       else out.innerHTML = `<div class="msg bad">Not yet. Your result doesn't match what was asked for. Check the filter, the grouping, the sort order and the number of rows.</div>${mine.length ? resultTable(mine) : ''}`;
     } catch (err) { lpRecord('task', tk.id, k, tk.level || 'Junior', false, null, null, { error: true }); out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
@@ -1999,7 +2001,7 @@ document.addEventListener('click', async e => {
     const out = $('#task-out'), tk = curTask(k);
     try {
       const v = xlNumber(evalFormula($('#task-fx').value));
-      const okX = Math.abs(v - tk.expect) < (tk.tol || 0.005); lpRecord('task', tk.id, k, tk.level || 'Junior', okX);
+      const okX = Math.abs(v - tk.expect) < (tk.tol || 0.005); lpRecord('task', tk.id, k, tk.level || 'Junior', okX); jobOnCheck(tk.id, okX);
       if (okX) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${tk.okMsg ? esc(tk.okMsg) : `Correct! €${fmtNum(v)}. The dashboard's €1,920 included the €280 return. Ion can reuse your formula next month.`}</div>`; $('#sol').hidden = false; }
       else out.innerHTML = `<div class="msg bad">Your formula gives ${fmtNum(v)}. ${tk.badHint ? esc(tk.badHint) : "That's not the delivered Electronics total yet. Check both conditions."}</div>`;
     } catch (err) { out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
@@ -2021,7 +2023,7 @@ document.addEventListener('click', async e => {
   if (act === 'check-task-num') {
     const tk = curTask(k), out = $('#task-out');
     const res = tk.fields.map(f => { const raw = $('#task-' + f.id).value; if (f.o) return { f, v: raw === '' ? NaN : +raw, ok: raw !== '' && +raw === f.a }; const v = parseNum(raw); return { f, v, ok: numOk(raw, f.a, f.tol) }; });
-    const okN = res.every(r => r.ok); lpRecord('task', tk.id, k, tk.level || 'Junior', okN, res.filter(r => r.ok).length, res.length);
+    const okN = res.every(r => r.ok); lpRecord('task', tk.id, k, tk.level || 'Junior', okN, res.filter(r => r.ok).length, res.length); jobOnCheck(tk.id, okN);
     if (okN) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${esc(tk.okMsg)}</div>`; $('#sol').hidden = false; }
     else out.innerHTML = `<div class="msg bad">${res.map(r => `${r.f.label}: ${isNaN(r.v) ? 'missing' : r.ok ? 'correct' : 'not yet'}`).join(' · ')}. ${esc(tk.badHint)}</div>`;
     return;
