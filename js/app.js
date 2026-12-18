@@ -691,7 +691,7 @@ function viewCat(c, role) {
   <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role}</div></div></div>
   <h3>${tk.title}</h3>
   <p class="muted small">${shortBrief(tk.brief)}</p>
-  <div class="row" style="margin-top:auto">${lock ? `<span class="small muted">🔒 ${esc(lock)}</span>` : `<button class="btn" data-act="open-task" data-k="${k}" data-i="${i}">${ok ? 'Review task' : 'Start task'}</button>`}</div>
+  <div class="row" style="margin-top:auto">${lock ? `<span class="small muted">🔒 ${esc(lock)}</span>` : r ? (([lab, note]) => lab ? `<button class="btn" data-act="job-start" data-r="${ROLES.indexOf(r)}" data-k="${k}" data-i="${i}">${lab}</button>` : `<span class="small muted">${esc(note)}</span>`)(jobStartState(tk.id)) : `<button class="btn" data-act="open-task" data-k="${k}" data-i="${i}">${ok ? 'Review task' : 'Start task'}</button>`}</div>
 </div>`; };
     const jobCard = k => TRACKS[k].tasks.map((_, i) => taskCard(k, i)).join('');
     if (role != null && ROLES[role] && !roleLive(ROLES[role]) && !isAdmin()) return `<div class="stack"><a class="link-btn" href="#jobs" style="align-self:flex-start;text-decoration:none">← Job simulator</a><h1>${ROLES[role].name}</h1>${sectionSoon('This job is coming soon', 'Start with the Data analyst job. More jobs follow.')}</div>`;
@@ -707,7 +707,7 @@ function viewCat(c, role) {
   <details><summary>Lessons that raise your level for this role</summary><div class="row" style="gap:6px;margin-top:8px">${roleLevelUp(r).map(lessonLink).join('')}</div></details>
 </div>
 ${interviewCard(r, role)}
-<section class="stack"><span class="eyebrow">Tasks for this role</span><div class="grid3">${r.tasks.map(taskRef).filter(x => x && subjectOpen(x[0])).map(([k, i]) => taskCard(k, i, r)).join('')}</div></section>`; }
+<section class="stack"><div class="row" style="justify-content:space-between"><span class="eyebrow">Tasks for this role</span>${hasAccount() ? `<span class="small muted">In progress: ${jobOpenIds().length} of ${JOB_MAX_OPEN}</span>` : ''}</div><div class="grid3">${r.tasks.map(taskRef).filter(x => x && subjectOpen(x[0])).map(([k, i]) => taskCard(k, i, r)).join('')}</div></section>`; }
     const toggle = `<div class="tabs" role="tablist">${[['role', 'By job role'], ['subject', 'By subject']].map(([v, n]) => `<a href="#jobs" role="tab" data-act="jobs-view" data-v="${v}" class="${jobsView === v ? 'on' : ''}">${n}</a>`).join('')}</div>`;
     body = toggle + (jobsView === 'role'
       ? `<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${[...ROLES.keys()].sort((a, b) => roleLive(ROLES[b]) - roleLive(ROLES[a])).map(ri => [ROLES[ri], ri]).map(([r, ri]) => !roleLive(r) && !isAdmin() ? `<div class="card role stack soon" style="--tc:${r.color};gap:8px"><div class="row" style="justify-content:space-between"><h3>${r.name}</h3><span class="pill">Coming soon</span></div><p class="small muted" style="margin:0">${r.what}</p></div>` : `<a class="card role stack" href="#role${ri}" style="--tc:${r.color};text-decoration:none;color:inherit;gap:8px">
@@ -1918,7 +1918,7 @@ document.addEventListener('click', async e => {
   }
   if (act === 'open-lesson') return go({ type: 'lesson', i: +b.dataset.i });
   if (act === 'lesson-step') return go({ type: 'lesson', i: view.sub.i, step: +b.dataset.s });
-  if (interviewAct(act, b)) return;
+  if (interviewAct(act, b) || jobAct(act, b)) return;
   if (act === 'back') return go(null);
   if (act === 'start-test') return go({ type: 'test', level: +b.dataset.i, n: 0, res: [], ord: [] });
   if (act === 'test-ans') {

@@ -88,7 +88,7 @@ const ltOpen = () => LT_TASKS.filter(t => { const s = ltState(t.id); return s &&
 /* Mails that have arrived: the first task at once; the harder ones after the first task is complete (or solved before in Practice). */
 function ltArrived() {
   const s = ltS(), firstDone = (ltState('sql-t1') || {}).status === 'done' || P.tasks['sql-t1'];
-  return LT_TASKS.filter((t, i) => i === 0 || firstDone || s.tasks[t.id]);
+  return LT_TASKS.filter((t, i) => i === 0 || firstDone || s.tasks[t.id] || (s.arrived && s.arrived[t.id]));
 }
 function ltMails() {
   const s = ltS(), out = [{ id: 'ada', from: 'Ada', ada: true, time: '09:02', subj: `Welcome to ${LT_CO}! How your laptop works`, prev: 'Everything you need for your work is on this laptop…' }];
@@ -101,7 +101,7 @@ function ltMails() {
       out.push({ id: 'ok-' + t.id, t, from: t.from, time: st.tOk || '', subj: 'Re: ' + t.title, prev: t.thanks });
     }
   });
-  return out;
+  return out.concat(typeof jobMails === 'function' ? jobMails() : []);
 }
 const ltUnread = () => ltMails().filter(m => !m.sent && !ltS().read[m.id]).length;
 const ltHi = () => { const h = new Date().getHours(); return h < 5 ? 'Good evening!' : h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!'; };
@@ -224,6 +224,7 @@ function ltMailBody(m) {
     `<div class="lt-mact">${st ? `<span class="lpill ok">✓ On your task board</span><button class="lbtn sm ghost" data-a="app" data-k="tasks">Open task board</button>`
       : hasAccount() ? `<button class="lbtn" data-a="take" data-k="${t.id}">Take this task</button><span class="small muted">Due ${t.due} · SQL · ${t.level}</span>`
       : `<a class="lbtn" href="#progress">Log in to take this task</a><span class="small muted">A free account saves your work.</span>`}</div>`;
+  if (t && t.job) return jobMailBody(m, head);
   if (m.id.startsWith('ack-')) return head('To: ' + esc(t.from), `${m.time} · sent automatically when you took the task`) + ack;
   if (m.id.startsWith('res-')) return head('To: ' + esc(t.from), m.time) + `<p>Hi ${esc(t.first)},</p><p>Here is the result you asked for. The table is below.</p><p>Best regards</p><div class="lt-attach">📎 result.csv · ${st.rows} rows</div>${ltAttList(st).map(a => `<div class="lt-attach">📎 ${esc(a.name)} · ${esc(a.meta)} ${ltAttOpen(a)}</div>`).join('')}<pre class="code sql-hl" style="white-space:pre-wrap">${esc(st.sql)}</pre>`;
   if (m.id.startsWith('ok-')) return head(esc(t.from), `${esc(t.role)} · ${m.time}`) + `<p>${esc(t.thanks)}</p><p>${esc(t.first)}</p><div class="lt-mact"><span class="lpill ok">✓ Task approved</span></div>`;
