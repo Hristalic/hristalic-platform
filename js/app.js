@@ -206,7 +206,7 @@ function trackCard(k) { const t = TRACKS[k], s = trackStats(k);
 <div class="card track-card" style="--tc:${t.color}">
   <div class="row" style="justify-content:space-between;align-items:center"><span class="track-tag ${t.tag}">${t.name}</span>${ring(s.pct)}</div>
   <p>${t.intro}</p>
-  <p class="small muted">${s.lessons}/${s.n} lessons${s.bonus ? ` (+${s.bonus} bonus)` : ''} · ${s.stars}/9 stars · ${s.logic}/${t.logic.length} logic · ${s.tasks}/${t.tasks.length} job task${t.tasks.length > 1 ? 's' : ''}</p>
+  <p class="small muted">${s.lessons}/${s.n} lessons${s.bonus ? ` (+${s.bonus} bonus)` : ''} · ${s.stars}/${openTests(t).length * 3} stars · ${s.logic}/${t.logic.length} logic · ${s.tasks}/${t.tasks.length} job task${t.tasks.length > 1 ? 's' : ''}</p>
   <div class="row"><a class="btn" href="#${k}-theory">${s.pct ? 'Continue' : 'Start'} ${t.name}</a><button class="btn ghost" data-act="toggle-mine" data-k="${k}" aria-pressed="${isMine(k)}">${isMine(k) ? '✓ In my subjects' : '+ Add to my subjects'}</button></div>
 </div>`; }
 function soonCard([n, d]) { return `<div class="card soon"><div class="row" style="justify-content:space-between"><h3>${n}</h3><span class="pill">Coming later</span></div><p class="muted">${d}</p></div>`; }
@@ -658,7 +658,7 @@ function viewHow() {
 <section class="stack">
   <div class="steps">
     <div class="card"><span class="step-n">01 · Theory</span><h3>Learn it</h3><p class="muted">Short reading, the syntax or formula, a worked example on real data, and a 3-question check.</p></div>
-    <div class="card"><span class="step-n">02 · Test</span><h3>Earn your stars</h3><p class="muted">Three levels of 5 questions. Score 4 or more to earn 2 stars and unlock the next level.</p></div>
+    <div class="card"><span class="step-n">02 · Test</span><h3>Earn your stars</h3><p class="muted">One test for each lesson level: Basic, Advanced and Expert. Score 80% or more to earn 2 stars and unlock the next level.</p></div>
     <div class="card"><span class="step-n">03 · Practice</span><h3>Use it</h3><p class="muted">Pick the right function or method for a situation, then solve a manager's request.</p></div>
   </div>
 </section>
@@ -781,7 +781,7 @@ function trackHeader(k, tab) {
   return `<div class="stack" style="--tc:${t.color}">
   <a class="link-btn" href="#${g || c}" style="align-self:flex-start;text-decoration:none">← ${g ? GROUPS[g].name : CATS[c].name}</a>
   <span class="track-tag ${t.tag}" style="align-self:flex-start">${t.name}</span>
-  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h1 style="margin:0;min-width:0;overflow-wrap:anywhere">${t.name}</h1>${(() => { const st = trackStats(k); return `<span class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="small muted" style="text-align:right">${st.lessons}/${st.n} lessons${st.bonus ? ` · +${st.bonus} bonus` : ''}<br>${st.stars}/${t.levels.length * 3} stars · ${st.tasks}/${t.tasks.length} tasks</span>${ring(st.pct, 72)}</span>`; })()}</div>
+  <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h1 style="margin:0;min-width:0;overflow-wrap:anywhere">${t.name}</h1>${(() => { const st = trackStats(k); return `<span class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="small muted" style="text-align:right">${st.lessons}/${st.n} lessons${st.bonus ? ` · +${st.bonus} bonus` : ''}<br>${st.stars}/${openTests(t).length * 3} stars · ${st.tasks}/${t.tasks.length} tasks</span>${ring(st.pct, 72)}</span>`; })()}</div>
   <p class="lede">${t.intro}</p>
   ${!subjectLive(k) ? '<div class="msg info small">Admin view: this subject is coming soon and closed for learners.</div>' : ''}
   ${useFor(k)}
@@ -1357,16 +1357,18 @@ function viewTest(k) {
   if (!hasAccount()) return trackHeader(k, 'test') + gateCard('Knowledge tests need an account', 'Create a free account to take the knowledge tests and collect stars.');
   if (view.sub && view.sub.type === 'test') return viewRun(k);
   return trackHeader(k, 'test') + `<section class="levels" style="--tc:${t.color}">${t.guide || ''}
+  ${t.levels.length ? '' : '<div class="card"><b>Level tests</b><p class="small muted" style="margin:0">In progress, to be added.</p></div>'}
   ${t.levels.map((lv, i) => {
-    const st = P.stars[k + '-' + i] || 0, locked = i > 0 && (P.stars[k + '-' + (i - 1)] || 0) < 2;
-    return `<div class="level ${locked ? 'locked' : ''}">
+    const st = P.stars[testKey(k, i)] || 0, prev = t.levels[i - 1], locked = !isAdmin() && i > 0 && !prev.soon && (P.stars[testKey(k, i - 1)] || 0) < 2;
+    return `<div class="level ${locked || lv.soon ? 'locked' : ''}">
       <span class="lvl-badge">${i + 1}</span>
-      <div class="stack" style="gap:4px;flex:1;min-width:0"><b>Level ${i + 1}: ${lv.name}${lv.tier ? ` <span class="pill lv-${lv.tier.split(' ')[0]}">${lv.tier}</span>` : ''}</b>
-        <span class="small muted">${locked ? `Earn 2 stars in level ${i} to unlock` : lv.qs.length + ' questions'}</span></div>
-      <div class="stack" style="gap:6px;align-items:flex-end">${starsHtml(st)}
-        <button class="btn ${st ? 'ghost' : ''}" data-act="start-test" data-i="${i}" ${locked ? 'disabled' : ''}>${st ? 'Retry' : 'Start'}</button></div>
+      <div class="stack" style="gap:4px;flex:1;min-width:0"><b>${lv.name} <span class="pill lv-${lv.tier}">${lv.tier} lessons</span></b>
+        ${lv.topics.length ? `<span class="small muted">Covers: ${esc(lv.topics.join(', '))}</span>` : ''}
+        <span class="small muted">${lv.soon ? 'In progress, to be added' : locked ? `Earn 2 stars in the ${prev.tier} test to unlock` : lv.qs.length + ' questions'}</span></div>
+      ${lv.soon ? '' : `<div class="stack" style="gap:6px;align-items:flex-end">${starsHtml(st)}
+        <button class="btn ${st ? 'ghost' : ''}" data-act="start-test" data-i="${i}" ${locked ? 'disabled' : ''}>${st ? 'Retry' : 'Start'}</button></div>`}
     </div>`; }).join('')}
-  <p class="small muted">5 correct = 3 stars · 4 = 2 stars · 3 = 1 star. Your best score is kept.</p>
+  <p class="small muted">One test for each lesson level. All correct = 3 stars · 80% = 2 stars · 60% = 1 star. Your best score is kept.</p>
 </section>`;
 }
 
@@ -1374,24 +1376,24 @@ function viewRun(k) {
   const t = TRACKS[k], s = view.sub, lv = t.levels[s.level];
   const bar = `<div class="qbar">${lv.qs.map((_, n) => `<span class="${s.res[n] === true ? 'ok' : s.res[n] === false ? 'bad' : n === s.n ? 'cur' : ''}"></span>`).join('')}</div>`;
   if (s.n >= lv.qs.length) {
-    const score = s.res.filter(Boolean).length, st = starsFor(score), best = P.stars[k + '-' + s.level] || 0;
-    const next = s.level + 1 < t.levels.length && Math.max(st, best) >= 2;
+    const score = s.res.filter(Boolean).length, st = starsFor(score, lv.qs.length), best = P.stars[testKey(k, s.level)] || 0;
+    const next = s.level + 1 < t.levels.length && !t.levels[s.level + 1].soon && Math.max(st, best) >= 2;
     return `<div class="stack" style="--tc:${t.color};max-width:620px">
     ${bar}<div class="card" style="align-items:center;text-align:center;padding:32px">
-      <span class="eyebrow">Level ${s.level + 1}: ${lv.name}</span>
+      <span class="eyebrow">${lv.name}</span>
       ${starsHtml(st, 'big-stars')}
       <h2>${score} of ${lv.qs.length} correct</h2>
-      <p class="muted">${st === 3 ? 'Perfect. You know this level.' : st === 2 ? 'Good work. The next level is open.' : st === 1 ? 'Almost. Score 4 to unlock the next level.' : 'Review the theory lessons and try again.'}</p>
+      <p class="muted">${st === 3 ? 'Perfect. You know this level.' : st === 2 ? 'Good work. The next level is open.' : st === 1 ? 'Almost. Score 80% to unlock the next level.' : 'Review the theory lessons and try again.'}</p>
       <div class="row" style="justify-content:center">
         <button class="btn ghost" data-act="start-test" data-i="${s.level}">Try again</button>
-        ${next ? `<button class="btn" data-act="start-test" data-i="${s.level + 1}">Level ${s.level + 2} →</button>` : `<button class="btn" data-act="back">Back to levels</button>`}
+        ${next ? `<button class="btn" data-act="start-test" data-i="${s.level + 1}">${t.levels[s.level + 1].name} →</button>` : `<button class="btn" data-act="back">Back to levels</button>`}
       </div></div></div>`;
   }
   const qq = lv.qs[s.n], answered = s.res[s.n] !== undefined;
   if (!s.ord[s.n]) s.ord[s.n] = shuffle(qq.o.length);
   const qtext = esc(qq.q).split('\n');
   return `<div class="stack" style="--tc:${t.color};max-width:620px">
-  <div class="row" style="justify-content:space-between"><button class="link-btn" data-act="back">✕ Quit</button><span class="small muted">Level ${s.level + 1} · Question ${s.n + 1} of ${lv.qs.length}</span></div>
+  <div class="row" style="justify-content:space-between"><button class="link-btn" data-act="back">✕ Quit</button><span class="small muted">${lv.name} · Question ${s.n + 1} of ${lv.qs.length}</span></div>
   ${bar}
   <div class="card q">
     <h3>${qtext[0]}</h3>${qtext[1] ? `<pre class="code">${qtext[1]}</pre>` : ''}
@@ -1802,7 +1804,7 @@ function viewProgress() {
   <div class="row" style="justify-content:space-between;align-items:center"><span class="track-tag ${t.tag}">${t.name}</span>${ring(s.pct)}</div>
   <div class="tbl-wrap"><table class="data"><tbody>
     <tr><td>Theory lessons</td><td class="num">${s.lessons} / ${s.n}</td></tr>${s.bonus ? `<tr><td class="muted">Bonus lessons (not counted)</td><td class="num muted">${t.lessons.filter(l => isBonus(l) && P.lessons[l.id]).length} / ${s.bonus}</td></tr>` : ''}
-    ${t.levels.map((lv, i) => `<tr><td>Level ${i + 1}: ${lv.name}</td><td class="num">${starsHtml(P.stars[k + '-' + i] || 0)}</td></tr>`).join('')}
+    ${openTests(t).map(lv => `<tr><td>${lv.name}</td><td class="num">${starsHtml(P.stars[k + '-' + lv.tier] || 0)}</td></tr>`).join('')}
     <tr><td>Logic exercises</td><td class="num">${s.logic} / ${t.logic.length}</td></tr>
     <tr><td>Job tasks</td><td class="num">${s.tasks} / ${t.tasks.length}</td></tr>
     ${k === 'sql' ? `<tr><td>SQL drills</td><td class="num">${DRILLS.filter(d => P.drills[d.id]).length} / ${DRILLS.length}</td></tr>` : ''}
@@ -1817,7 +1819,7 @@ function viewProgress() {
   const pdp = dd ? pdPercent(dd) : 100;
   const completeBox = dd && pdp < 100 ? `<div class="card stack" style="max-width:560px"><h3 style="margin:0">Complete your profile · ${pdp}% done</h3><div class="back-bar" role="img" aria-label="Profile ${pdp}% complete"><i style="width:${pdp}%"></i></div><p class="small muted" style="margin:0">Add the missing details. It takes a minute and helps Hristalic suggest the right practice for you.</p><div class="row"><button class="btn" data-act="edit-profile">Complete my profile</button></div></div>` : '';
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h1>My progress</h1><button class="btn ghost" data-act="sign-out">Log out</button></div>
-  <p class="lede">Hi <b>${esc(hiName)}</b>${role}. ${keys.length ? `You have ${total} of ${keys.length * 9} stars in your ${keys.length} subject${keys.length > 1 ? 's' : ''}.` : ''}</p>
+  <p class="lede">Hi <b>${esc(hiName)}</b>${role}. ${keys.length ? `You have ${total} of ${keys.reduce((a, k) => a + openTests(TRACKS[k]).length * 3, 0)} stars in your ${keys.length} subject${keys.length > 1 ? 's' : ''}.` : ''}</p>
   ${ACC.err ? `<div class="msg bad">${esc(ACC.err)}</div>` : ''}${sbOn() ? sbNotice() : ''}</div>
 ${completeBox}${sbOn() ? sbAccountBox() : ''}
 ${keys.length ? `<div class="grid3">${keys.map(block).join('')}</div>` : `<div class="card stack"><h3>You haven't collected any subjects yet</h3><p class="muted">Open <a href="#foundations">Foundations</a> or <a href="#tools">Tools</a> and press <b>+ Add to my subjects</b> on the ones you study. Only those appear here.</p></div>`}
@@ -1921,7 +1923,7 @@ document.addEventListener('click', async e => {
   }
   if (act === 'test-next') {
     const s = view.sub; s.n++; s.pick = null;
-    if (s.n >= t.levels[s.level].qs.length) { const sc = s.res.filter(Boolean).length, st = starsFor(sc), key = k + '-' + s.level; lpRecord('level_test', key, k, 'Level ' + (s.level + 1), st > 0, sc, t.levels[s.level].qs.length, { stars: st }); if (st > (P.stars[key] || 0)) { P.stars[key] = st; save(); } }
+    if (s.n >= t.levels[s.level].qs.length) { const lvT = t.levels[s.level], sc = s.res.filter(Boolean).length, st = starsFor(sc, lvT.qs.length), key = testKey(k, s.level); lpRecord('level_test', key, k, lvT.tier, st > 0, sc, t.levels[s.level].qs.length, { stars: st }); if (st > (P.stars[key] || 0)) { P.stars[key] = st; save(); } }
     return route();
   }
   if (act === 'adm-reload') { ADM.rows = null; return route(); }

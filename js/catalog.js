@@ -1897,6 +1897,55 @@ Debug.Print d.Count</pre>
    Lesson and task IDs follow one scheme (docs/content-structure.md): <subject>-<name> and <subject>-t<number>.
    IDs renamed on 2026-12-18 are kept here so saved progress, links and database rows with an old ID still work.
    Never remove an entry. */
+/* Level tests follow the lesson levels (plan B.16): one test per level that has lessons (Basic, Advanced, Expert; never Bonus).
+   TEST_TIERS says which lesson level each written topic test belongs to; subjects not listed go Basic, Advanced, Expert in order.
+   Topic tests on the same level are joined into one test. EXTRA_TESTS adds questions for levels that had none.
+   A level with no questions yet shows "In progress, to be added". Stars are saved as P.stars['<subject>-<level>']. */
+const TEST_LEVELS = ['Basic', 'Advanced', 'Expert'];
+const TEST_TIERS = {
+  sql: ['Basic', 'Basic', 'Advanced'],
+  excel: ['Basic', 'Basic', 'Advanced', 'Advanced', 'Expert'],
+  math: ['Basic', 'Advanced', 'Advanced'],
+  datathink: ['Basic', 'Basic', 'Basic']
+};
+const EXTRA_TESTS = {
+  sql: { Expert: [
+    { q: 'The latest order of every customer. Which window function picks one row per customer?', o: ['ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) = 1', 'RANK() OVER (ORDER BY customer_id)', 'MAX(order_id) without GROUP BY', 'COUNT(*) OVER ()'], a: 0, e: 'Number the rows inside each customer, newest first, and keep number 1.' },
+    { q: 'Two products tie for second place. DENSE_RANK gives the next product…', o: ['Place 3', 'Place 4', 'Place 2', 'No place'], a: 0, e: 'DENSE_RANK leaves no gaps; RANK would give 4.' },
+    { q: 'Revenue this month next to revenue last month, on the same row:', o: ['LAG(revenue) OVER (ORDER BY month)', 'LEAD(revenue) OVER (ORDER BY month)', 'SUM(revenue) OVER ()', 'GROUP BY month, month - 1'], a: 0, e: 'LAG looks at the previous row.' },
+    { q: 'A daily report must show days with zero sales too. You need…', o: ['A calendar of dates LEFT JOINed to the sales', 'An INNER JOIN between sales and dates', 'WHERE amount > 0', 'DISTINCT order_date'], a: 0, e: 'Days without orders exist only in the calendar.' },
+    { q: 'Keep customers who have at least one returned order, without duplicating customers:', o: ['WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.status = \'Returned\')', 'JOIN orders and count every row', 'WHERE status = \'Returned\' on the customers table', 'LEFT JOIN and keep NULLs'], a: 0, e: 'EXISTS only asks "is there one?", so each customer appears once.' }
+  ] },
+  datathink: {
+    Advanced: [
+      { q: 'An order is stored at 23:30 UTC on 31 October. The team in Chisinau (UTC+2) counts it in…', o: ['November', 'October', 'Both months', 'Neither month'], a: 0, e: 'Local time is 01:30 on 1 November: agree which time zone reports use.' },
+      { q: 'Your analysis queries belong on…', o: ['The warehouse or a reporting copy, not the live app database', 'The live app database, it is freshest', 'Your laptop only', 'The backup server'], a: 0, e: 'Heavy queries on the live system slow down the shop for customers.' },
+      { q: 'A star schema has…', o: ['A fact table of events in the middle, with dimension tables around it', 'One table with every column', 'Only dimension tables', 'Tables with no keys'], a: 0, e: 'Facts hold measures; dimensions describe them.' },
+      { q: 'Conversion was 4.1% for version A and 4.3% for version B after one day. You…', o: ['Wait for the planned sample size before deciding', 'Launch B now', 'Stop the test, A won', 'Average the two'], a: 0, e: 'Small early differences are often noise.' },
+      { q: 'With the IQR rule, an amount counts as an outlier when it is…', o: ['Above Q3 + 1.5 × IQR or below Q1 − 1.5 × IQR', 'Above the mean', 'The largest value', 'Any negative number'], a: 0, e: 'IQR = Q3 − Q1.' }
+    ],
+    Expert: [
+      { q: 'A query without a filter is about to read a 2-billion-row table on the shared server. The safe step is…', o: ['Test it on a sample with LIMIT and a date filter first', 'Run it and wait', 'Run it twice to be sure', 'Run it during peak hours'], a: 0, e: 'Unfiltered scans can take the shared server down for everyone.' },
+      { q: 'The daily report job runs before the data load has finished. The fix is…', o: ['Make the report job depend on the load job', 'Run the report earlier', 'Run both at random times', 'Refresh the report by hand'], a: 0, e: 'Jobs run in order: load, check, then report.' },
+      { q: 'You build the same weekly report by hand every Monday. A good first step towards automating it is…', o: ['Write the steps down and turn them into a saved query or script', 'Keep doing it by hand', 'Send it less often', 'Ask someone else to do it'], a: 0, e: 'Repeated manual steps are where mistakes and lost hours come from.' },
+      { q: 'A server crashed during your long query. Afterwards you should first…', o: ['Tell the team and check what your query did before running it again', 'Run the same query again at once', 'Delete your query history', 'Say nothing'], a: 0, e: 'Running it again may crash it again.' },
+      { q: 'An automated report shows yesterday\'s revenue as zero. The first thing to check is…', o: ['Whether the data load ran and finished', 'The chart colours', 'Whether the business closed', 'The report title'], a: 0, e: 'A missing load is the most common reason for a sudden zero.' }
+    ]
+  }
+};
+function buildTests(k, t) {
+  const tiers = TEST_TIERS[k] || (t.levels || []).map((_, i) => TEST_LEVELS[Math.min(i, 2)]);
+  const has = lv => (t.lessons || []).some(l => l.tier === lv && l.status !== 'soon');
+  t.topicTests = t.levels || [];
+  t.levels = TEST_LEVELS.filter(has).map(lv => {
+    const parts = t.topicTests.map((x, i) => i).filter(i => tiers[i] === lv);
+    const qs = parts.flatMap(i => t.topicTests[i].qs).concat((EXTRA_TESTS[k] || {})[lv] || []);
+    return { tier: lv, name: lv + ' test', topics: parts.map(i => t.topicTests[i].name), parts, qs, soon: !qs.length };
+  });
+}
+for (const k in TRACKS) buildTests(k, TRACKS[k]);
+const testKey = (k, i) => k + '-' + TRACKS[k].levels[i].tier;
+
 const ID_ALIASES = {
   'sql-catalog': 'sqleng-catalog',
   'sql-create': 'sqleng-create',
@@ -1987,7 +2036,7 @@ function loadTracks(ks) {
   return Promise.all([...new Set(ks)].filter(k => TRACKS[k] && !CONTENT_DONE.has(k)).map(k => CONTENT_LOADING[k] || (CONTENT_LOADING[k] = new Promise((ok, fail) => {
     const s = document.createElement('script');
     const bad = () => { delete CONTENT_LOADING[k]; s.remove(); fail(new Error('Could not load ' + k)); };
-    s.src = 'content/' + k + '.js?v=29';  // raise together with the ?v= numbers in index.html
+    s.src = 'content/' + k + '.js?v=30';  // raise together with the ?v= numbers in index.html
     s.onload = () => CONTENT_DONE.has(k) ? ok() : bad();
     s.onerror = bad;
     document.head.appendChild(s);

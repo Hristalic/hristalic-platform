@@ -31,7 +31,7 @@ for (const k of Object.keys(T)) {
     lessons.push({ code: l.id, subject: k, level: l.tier, title: l.title, summary: l.sum, status: l.status === 'soon' ? 'soon' : 'live', kind: l.kind || null, has_try: !t.noTry, position: i + 1 });
     if (l.before && T[l.before.k] && T[l.before.k].lessons[l.before.i]) prereqs.push({ lesson: l.id, first: T[l.before.k].lessons[l.before.i].id, why: l.before.why || null });
   });
-  (t.levels || []).forEach((lv, i) => tests.push({ subject: k, position: i + 1, name: lv.name, questions: lv.qs }));
+  (t.levels || []).forEach((lv, i) => tests.push({ subject: k, position: i + 1, level: lv.tier, name: lv.name, questions: lv.qs }));
 }
 const tasks = Object.keys(T).flatMap(k => [T[k].task, ...(T[k].moreTasks || [])].filter(Boolean).map(x => x.id));
 const lessonOfRef = ([k, i]) => T[k] && T[k].lessons[i] ? T[k].lessons[i].id : null;
@@ -79,7 +79,7 @@ create table if not exists public.level_tests (
   id         bigint generated always as identity primary key,
   subject_id bigint not null references public.subjects (id) on delete cascade,
   position   integer not null,
-  level      text check (level in ('Basic', 'Advanced', 'Expert')),  -- set when tests follow lesson levels (plan B.16)
+  level      text check (level in ('Basic', 'Advanced', 'Expert')),  -- one test per lesson level (plan B.16)
   name       text not null,
   questions  jsonb not null default '[]'::jsonb,
   unique (subject_id, position)
@@ -139,9 +139,9 @@ sql += `insert into public.lessons (code, subject_id, level, title, summary, sta
 if (prereqs.length) sql += `insert into public.lesson_prereqs (lesson_id, repeat_first_id, why)\nselect a.id, b.id, v.why from (values\n` +
   prereqs.map(p => `  (${q(p.lesson)}, ${q(p.first)}, ${q(p.why)})`).join(',\n') +
   `\n) as v(lesson, first, why) join public.lessons a on a.code = v.lesson join public.lessons b on b.code = v.first\non conflict (lesson_id, repeat_first_id) do update set why = excluded.why;\n\n`;
-sql += `insert into public.level_tests (subject_id, position, name, questions)\nselect s.id, v.position, v.name, v.questions from (values\n` +
-  tests.map(t => `  (${q(t.subject)}, ${t.position}, ${q(t.name)}, ${j(t.questions)})`).join(',\n') +
-  `\n) as v(subject, position, name, questions) join public.subjects s on s.code = v.subject\non conflict (subject_id, position) do update set name = excluded.name, questions = excluded.questions;\n\n`;
+sql += `delete from public.level_tests;  -- rebuilt each time: one test per lesson level\ninsert into public.level_tests (subject_id, position, level, name, questions)\nselect s.id, v.position, v.level, v.name, v.questions from (values\n` +
+  tests.map(t => `  (${q(t.subject)}, ${t.position}, ${q(t.level)}, ${q(t.name)}, ${j(t.questions)})`).join(',\n') +
+  `\n) as v(subject, position, level, name, questions) join public.subjects s on s.code = v.subject\non conflict (subject_id, position) do update set level = excluded.level, name = excluded.name, questions = excluded.questions;\n\n`;
 sql += `insert into public.job_roles (code, name, what, expect, status, position) values\n` +
   ROLES.map((r, n) => `  (${q(r.id)}, ${q(r.name)}, ${q(r.what)}, ${j(r.expect)}, ${q(r.status === 'live' ? 'live' : 'soon')}, ${n + 1})`).join(',\n') +
   `\non conflict (code) do update set name = excluded.name, what = excluded.what, expect = excluded.expect, status = excluded.status, position = excluded.position;\n\n`;

@@ -47,7 +47,7 @@ Two separate scales:
 | Category | `js/app.js`, `CATS.foundations` or `CATS.tools` | each subject in exactly one |
 | Name | `name` | |
 | Intro | `intro` | one short paragraph |
-| Level tests | `levels` | 3 levels × 5 questions |
+| Level tests | `levels` (topic tests, 5 questions each) | Each topic test belongs to a lesson level (`TEST_TIERS` in catalog.js); the site joins them into one test per level (Basic, Advanced, Expert, only levels that have lessons). Add questions for a level that has none in `EXTRA_TESTS`; until then it shows "In progress, to be added". Stars: all correct 3, 80% 2, 60% 1; 2 stars unlock the next level. |
 | Level guide | `levelsGuide` (optional) | turns on the level picker above the lessons |
 
 ## Lesson
