@@ -495,7 +495,7 @@ const TRACKS = {
   excel: {
     status: 'live',
     name: 'Excel', color: 'var(--excel)', tag: 't-excel',
-    intro: 'Work with Excel the way analysts do every day: clean tables, formulas, lookups, pivots and reports. The practice sheet holds Hristalic Corporation\'s October data on four sheets (Orders, Products, Customers, OrderItems) and calculates real formulas, nested functions included.',
+    intro: 'Work with Excel the way analysts do every day: clean tables, formulas, lookups, pivots and reports. The practice sheet holds Hristalic Corporation\'s October data on four sheets (Orders, Products, Customers, OrderItems) and calculates real formulas, nested functions included. <b>About the tools:</b> to simulate real work, Hristalic uses its own tools that work like Excel or Google Sheets: this practice sheet, and Spellsheet on the work laptop. They are not Microsoft Excel. The formulas you learn work the same way in Excel (Microsoft 365) and almost always in Google Sheets, so feel free to try them on your own laptop too.',
     levelsGuide: [
       ['Basic', 'From an empty sheet to a small summary: cells and ranges, data types, clean tables, formulas and references, SUM to MAX, sort and filter, formats, percentages, rounding, IF, AND/OR, COUNTIF to SUMIFS, text, dates, a first chart and reading errors.'],
       ['Advanced', 'What a mid-level analyst uses every week: Excel Tables, IFS and IFERROR, VLOOKUP, XLOOKUP and INDEX/MATCH, cleaning text, dates for reports, UNIQUE, FILTER and SORT, SUMPRODUCT, PivotTables, conditional formatting, dropdowns, report charts and checking your numbers.'],
