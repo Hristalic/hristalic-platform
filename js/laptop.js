@@ -102,7 +102,7 @@ function ltMails() {
       out.push({ id: 'ok-' + t.id, t, from: t.from, time: st.tOk || '', subj: 'Re: ' + t.title, prev: t.thanks });
     }
   });
-  return out.concat(typeof jobMails === 'function' ? jobMails() : []);
+  return out.concat(typeof jobMails === 'function' ? jobMails() : [], typeof jobOfferMails === 'function' ? jobOfferMails() : []);
 }
 const ltUnread = () => ltMails().filter(m => !m.sent && !ltS().read[m.id]).length;
 const ltHi = () => { const h = new Date().getHours(); return h < 5 ? 'Good evening!' : h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!'; };
