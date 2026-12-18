@@ -126,6 +126,7 @@ async function sbAfterLogin(user) {
   P = mergeP(data ? data.progress : null, P);
   try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
   await sbPush();
+  lpBackfill().then(lpFlush, () => {});
   if (ACC.ready) tdbCheckAdmin().then(() => { navAcc(); if ((location.hash || '').slice(1) === 'admin') route(); }, () => {});
 }
 async function sbPush() {
@@ -195,7 +196,7 @@ async function sbSetPassword(password) {
 async function sbLogOut() {
   clearTimeout(sbTimer); try { await sbPush(); } catch (e) {}
   try { await SB.client.auth.signOut(); } catch (e) {}
-  SB.user = null; ACC.profile = null; ACC.signedIn = false; ACC.id = null; ACC.err = ''; ACC.editing = false; ACC.admin = false; TDB.rows = null; TDB.view = 'list'; TDB.draft = null;
+  SB.user = null; ACC.profile = null; ACC.signedIn = false; ACC.id = null; ACC.err = ''; ACC.editing = false; ACC.admin = false; TDB.rows = null; TDB.view = 'list'; TDB.draft = null; LPA.items = null; ADM.tab = 'tasks';
   P = emptyP(); try { localStorage.removeItem(KEY); } catch (e) {}
 }
 async function sbDeleteAccount() {
