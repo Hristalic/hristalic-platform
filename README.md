@@ -22,6 +22,8 @@ Open `index.html` in a browser, or visit the live site (GitHub Pages). There is 
 - `js/excel-engine.js`: the Excel formula engine for the practice sheet
 - `js/app.js`: the pages, level check, lessons, admin, router and button actions
 - `js/sql-colour.js`: SQL syntax colouring
+- `js/tasks-db.js`: the task database (Supabase table `tasks`) and the owner's task form on the Admin page
+- `docs/tasks-database.sql`: one-time SQL that creates the task table, its access rules and the owner (admin) list
 - `content/<subject>.js`: one file per subject with the long lesson texts (explanation, syntax, Try it, quiz) and the worked examples. A subject's file loads only when someone opens that subject.
 - `data/shopline_mysql.zip`: the Hristalic Corporation practice dataset as a MySQL script
 
@@ -29,7 +31,8 @@ Open `index.html` in a browser, or visit the live site (GitHub Pages). There is 
 
 - A lesson's title, summary or level: `js/catalog.js`. Its explanation, syntax, Try it, quiz or example: `content/<subject>.js`, under the lesson's id.
 - A new lesson needs an entry in both: the short fields in `js/catalog.js` and the long ones in `content/<subject>.js` with the same id. Its "Used for" list (`USE`) is in `js/app.js`.
-- Tests, logic situations and job tasks of a subject: `js/catalog.js`.
+- Tests and logic situations of a subject: `js/catalog.js`.
+- Job tasks: on the live site, in **Admin → tasks** (the owner's form, saved in the Supabase table `tasks`). Live rows there win over the built-in copy in `js/catalog.js` / `js/laptop.js`, which stays as the fallback when the database can't be reached.
 
 All company and customer data in Hristalic Corporation is fictional.
 
