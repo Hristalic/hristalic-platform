@@ -1509,12 +1509,14 @@ const PD_EXP = ['No work experience yet', 'Under 1 year', '1 to 3 years', '3 to 
 const PD_EDU = ['High school', 'Studying at university', "Bachelor's degree", "Master's degree or higher", 'Courses or self-taught'];
 const PD_GOAL = ['Find my first job', 'Switch to a new career', 'Grow to the next level (for example junior to mid)', 'Learn skills for my current job', 'Just exploring'];
 const PD_HEARD = ['A friend or colleague', 'LinkedIn', 'Instagram or TikTok', 'Facebook', 'A course or university', 'Google search', 'Other'];
+const PD_LEVEL = ['None yet', 'Basic', 'Comfortable', 'Advanced'];
+const PD_TIME = ['Under 2 hours', '2 to 5 hours', 'More than 5 hours'];
 const PD_REQ = ['first_name', 'last_name', 'status', 'experience', 'goal'];
 const pdComplete = d => !!d && PD_REQ.every(k => d[k]);
 function pdSelect(id, opts, val, first) {
   return `<select id="${id}"><option value="">${first || 'Choose…'}</option>${opts.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
 }
-function profileFields(d) {
+function profileFields(d, full) {
   d = d || {}; const v = k => esc(d[k] || ''), req = '<span class="req" aria-hidden="true">*</span>', opt = '<span class="small muted">optional</span>';
   const want = d.wanted_job || '', inList = ROLES.some(r => r.name === want);
   return `<h3 class="pd-h">About you</h3>
@@ -1535,7 +1537,12 @@ function profileFields(d) {
   <label for="pd-linkedin"><b>LinkedIn profile link</b> ${opt}<input id="pd-linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/…" value="${v('linkedin')}"></label>
   <h3 class="pd-h">Your goal</h3>
   <label for="pd-goal"><b>What do you want from Hristalic?</b>${req}${pdSelect('pd-goal', PD_GOAL, d.goal)}</label>
-  <label for="pd-heard"><b>How did you hear about us?</b> ${opt}${pdSelect('pd-heard', PD_HEARD, d.heard)}</label>`;
+  <label for="pd-heard"><b>How did you hear about us?</b> ${opt}${pdSelect('pd-heard', PD_HEARD, d.heard)}</label>
+  ${full ? `<h3 class="pd-h">Your learning</h3>
+  <div class="row pd-2"><label for="pd-sql"><b>Your SQL level</b> ${opt}${pdSelect('pd-sql', PD_LEVEL, d.sql_level)}</label>
+  <label for="pd-excel"><b>Your Excel level</b> ${opt}${pdSelect('pd-excel', PD_LEVEL, d.excel_level)}</label></div>
+  <label for="pd-time"><b>Time for practice each week</b> ${opt}${pdSelect('pd-time', PD_TIME, d.weekly_time)}</label>` : ''}
+  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="pd-news" ${d.news_optin ? 'checked' : ''} style="margin-top:4px"><span class="small">Send me occasional news about Hristalic (new subjects, tasks and features). Optional: you can turn it off at any time in Edit my details.</span></label>`;
 }
 /* Reads the profile fields of a form. Returns { details, errs: [[selector, message]] }. */
 function readProfileFields() {
@@ -1544,7 +1551,8 @@ function readProfileFields() {
   const d = { first_name: g('#pd-first', 60), last_name: g('#pd-last', 60), birth_date: g('#pd-birth', 10), country: g('#pd-country', 60), city: g('#pd-city', 60),
     status, job_title: status === 'Employed' ? g('#pd-title') : '', industry: status === 'Employed' ? g('#pd-industry', 60) : '',
     wanted_job: ws === '__other' ? g('#pd-want-o') : ws, experience: g('#pd-exp'), education: g('#pd-edu'), linkedin: g('#pd-linkedin', 200),
-    goal: g('#pd-goal'), heard: g('#pd-heard'), updated: new Date().toISOString() };
+    goal: g('#pd-goal'), heard: g('#pd-heard'), sql_level: g('#pd-sql'), excel_level: g('#pd-excel'), weekly_time: g('#pd-time'),
+    news_optin: !!($('#pd-news') && $('#pd-news').checked), updated: new Date().toISOString() };
   const errs = [['#pd-first', !d.first_name && 'Type your first name.'], ['#pd-last', !d.last_name && 'Type your last name.'],
     ['#pd-birth', d.birth_date && (d.birth_date < '1920-01-01' || d.birth_date > today()) && 'Check the date, or leave it empty.'],
     ['#pd-status', !d.status && 'Choose your work status (or "Prefer not to say").'],
@@ -1553,6 +1561,8 @@ function readProfileFields() {
     ['#pd-linkedin', d.linkedin && !/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/\S*$/i.test(d.linkedin) && 'Paste a LinkedIn link, for example https://www.linkedin.com/in/your-name, or leave it empty.'],
     ['#pd-goal', !d.goal && 'Choose what you want from Hristalic.']].filter(x => x[1]);
   for (const k of Object.keys(d)) if (d[k] === '') delete d[k];
+  const prev = (ACC.profile && ACC.profile.details) || {};
+  if (d.news_optin) d.news_optin_at = (prev.news_optin && prev.news_optin_at) || new Date().toISOString(); else delete d.news_optin;
   return { details: d, errs };
 }
 /* Marks fields with errors in red, under each field. */
@@ -1569,7 +1579,7 @@ function sbEditView() {
   const d = ACC.profile.details;
   return `<div class="stack"><h1>${pdComplete(d) ? 'My details' : 'Complete your profile'}</h1><p class="lede">${pdComplete(d) ? 'Change your details and press Save.' : 'Tell us a bit about you and your work, so Hristalic can suggest the right practice. Your progress is kept.'}</p></div>
 <form class="card stack pf" style="max-width:560px" data-form="sb-profile" novalidate>
-  ${profileFields(d)}
+  ${profileFields(d, true)}
   <p class="small muted" style="margin:0"><span class="req">*</span> Required. Fields marked optional can be left empty.</p>
   <div class="row"><button class="btn" type="submit">Save my details</button><button type="button" class="btn ghost" data-act="edit-cancel">Cancel</button></div>
   <div id="sb-out" aria-live="polite"></div>
