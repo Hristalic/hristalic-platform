@@ -127,3 +127,12 @@ Tasks belong to Jobs, not to a subject: a task practises a job and can use sever
 | Lessons it uses | `data.lessons` (lesson IDs; built-in: `TASK_HELP`) | yes |
 | Skills | `data.skills` | later (B.14) |
 | Status | `status` | draft, live or archived |
+
+## What we record about learners
+
+| Item | Record | Feedback |
+| --- | --- | --- |
+| Lessons, level tests, logic questions, drills | Light: one row per learner per item in `learner_progress` (passed or failed, attempts, fails before pass, scores, dates) | none needed |
+| Tasks (practice page and work laptop) | Detailed (planned, table `task_attempts`): where, taken at, deadline, submitted at, on time or late, active working time (paused when the tab is hidden or the laptop closed), tries until QC passed, hints opened, Chat questions asked, status | 1. Ada's automatic check · 2. manager's written review (V.2) · 3. learner's rating of clarity and difficulty (1 to 5) + comment |
+
+Tasks get two new details for this: **expected time** and **deadline** (for example 2 hours, due in 1 working day).
