@@ -188,5 +188,5 @@ Passing a level test with 2 stars or more marks every lesson of that level done 
 
 - Learners never see the full task list. A role page shows: **In progress** (up to 5), **New for you** (3 tasks picked by `jobOffers`: open subjects, not done, not in progress, not locked; Junior tasks first for Junior levels, Mid and Challenge first for Mid levels), locked tasks as one line per tool ("3 more tasks open when you know Excel…"), and **Completed** as a summary (tasks done, XP) with the list folded.
 - The 3 offers also arrive as manager mails on the work laptop ("New task: …", `jobOfferMails`) with a **Take this task** button. A laptop task whose own mail already arrived is not offered twice.
-- Logged-out visitors see 3 example tasks. The "By subject" list of all tasks and tasks in the Jobs search are for admins only; the full list is in Admin → tasks.
+- No tasks show before the job interview: logged-out visitors and learners who have not taken it see one line ("Your tasks appear here after the job interview"). The "By subject" list of all tasks and tasks in the Jobs search are for admins only; the full list is in Admin → tasks.
 

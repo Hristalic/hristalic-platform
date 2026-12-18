@@ -309,14 +309,15 @@ function jobLockedLines(r) {
   return Object.entries(by).map(([k, n]) => `🔒 ${n} more task${n === 1 ? '' : 's'} open${n === 1 ? 's' : ''} when you know ${TRACKS[k].name}: learn its Basic level, or earn 2 stars in its Basic test.`);
 }
 function jobTasksSection(r, ri, card) {
-  if (!hasAccount()) { const ex = roleTaskRefs(r).slice(0, JOB_OFFERS); return `<section class="stack"><span class="eyebrow">Example tasks for this role</span><div class="grid3">${ex.map(x => card(x.k, x.i, null)).join('')}</div><p class="small muted">Log in to take the job interview and get tasks of your own.</p></section>`; }
+  // No tasks before the interview (her rule): only a short note. Admins still see everything.
+  if (!hasAccount() || (!interviewDone(r) && !isAdmin())) return `<section class="stack"><span class="eyebrow">Your tasks</span><p class="small muted" style="margin:0">${hasAccount() ? 'Your tasks appear here after the job interview. Mira sends the first ones to your work laptop.' : 'Create a free account and take the job interview: then your tasks appear here.'}</p></section>`;
   const all = roleTaskRefs(r), open = all.filter(x => jobIsOpen(x.tk.id) && !P.tasks[x.tk.id]), done = all.filter(x => P.tasks[x.tk.id]), offers = jobOffers(r), locked = jobLockedLines(r);
   const xp = jobXp(r);
   return `<section class="stack"><div class="row" style="justify-content:space-between"><span class="eyebrow">In progress</span><span class="small muted">${jobOpenIds().length} of ${JOB_MAX_OPEN}</span></div>
-  ${open.length ? `<div class="grid3">${open.map(x => card(x.k, x.i, r)).join('')}</div>` : `<p class="small muted" style="margin:0">${interviewDone(r) ? 'No tasks in progress. Start one of the new tasks below.' : 'Take the job interview first: then Mira sends you your first tasks.'}</p>`}</section>
-  ${interviewDone(r) || isAdmin() ? `<section class="stack"><span class="eyebrow">New for you</span>
+  ${open.length ? `<div class="grid3">${open.map(x => card(x.k, x.i, r)).join('')}</div>` : `<p class="small muted" style="margin:0">No tasks in progress. Start one of the new tasks below.</p>`}</section>
+  <section class="stack"><span class="eyebrow">New for you</span>
   ${offers.length ? `<div class="grid3">${offers.map(x => card(x.k, x.i, r)).join('')}</div><span class="small muted">Picked for your level (${esc(jobLevel(r))}) and the tools you know. They are also in your work laptop's inbox. When you finish a task, a new one comes.</span>` : `<p class="small muted" style="margin:0">No new tasks right now. More tasks are on the way.</p>`}
-  ${locked.map(l => `<span class="small muted">${esc(l)}</span>`).join('')}</section>` : ''}
+  ${locked.map(l => `<span class="small muted">${esc(l)}</span>`).join('')}</section>
   ${done.length ? `<section class="stack"><span class="eyebrow">Completed</span><div class="card"><div class="row" style="justify-content:space-between"><b>${done.length} task${done.length === 1 ? '' : 's'} done · ${xp.toLocaleString('en')} XP</b></div>
   <details><summary class="small">See my finished tasks</summary><ul class="small" style="margin:8px 0 0">${done.map(x => `<li>${esc(x.tk.title)} <span class="muted">· ${esc(levelName(x.tk.level))}</span> <button class="link-btn" data-act="open-task" data-k="${x.k}" data-i="${x.i}">Review</button></li>`).join('')}</ul></details></div></section>` : ''}`;
 }
