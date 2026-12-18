@@ -7,11 +7,11 @@ create table if not exists public.tasks (
   id           text primary key check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(id) <= 40),
   subject      text not null,                      -- subject key, e.g. sql, excel, marketing
   kind         text not null check (kind in ('sql', 'excel', 'number')),  -- how the answer is checked
-  level        text not null default 'Basic' check (level in ('Basic', 'Advanced', 'Expert')),
+  level        text not null default 'Junior' check (level in ('Junior', 'Mid', 'Senior')),
   title        text not null default '',
   manager      text not null default '',           -- who gives the task, e.g. Ana Rotaru
   manager_role text not null default '',           -- e.g. Head of Sales
-  status       text not null default 'draft' check (status in ('draft', 'live', 'archived')),
+  status       text not null default 'draft' check (status in ('draft', 'live')),
   position     integer not null default 0,         -- order in lists, smaller first
   on_laptop    boolean not null default false,     -- also sent on the work laptop (SQL tasks)
   data         jsonb not null default '{}'::jsonb, -- brief, hints, solution, checks, lessons, skills, tables, laptop mail/chat/QC

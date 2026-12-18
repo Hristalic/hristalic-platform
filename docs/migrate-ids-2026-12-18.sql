@@ -1,7 +1,7 @@
 -- Hristalic: ID and level renames of 2026-12-18 (plan task B.13). Run once in Supabase -> SQL Editor -> New query -> Run,
 -- right after the pull request "Standard structure for subjects, lessons and tasks" is merged.
 -- What it does:
---   1. Task level "Harder" becomes "Advanced" (one level scale for lessons and tasks: Basic, Advanced, Expert).
+--   1. Task levels become job levels: Basic -> Junior, Harder -> Mid, Expert -> Senior. Task status: Draft or Live (Archived -> Draft).
 --   2. Renames 64 lesson IDs and 2 task IDs to the scheme <subject>-<name> / <subject>-t<number>,
 --      in the tasks table (id and the lesson list inside data) and in learner_progress.
 -- Safe to run again: rows already renamed are left as they are. The site also understands the old IDs,
@@ -78,11 +78,16 @@ insert into id_map values
   ('bq-t1', 'bigquery-t1'),
   ('economics-t1', 'bizecon-t1');
 
--- 1. Levels
+-- 1. Task complexity = job level (Junior, Mid, Senior) and task status Draft or Live only
 alter table public.tasks drop constraint if exists tasks_level_check;
-update public.tasks set level = 'Advanced' where level = 'Harder';
-alter table public.tasks add constraint tasks_level_check check (level in ('Basic', 'Advanced', 'Expert'));
-update public.learner_progress set level = 'Advanced' where level = 'Harder';
+update public.tasks set level = case level when 'Basic' then 'Junior' when 'Harder' then 'Mid' when 'Advanced' then 'Mid' when 'Expert' then 'Senior' else level end;
+alter table public.tasks alter column level set default 'Junior';
+alter table public.tasks add constraint tasks_level_check check (level in ('Junior', 'Mid', 'Senior'));
+alter table public.tasks drop constraint if exists tasks_status_check;
+update public.tasks set status = 'draft' where status = 'archived';
+alter table public.tasks add constraint tasks_status_check check (status in ('draft', 'live'));
+update public.learner_progress set level = case level when 'Basic' then 'Junior' when 'Harder' then 'Mid' when 'Advanced' then 'Mid' when 'Expert' then 'Senior' else level end
+where item_type in ('task', 'laptop_task');
 
 -- 2a. Task IDs (skip if a row with the new ID already exists)
 update public.tasks t set id = m.new_id
@@ -110,5 +115,5 @@ where p.item_id = m.old_id;
 commit;
 
 -- Check: both counts should be 0.
-select (select count(*) from public.tasks where level = 'Harder' or id in ('bq-t1', 'economics-t1')) as old_tasks,
-       (select count(*) from public.learner_progress where item_id ~ '^(bq|dv|economics)-' or level = 'Harder') as old_progress_rows;
+select (select count(*) from public.tasks where level not in ('Junior', 'Mid', 'Senior') or id in ('bq-t1', 'economics-t1')) as old_tasks,
+       (select count(*) from public.learner_progress where item_id ~ '^(bq|dv|economics)-' or (item_type in ('task', 'laptop_task') and level not in ('Junior', 'Mid', 'Senior'))) as old_progress_rows;

@@ -3,6 +3,7 @@
 /* ---------------- Content ---------------- */
 const TRACKS = {
   sql: {
+    status: 'live',
     setup: viewSetupSql,
     datasets: viewDatasets,
     sqlEngine: true,
@@ -211,7 +212,7 @@ const TRACKS = {
       okMsg: 'Correct! This is exactly what Ana needs. Compare your query with the model solution below.'
     },
     moreTasks: [
-      { id: 'sql-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Tue 10:02', level: 'Advanced',
+      { id: 'sql-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Tue 10:02', level: 'Mid',
         title: 'Customer summary for the CRM team',
         brief: `The CRM team wants to send personal offers. For <b>every customer with at least one Delivered order</b>, give me: <b>name</b>, <b>number of delivered orders</b>, <b>total delivered spend</b> and their <b>favourite category</b> (the category where they spent the most on delivered orders; if two are tied, take the one first in the alphabet). Sort by spend, highest first.`,
         hints: ['Start with delivered orders only. Returned and cancelled orders don\'t count anywhere.', 'In one CTE, total spend per customer and category. In another, rank the categories per customer with ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY spend DESC, category).', 'Join the per-customer totals, the rank-1 category and customers (for the name).'],
@@ -219,7 +220,7 @@ const TRACKS = {
         ordered: true,
         starter: `-- Tip: build it step by step with WITH … AS ( … )\nSELECT *\nFROM orders\nWHERE status = 'Delivered';`,
         okMsg: 'Correct! Diana can hand this straight to the CRM team. Compare your query with the model solution below.' },
-      { id: 'sql-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Thu 15:47', level: 'Advanced',
+      { id: 'sql-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Thu 15:47', level: 'Mid',
         title: 'Electronics range review',
         brief: `For the range review I need <b>every Electronics product in our catalogue</b>, including the ones that never sold, with: <b>units sold</b> in Delivered orders, <b>units returned</b> (orders with status Returned) and <b>revenue</b> from delivered units. Show 0, not empty, where there is nothing. Sort by revenue, highest first, then by product name A to Z.`,
         hints: ['Start from products (so unsold products stay in), then LEFT JOIN order_items and orders.', 'SUM(CASE WHEN o.status = \'Delivered\' THEN oi.qty ELSE 0 END) counts delivered units. Do the same for Returned.', 'Wrap the sums in COALESCE(…, 0): products with no order lines give NULL otherwise.'],
@@ -492,6 +493,7 @@ const TRACKS = {
   },
 
   excel: {
+    status: 'live',
     name: 'Excel', color: 'var(--excel)', tag: 't-excel',
     intro: 'Work with Excel the way analysts do every day: clean tables, formulas, lookups, pivots and reports. The practice sheet holds Hristalic Corporation\'s October data on four sheets (Orders, Products, Customers, OrderItems) and calculates real formulas, nested functions included.',
     levelsGuide: [
@@ -653,7 +655,7 @@ const TRACKS = {
       expect: 1640
     },
     moreTasks: [
-      { id: 'excel-t2', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Wed 09:40', level: 'Advanced',
+      { id: 'excel-t2', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Wed 09:40', level: 'Mid',
         title: 'Average delivered order in Chisinau',
         brief: `For the Chisinau store review I need the <b>average value of a Delivered order in Chisinau</b> in October. Returned and cancelled orders must not pull the average down. One formula please, two decimals is fine.`,
         hints: ['An average with two conditions: city and status.', 'AVERAGEIFS(average_range, criteria_range1, criteria1, criteria_range2, criteria2)', 'City is in column C, status in F, amounts in E.'],
@@ -661,7 +663,7 @@ const TRACKS = {
         expect: 226.6667, tol: 0.01,
         okMsg: 'Correct! About €226.67: (420 + 150 + 110) / 3. The two Chisinau returns are left out.',
         badHint: 'Check that both conditions are there: Chisinau and Delivered. The answer is about 226.67.' },
-      { id: 'excel-t3', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Fri 17:05', level: 'Advanced',
+      { id: 'excel-t3', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Fri 17:05', level: 'Mid',
         title: 'How far are we from target?',
         brief: `Management sets the October target <b>without VAT</b>. The sheet has the names <code>Target</code> (the target) and <code>VAT_rate</code> (0.2), and amounts include VAT. How far is <b>Delivered revenue without VAT</b> from the target? Use the names, not typed numbers, so the formula still works when VAT or the target change. LET is welcome.`,
         hints: ['Delivered revenue: SUMIFS on the Status column.', 'Without VAT: divide by (1 + VAT_rate).', 'Gap = Target − net revenue. LET(net, …, Target − net) keeps it readable.'],
@@ -768,7 +770,7 @@ MsgBox n & " priority orders, " & total & " EUR"</pre>
       badHint: 'Go row by row: the If needs Delivered AND an amount of 300 or more.'
     },
     moreTasks: [
-      { id: 'vba-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Thu 16:20', level: 'Advanced',
+      { id: 'vba-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Thu 16:20', level: 'Mid',
         title: 'Why are cancelled rows still there?',
         brief: `Someone ran this clean-up macro on a test sheet with 8 orders (rows 2 to 9). It should keep only Delivered orders, but some others survived. Work out <b>how many data rows are left</b> after it ran, and <b>how many of them are not Delivered</b>.`,
         table: () => `<pre class="code">For i = 2 To 9
@@ -780,7 +782,7 @@ Next i</pre>
         fields: [{ id: 'left', label: 'Data rows left', a: 5, tol: 0.01 }, { id: 'bad', label: 'Of them not Delivered', a: 2, tol: 0.01 }],
         okMsg: 'Correct! Deleting forward skips the row that moves up. Looping from the bottom (Step -1) fixes it.',
         badHint: 'Simulate it: after each delete, the rows below move up one place, and i still goes up by 1.' },
-      { id: 'vba-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Fri 10:15', level: 'Advanced',
+      { id: 'vba-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Fri 10:15', level: 'Mid',
         title: 'Customer totals from the dictionary',
         brief: `I am testing a macro that builds a customer summary. It loops over the 12 October orders and adds delivered amounts to a dictionary by CustomerID. Before it writes the result, tell me <b>how many customers will be in the dictionary</b> and <b>the total for the best customer</b>.`,
         table: () => `<pre class="code">Set d = CreateObject("Scripting.Dictionary")
@@ -798,7 +800,9 @@ Debug.Print d.Count</pre>
     ]
   },
   math: {
+    status: 'live',
     name: 'Math', color: 'var(--math)', tag: 't-math', num: true,
+    levelsGuide: [['Basic', 'Averages, spread, ratios and Boolean logic: the math of everyday analyst work.'], ['Advanced', 'Probability, trend lines and correlation.'], ['Expert', 'None yet.'], ['Bonus', 'None yet.']],
     intro: 'The math analysts actually use. You do not need all of university math: start with the essentials below; the advanced part matters only if you move towards data science.',
     guide: `<div class="card stack" style="gap:8px;border-left:4px solid var(--tc)"><b>What math an analyst really needs</b>
 <p class="small" style="margin:0"><span class="pill ok">Essential</span> percentages, ratios and % change (used in every subject) · mean, median and spread · basic and conditional probability · reading a trend line, correlation vs causation · Boolean logic for filters. <b>All 5 lessons below and test levels 1–2.</b></p>
@@ -806,8 +810,8 @@ Debug.Print d.Count</pre>
 <p class="small" style="margin:0"><span class="pill">Optional / advanced</span> linear algebra, calculus, fitting models by hand, proofs: needed for data science and machine learning, not for analyst work. <b>Test level 3.</b></p></div>`,
     lessons: [
       { id: 'math-1', tier: 'Basic', title: 'Mean, median and standard deviation', sum: 'Describe a whole column of numbers with three values.' },
-      { id: 'math-2', tier: 'Basic', title: 'Probability and conditional probability', sum: 'How likely something is, and how that changes when you know more.' },
-      { id: 'math-3', tier: 'Basic', title: 'Trend lines and correlation', sum: 'Describe how one number moves with another, and use it to predict.' },
+      { id: 'math-2', tier: 'Advanced', title: 'Probability and conditional probability', sum: 'How likely something is, and how that changes when you know more.' },
+      { id: 'math-3', tier: 'Advanced', title: 'Trend lines and correlation', sum: 'Describe how one number moves with another, and use it to predict.' },
       { id: 'math-4', tier: 'Basic', title: 'Boolean logic and truth tables', sum: 'The math behind AND, OR, NOT and XOR in Excel and SQL.',
         before: { k: 'datathink', i: 7, why: 'This lesson is the math of combining true and false. If true, false and conditions are new to you, start with the short Data thinking lesson.' } },
       { id: 'math-ratio', tier: 'Basic', title: 'Ratios and averages: ratio of totals vs average of ratios', sum: 'Why averaging percentages gives the wrong answer, and how a weighted average fixes it.' }
@@ -959,7 +963,7 @@ Debug.Print d.Count</pre>
       badHint: 'CAC divides spend by customers; ROAS divides revenue by spend.'
     },
     moreTasks: [
-      { id: 'marketing-t2', from: 'Marcel Ungureanu', role: 'Marketing Lead, Hristalic Corporation', init: 'MU', time: 'Mon 09:30', level: 'Advanced',
+      { id: 'marketing-t2', from: 'Marcel Ungureanu', role: 'Marketing Lead, Hristalic Corporation', init: 'MU', time: 'Mon 09:30', level: 'Mid',
         title: 'Black Friday campaign review',
         brief: `Black Friday is over and I have to report on our four campaigns. Our average gross margin is <b>30%</b>. Tell me the <b>overall ROAS</b> of all four together and <b>how many campaigns lost money</b> once you take the margin into account.`,
         table: () => dataTable(['Campaign', 'Spend (€)', 'Revenue (€)'], [['Email to past buyers', 200, 3000], ['Facebook ads', 1500, 4500], ['Google search', 1000, 5000], ['Influencer video', 800, 1200]]),
@@ -1029,7 +1033,7 @@ Debug.Print d.Count</pre>
       badHint: 'Discount each year\'s €8,000 separately before adding, and remember NPV can be negative.'
     },
     moreTasks: [
-      { id: 'finance-t2', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Tue 11:40', level: 'Advanced',
+      { id: 'finance-t2', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Tue 11:40', level: 'Mid',
         title: 'Which category really makes money?',
         brief: `Sales say Electronics is our best category because it has the highest sales. I'm not sure. From the Q3 figures below, give me the <b>gross margin of Electronics in %</b> (gross profit ÷ net revenue) and the <b>total gross profit</b> of all three categories.`,
         table: () => dataTable(['Category', 'Gross sales (€)', 'Returns (€)', 'Cost of goods kept (€)'], [['Electronics', 50000, 6000, 35000], ['Home', 20000, 1000, 12000], ['Fashion', 30000, 6000, 15000]]),
@@ -1351,7 +1355,7 @@ Debug.Print d.Count</pre>
       badHint: 'Split the costs into per-unit (variable) and one-off (fixed) first.'
     },
     moreTasks: [
-      { id: 'bizecon-t2', from: 'Victoria Popa', role: 'Operations Director, Hristalic Corporation', init: 'VP', time: 'Mon 10:15', level: 'Advanced',
+      { id: 'bizecon-t2', from: 'Victoria Popa', role: 'Operations Director, Hristalic Corporation', init: 'VP', time: 'Mon 10:15', level: 'Mid',
         title: 'Are we losing sales to empty shelves?',
         brief: `Customers complain that items are often out of stock. For five key products over the last <b>30 days</b>, give me our <b>stock availability in %</b> (in-stock product-days ÷ all product-days) and an estimate of the <b>revenue we lost</b> on the days we had nothing to sell.`,
         table: () => dataTable(['Product', 'Units sold per day (when in stock)', 'Days out of stock', 'Price (€)'], [['Wireless headphones', 4, 6, 50], ['Electric kettle', 3, 0, 40], ['Phone case', 10, 3, 8], ['24" monitor', 2, 5, 150], ['Desk lamp', 5, 2, 20]]),
@@ -1719,7 +1723,7 @@ Debug.Print d.Count</pre>
       badHint: 'Name the kind of each question first: over time, compare, start → end, or against target.'
     },
     moreTasks: [
-      { id: 'dataviz-t2', from: 'Pavel Grosu', role: 'Regional Manager, Hristalic Corporation', init: 'PG', time: 'Tue 14:30', level: 'Advanced',
+      { id: 'dataviz-t2', from: 'Pavel Grosu', role: 'Regional Manager, Hristalic Corporation', init: 'PG', time: 'Tue 14:30', level: 'Mid',
         title: 'Why does Cahul look empty?',
         brief: `The dashboard bar chart of delivered revenue by city makes Cahul look almost empty, and my team is upset. The axis starts at €400. Tell me: <b>how many times taller</b> Chisinau's bar looks than Cahul's on that chart, how many times bigger Chisinau's revenue <b>really</b> is (two decimals), and <b>what the fix</b> is.`,
       table: () => `<p class="small muted">Delivered revenue by city, October: Chisinau €680, Orhei €590, Balti €475, Cahul €405. The value axis runs from €400 to €700.</p>${ordersMini()}`,
@@ -1728,7 +1732,7 @@ Debug.Print d.Count</pre>
         fields: [{ id: 'look', label: 'Looks taller (times)', a: 56, tol: 0.01 }, { id: 'real', label: 'Really bigger (times)', a: 1.68, tol: 0.01 }, { id: 'fix', label: 'The fix', o: ['Start the value axis at 0', 'Make the chart 3D', 'Give each bar its own colour', 'Turn it into a pie chart'], a: 0 }],
         okMsg: 'Correct! 56 times on screen, 1.68 times in reality. Bars must start at 0.',
         badHint: 'Subtract 400 from each value to get what the eye sees, then compare with the real values.' },
-      { id: 'dataviz-t3', from: 'Marina Ceban', role: 'Finance Analyst, Hristalic Corporation', init: 'MC', time: 'Thu 10:05', level: 'Advanced',
+      { id: 'dataviz-t3', from: 'Marina Ceban', role: 'Finance Analyst, Hristalic Corporation', init: 'MC', time: 'Thu 10:05', level: 'Mid',
         title: 'Is the average order really €211?',
         brief: `The board slide says "the typical order is €211" (the average of October's 12 orders). I'm not sure that describes a typical order. Please build a <b>histogram</b> with bins of €100 (0–99, 100–199, …) and tell me <b>how many orders fall in the biggest bin</b>, the <b>median</b> order amount, and which number describes a typical order better.`,
         table: () => ordersMini(),
@@ -1740,7 +1744,10 @@ Debug.Print d.Count</pre>
     ]
   },
   datathink: {
+    status: 'live',
     name: 'Data thinking', color: 'var(--dt)', tag: 't-dt', num: true, logicQ: 'Which analyst habit solves this?',
+    noTry: true,  // theory lessons: no Try it step (Hristina, 2026-12-18)
+    levelsGuide: [['Basic', 'What you need in your first weeks: tables, grain, keys, data issues, metrics and how to answer a request.'], ['Advanced', 'What you need to work on your own: where data lives, servers, team habits, deviations, A/B tests and customer metrics.'], ['Expert', 'Caring for shared systems: crashes, job order and automation.'], ['Bonus', 'Extra worked examples. They do not count in your progress.']],
     intro: 'How analysts think before they touch a tool: turn a vague question into a metric, know what one row means, and trust only clean data.',
     lessons: [
       { id: 'datathink-what', tier: 'Basic', title: 'What is data?', sum: 'Recorded facts about things and events: what they look like, the kinds you meet, and why data alone is not yet an answer.' },
@@ -1771,9 +1778,9 @@ Debug.Print d.Count</pre>
       { id: 'datathink-request', tier: 'Advanced', title: 'The right request, not any request', sum: 'Ask the database only for what you need: rows, columns and period. Habits that keep queries fast and cheap.' },
       { id: 'datathink-shared', tier: 'Advanced', title: 'One shared server: your query and the whole team', sum: 'Why a heavy query slows down colleagues, dashboards and even the web shop, and how to be a good neighbour.' },
       { id: 'datathink-crash', tier: 'Expert', title: 'When a server crashes, and how not to cause it', sum: 'What a crash is, the usual causes, what it costs the company, and the habits that prevent it.' },
-      { id: 'datathink-backup', tier: 'Expert', title: 'Backups: a safe copy to come back to', sum: 'What a backup is, what it protects you from, the kinds of backups, and why a backup only counts once it has been restored.' },
+      { id: 'datathink-backup', tier: 'Advanced', title: 'Backups: a safe copy to come back to', sum: 'What a backup is, what it protects you from, the kinds of backups, and why a backup only counts once it has been restored.' },
       { id: 'datathink-runorder', tier: 'Expert', title: 'Running jobs and procedures in the right order', sum: 'Why scheduled steps depend on each other, what goes wrong when the order breaks, and who is responsible.' },
-      { id: 'datathink-access', tier: 'Expert', title: 'Access levels: from view-only to administrator', sum: 'Why people get different rights on data, what each level allows, and why less is safer.' },
+      { id: 'datathink-access', tier: 'Advanced', title: 'Access levels: from view-only to administrator', sum: 'Why people get different rights on data, what each level allows, and why less is safer.' },
       { id: 'datathink-roles', tier: 'Basic', title: 'Data roles: who does what', sum: 'Data analyst, business analyst, reporting/BI analyst, data scientist, data engineer and more: the differences.' },
       { id: 'datathink-7', tier: 'Basic', title: 'Code standards and naming', sum: 'Why teams agree on how to write and name things, and the naming styles you will meet.' },
       { id: 'datathink-8', tier: 'Advanced', title: 'Working with code in a team: comments, files, Git, review', sum: 'The habits that keep shared code safe: good comments, clear files, version control and code review.' },
@@ -1959,8 +1966,8 @@ const ID_ALIASES = {
   'economics-t1': 'bizecon-t1'
 };
 const newId = id => ID_ALIASES[id] || id;
-/* Task level "Harder" was renamed "Advanced" on 2026-12-18 (one level scale for lessons and tasks). */
-const newLevel = lv => lv === 'Harder' ? 'Advanced' : lv;
+/* Task complexity = job level: Junior, Mid, Senior (2026-12-18). Old task levels map here. */
+const newLevel = lv => ({ Basic: 'Junior', Harder: 'Mid', Advanced: 'Mid', Expert: 'Senior' })[lv] || lv;
 
 /* ---------------- Loading subject content when it is needed ----------------
    Each subject's long lesson texts live in content/<subject>.js. A page that needs them
@@ -1980,7 +1987,7 @@ function loadTracks(ks) {
   return Promise.all([...new Set(ks)].filter(k => TRACKS[k] && !CONTENT_DONE.has(k)).map(k => CONTENT_LOADING[k] || (CONTENT_LOADING[k] = new Promise((ok, fail) => {
     const s = document.createElement('script');
     const bad = () => { delete CONTENT_LOADING[k]; s.remove(); fail(new Error('Could not load ' + k)); };
-    s.src = 'content/' + k + '.js?v=27';  // raise together with the ?v= numbers in index.html
+    s.src = 'content/' + k + '.js?v=28';  // raise together with the ?v= numbers in index.html
     s.onload = () => CONTENT_DONE.has(k) ? ok() : bad();
     s.onerror = bad;
     document.head.appendChild(s);

@@ -21,7 +21,7 @@ const LT_APPS = [['mail', 'Mail'], ['tasks', 'Tasks'], ['db', 'Database'], ['cha
    key: true = needed to solve the task (scored). fact = what the card shows once asked; miss = what is still unknown.
    hints = Ada's QC notes; each says what to check and, when the learner never asked, which question would have helped. */
 const LT_TASKS = [
-  { id: 'sql-t1', k: 'sql', from: 'Ana Rotaru', first: 'Ana', role: 'Head of Sales', init: 'AR', color: '#3a48c4', time: '09:12', due: 'Tue 10:00', level: 'Basic',
+  { id: 'sql-t1', k: 'sql', from: 'Ana Rotaru', first: 'Ana', role: 'Head of Sales', init: 'AR', color: '#3a48c4', time: '09:12', due: 'Tue 10:00', level: 'Junior',
     title: 'Top cities for the October review',
     mail: `<p>Hi!</p><p>For tomorrow's sales review I need our <b>top 3 cities by revenue in October</b>. Can you pull that from the database?</p><p>Thanks!<br>Ana</p>`,
     desc: 'Top 3 cities by revenue in October, for Ana\'s sales review on Tuesday. Use the company database.',
@@ -326,14 +326,14 @@ function ltSchema() {
 async function ltQC(t) {
   const st = ltState(t.id), sol = ltSol(t), last = r => r[r.length - 1];
   const fail = (key, msg) => { const asked = !key || st.asked.includes(key), q = key && t.asks.find(a => a.id === key);
-    st.comments.push({ t: msg + (asked ? '' : ` Tip: ask ${esc(t.first)} in Chat: "${esc(q.q)}"`) }); st.status = 'progress'; lpRecord('laptop_task', t.id, 'sql', t.level || 'Basic', false); st.sql = ''; st.rows = 0;
+    st.comments.push({ t: msg + (asked ? '' : ` Tip: ask ${esc(t.first)} in Chat: "${esc(q.q)}"`) }); st.status = 'progress'; lpRecord('laptop_task', t.id, 'sql', t.level || 'Junior', false); st.sql = ''; st.rows = 0;
     LT.tip = 'I left a note on your task card. Fix the query in the Database and attach it again.'; };
   let mine, exp;
   try { [mine, exp] = [await runSql(st.sql), await runSql(sol.solution)]; } catch (e) { return fail('', 'Your query gives an error: ' + esc(e.message)); }
   if (sameResult(mine, exp, sol.ordered)) {
     const n = ltKeyAsked(t, st), all = ltKeys(t);
     st.comments.push({ ok: true, t: `QC passed! ${n === all ? 'And great questions to ' + esc(t.first) + '.' : `You asked ${n} of ${all} key questions: next time ask first, it saves time.`} It's ready to send.` });
-    st.status = 'ready'; lpRecord('laptop_task', t.id, 'sql', t.level || 'Basic', true, n, all, { key_questions: n }); LT.tip = `QC passed! Now send your result to ${esc(t.first)} from the task card.`; return;
+    st.status = 'ready'; lpRecord('laptop_task', t.id, 'sql', t.level || 'Junior', true, n, all, { key_questions: n }); LT.tip = `QC passed! Now send your result to ${esc(t.first)} from the task card.`; return;
   }
   const H = t.hints;
   if (!mine.length) return fail('', 'Your query returns no rows.');

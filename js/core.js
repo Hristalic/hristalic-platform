@@ -234,7 +234,13 @@ const isMine = k => (P.mine || []).includes(k);
 /* Access: visitors without an account see only Basic lessons (first 3 where a subject has no level picker).
    Tests, practice and quizzes need an account; a quiz also needs the subject in "My subjects". */
 const hasAccount = () => sbOn() ? !!SB.user : !!(ACC.profile && ACC.profile.email && ACC.signedIn);
-const lessonOpen = (t, i) => hasAccount() || (t.levelsGuide ? t.lessons[i].tier === 'Basic' : i < 3);
+/* Status (docs/content-structure.md): only subjects marked status 'live' are open; "coming soon" subjects,
+   lessons and job roles are grey and closed for learners. The admin (owner) can open everything to check it. */
+const isAdmin = () => !!ACC.admin && hasAccount();
+const subjectLive = k => !!TRACKS[k] && TRACKS[k].status === 'live';
+const subjectOpen = k => subjectLive(k) || isAdmin();
+const roleLive = r => !!r && r.status === 'live';
+const lessonOpen = (t, i) => (t.lessons[i].status !== 'soon' || isAdmin()) && (hasAccount() || (t.levelsGuide ? t.lessons[i].tier === 'Basic' : i < 3));
 function gateCard(title, text) {
   const old = !sbOn() && ACC.profile && !ACC.profile.email;
   return `<div class="card stack" style="border-left:4px solid var(--accent)"><b>🔒 ${title}</b><p class="small" style="margin:0">${text}</p>

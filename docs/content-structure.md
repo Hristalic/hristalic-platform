@@ -28,8 +28,16 @@ An ID never changes once learners use it: progress, the learner progress table a
 
 Two separate scales:
 
-- **Lesson level** (how far into a subject): **Basic**, **Advanced**, **Expert**, plus **Bonus** for extra lessons that do not count in progress.
-- **Task complexity** (how hard the work request is): its own 3-step scale, see Task below. It is not the lesson level: a hard task can use only Basic lessons.
+- **Lesson level** (how far into a subject): **Basic**, **Advanced**, **Expert**, plus **Bonus** for extra lessons that do not count in progress. Every subject shows all four; a level with no lessons shows "0 · none yet". One level test per level (no Bonus test, plan B.16).
+- **Task complexity = job level**: **Junior**, **Mid**, **Senior**. It is not the lesson level: a Mid task can use only Basic lessons.
+
+## Status
+
+- Subjects: `status: 'live'` in `js/catalog.js` is open; anything else is "Coming soon": grey and closed for learners, open for the admin (owner) to check. Live now: `sql`, `excel`, `datathink`, `math`.
+- Lessons: `status: 'soon'` closes one lesson the same way.
+- Job roles: `status: 'live'` in `ROLES` (`js/app.js`). Live now: `data-analyst`.
+- A missing part inside a live item shows "In progress, to be added" (for example the category intro videos, an empty section).
+- Tasks in the database: Draft or Live.
 
 ## Subject
 
@@ -52,9 +60,9 @@ Short details in `js/catalog.js` (in the subject's `lessons` list), long section
 | Level | `tier` | yes: Basic, Advanced, Expert or Bonus |
 | Title | `title` | yes |
 | Summary | `sum` | yes, one sentence |
-| Prerequisite | `before` | when a lesson in another subject must come first |
+| Repeat first | `before` | a lesson (often in another subject) to do first; shown as "Repeat first" |
 | Kind | `kind` | Bonus lessons only: Trap, Data issue, Recipe, Extra function |
-| Status | `status` | `soon` hides the sections and shows "Coming soon"; leave out when live |
+| Status | `status` | `soon` = closed for learners, admin can open; leave out when live |
 
 The five sections, always in this order:
 
@@ -62,11 +70,11 @@ The five sections, always in this order:
 | --- | --- | --- |
 | 1. Explanation | `body` | `content/<subject>.js` |
 | 2. Used for | `USE['<id>']` | `js/app.js` |
-| 3. Syntax (+ example) | `syntax` (+ `examples['<id>']`) | `content/<subject>.js` |
-| 4. Try it | `tryit` (SQL / Excel) or `tryq` (question) | `content/<subject>.js` |
+| 3. Example (syntax + worked example) | `syntax` (+ `examples['<id>']`) | `content/<subject>.js` |
+| 4. Try it, optional | `tryit` (SQL / Excel) or `tryq` (question) | `content/<subject>.js`; hidden when empty or when the subject has `noTry: true` (Data thinking) |
 | 5. Quiz | `quiz` | `content/<subject>.js` |
 
-A live lesson with an empty section still opens: that section shows "coming soon" instead of breaking. The check still lists it, so it gets written.
+A live lesson with an empty required section still opens: that section shows "In progress, to be added". The check still lists it, so it gets written.
 
 ### Blank lesson to copy
 
@@ -107,7 +115,8 @@ In `js/app.js`, `ROLES`.
 | Name | `name` | yes |
 | What the job does | `what` | yes |
 | What employers expect | `expect` | yes |
-| Study path (subjects) | `learn` | yes |
+| Status | `status` | `live` or left out (coming soon) |
+| Study path | `required`, `recommended` (subject keys) | yes; `learn` is both, built automatically |
 | Tasks | `tasks` (task IDs) | yes, every task is in at least one role |
 
 ## Task
@@ -118,15 +127,15 @@ Tasks belong to Jobs, not to a subject: a task practises a job and can use sever
 | --- | --- | --- |
 | ID | `id` | yes |
 | Job roles | listed in the role's `tasks` | yes |
-| Complexity | `level` | yes, task scale |
+| Complexity | `level` | Junior (default), Mid or Senior |
 | Title | `title` | yes |
 | Manager | `manager`, `manager_role` | yes |
 | Brief | `data.brief` | yes |
 | Solution and check | `data.solution` + `expect`/`fields` | yes |
 | Main tool | `subject` | yes (where the practice page sits and how the answer is checked) |
-| Lessons it uses | `data.lessons` (lesson IDs; built-in: `TASK_HELP`) | yes |
+| Clue lessons | `data.lessons` (lesson IDs; built-in: `TASK_HELP`) | yes, shown as "Clues: lessons that help" |
 | Skills | `data.skills` | later (B.14) |
-| Status | `status` | draft, live or archived |
+| Status | `status` | draft or live |
 
 ## What we record about learners
 
@@ -136,3 +145,9 @@ Tasks belong to Jobs, not to a subject: a task practises a job and can use sever
 | Tasks (practice page and work laptop) | Detailed (planned, table `task_attempts`): where, taken at, deadline, submitted at, on time or late, active working time (paused when the tab is hidden or the laptop closed), tries until QC passed, hints opened, Chat questions asked, status | 1. Ada's automatic check · 2. manager's written review (V.2) · 3. learner's rating of clarity and difficulty (1 to 5) + comment |
 
 Tasks get two new details for this: **expected time** and **deadline** (for example 2 hours, due in 1 working day).
+
+## Planned database tables
+
+Diagram: Technical documentation → Content structure and standards. Every table has a hidden automatic `id` plus the readable `code`; the hierarchy lives in columns (`subject_id`, `role_id`), never inside the number.
+
+`subjects`, `lessons` (→ subjects), `lesson_prereqs`, `level_tests` (→ subjects), `job_roles`, `role_subjects` (Required / Recommended), `tasks` (→ main subject; complexity, type one-off / recurring, expected minutes, deadline, XP), `task_roles`, `task_lessons` (clues), plus learner records `learner_progress` (exists), `task_attempts`, `task_summary`, `job_progress`.

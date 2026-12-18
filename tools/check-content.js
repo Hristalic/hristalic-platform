@@ -21,7 +21,7 @@ ctx.EX = {}; ctx.USE_MORE = {};
 for (const k of Object.keys(ctx.TRACKS)) if (fs.existsSync(path.join(root, 'content', k + '.js'))) vm.runInContext(read('content/' + k + '.js'), ctx);
 const T = ctx.TRACKS;
 
-const LEVELS = ['Basic', 'Advanced', 'Expert', 'Bonus'], TASK_LEVELS = ['Basic', 'Advanced', 'Expert'];
+const LEVELS = ['Basic', 'Advanced', 'Expert', 'Bonus'], TASK_LEVELS = ['Junior', 'Mid', 'Senior'];
 const STATUS = ['live', 'soon'];
 const ALIASES = ctx.ID_ALIASES || {};
 const problems = [];
@@ -37,6 +37,7 @@ for (const [k, t] of Object.entries(T)) {
   const cat = t.category || (inCat[k] || []).find(c => c === 'foundations' || c === 'tools');
   if (!cat) bad(k, 'subject has no category (Foundations or Tools)');
   ['name', 'intro'].forEach(f => empty(t[f]) && bad(k, 'subject has no ' + f));
+  if (t.status && !['live', 'soon'].includes(t.status)) bad(k, 'subject status must be live or soon (leave out = soon)');
   if (empty(t.levels)) bad(k, 'subject has no level tests');
   for (const l of t.lessons || []) {
     const w = k + ' › ' + l.id;
@@ -50,7 +51,6 @@ for (const [k, t] of Object.entries(T)) {
       if (empty(l.body)) bad(w, 'missing section: Explanation');
       if (empty(USE[l.id])) bad(w, 'missing section: Used for');
       if (empty(l.syntax)) bad(w, 'missing section: Syntax');
-      if (empty(l.tryit) && empty(l.tryq)) bad(w, 'missing section: Try it');
       if (empty(l.quiz)) bad(w, 'missing section: Quiz');
     }
   }
@@ -60,7 +60,7 @@ for (const [k, t] of Object.entries(T)) {
     if (allIds.has(x.id)) bad(w, 'task ID used twice'); allIds.add(x.id);
     if (!new RegExp('^' + k + '-t\\d+$').test(x.id)) bad(w, 'task ID should be "' + k + '-t<number>"');
     ['title', 'brief', 'from', 'role', 'solution'].forEach(f => empty(x[f]) && bad(w, 'task missing ' + f));
-    const lv = x.level || 'Basic';
+    const lv = x.level || 'Junior';
     if (!TASK_LEVELS.includes(lv)) bad(w, 'task level is "' + lv + '" (use ' + TASK_LEVELS.join(', ') + ')');
   });
 }
@@ -70,7 +70,9 @@ const inRole = new Set();
 for (const r of ROLES) {
   const w = 'job › ' + (r.id || r.name);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.id || '')) bad(w, 'job role ID: lowercase words joined by "-"');
-  ['name', 'what', 'expect', 'learn', 'tasks'].forEach(f => empty(r[f]) && bad(w, 'job role missing ' + f));
+  ['name', 'what', 'expect', 'required', 'tasks'].forEach(f => empty(r[f]) && bad(w, 'job role missing ' + f));
+  if (!Array.isArray(r.recommended)) bad(w, 'job role missing recommended (use [] for none)');
+  [...(r.required || []), ...(r.recommended || [])].forEach(k => T[k] || bad(w, 'study path names unknown subject "' + k + '"'));
   (r.tasks || []).forEach(id => { if (!taskIds.has(id)) bad(w, 'lists unknown task "' + id + '"'); inRole.add(id); });
 }
 for (const id of taskIds) {

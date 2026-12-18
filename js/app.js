@@ -96,25 +96,27 @@ const GROUPS = {
 const taskRef = id => { id = newId(id); for (const k in TRACKS) { const i = (TRACKS[k].tasks || []).findIndex(x => x.id === id); if (i >= 0) return [k, i]; } return null; };
 /* Jobs: each job role lists its tasks by task ID (docs/content-structure.md). A task can belong to several roles. */
 const ROLES = [
-  { id: 'data-analyst', name: 'Data analyst', color: 'var(--sql)', what: 'Answers business questions with data: pulls numbers, checks them and explains what they mean.',
+  { id: 'data-analyst', status: 'live', name: 'Data analyst', color: 'var(--sql)', what: 'Answers business questions with data: pulls numbers, checks them and explains what they mean.',
     expect: ['Turn a vague request into a clear metric, filter and period', 'Write SQL and Excel formulas without help for everyday questions', 'Check totals before sending, and say what you excluded', 'Explain the result in two sentences a manager can act on'],
-    learn: ['datathink', 'dataviz', 'math', 'excel', 'sql', 'bigquery', 'looker', 'git'], tasks: ['datathink-t1', 'workplace-t1', 'sql-t1', 'excel-t1', 'excel-t2', 'excel-t3', 'math-t1', 'git-t1', 'pybasics-t1'] },
+    required: ['datathink', 'excel', 'sql'], recommended: ['math', 'python', 'dataviz', 'workplace', 'privacy', 'looker'], tasks: ['datathink-t1', 'workplace-t1', 'sql-t1', 'excel-t1', 'excel-t2', 'excel-t3', 'math-t1', 'git-t1', 'pybasics-t1'] },
   { id: 'bi-analyst', name: 'BI and reporting analyst', color: 'var(--lks)', what: 'Builds the dashboards and recurring reports that teams open every week.',
     expect: ['Design KPI tiles that match the business definitions', 'Compute ratios correctly at every level (ratio of sums)', 'Keep dashboards fast, tidy and refreshed on schedule', 'Know at least one of Looker Studio, Power BI or Tableau well'],
-    learn: ['datathink', 'dataviz', 'excel', 'sql', 'looker', 'powerbi', 'tableau'], tasks: ['dataviz-t1', 'dataviz-t2', 'dataviz-t3', 'looker-t1', 'powerbi-t1', 'tableau-t1', 'python-t1', 'vba-t2'] },
+    required: ['datathink', 'dataviz', 'excel', 'sql', 'looker', 'powerbi', 'tableau'], recommended: [], tasks: ['dataviz-t1', 'dataviz-t2', 'dataviz-t3', 'looker-t1', 'powerbi-t1', 'tableau-t1', 'python-t1', 'vba-t2'] },
   { id: 'marketing-analyst', name: 'Marketing analyst', color: 'var(--mkt)', what: 'Measures campaigns, channels and customer loyalty, and tells marketing where the money works.',
     expect: ['Calculate CAC, ROAS, conversion and retention without mistakes', 'Compare campaign results with margin, not only revenue', 'Segment customers and follow them over time', 'Pull campaign and customer data with SQL'],
-    learn: ['datathink', 'dataviz', 'privacy', 'marketing', 'excel', 'sql', 'ga4', 'bigquery', 'looker'], tasks: ['privacy-t1', 'marketing-t1', 'marketing-t2', 'marketing-t3', 'ga4-t1', 'sql-t2'] },
+    required: ['datathink', 'dataviz', 'privacy', 'marketing', 'excel', 'sql', 'ga4', 'bigquery', 'looker'], recommended: [], tasks: ['privacy-t1', 'marketing-t1', 'marketing-t2', 'marketing-t3', 'ga4-t1', 'sql-t2'] },
   { id: 'operations-analyst', name: 'Operations and inventory analyst', color: 'var(--mgmt)', what: 'Keeps products in stock, stores running and deadlines realistic.',
     expect: ['Track stock availability and estimate lost sales', 'Spot slow and fast movers in the product range', 'Plan timelines and flag risks early', 'Turn store and stock data into clear priorities'],
-    learn: ['datathink', 'bizecon', 'management', 'excel', 'sql'], tasks: ['bizecon-t2', 'sql-t3', 'management-t1', 'bizecon-t3', 'vba-t3'] },
+    required: ['datathink', 'bizecon', 'management', 'excel', 'sql'], recommended: [], tasks: ['bizecon-t2', 'sql-t3', 'management-t1', 'bizecon-t3', 'vba-t3'] },
   { id: 'finance-analyst', name: 'Finance and business analyst', color: 'var(--fin)', what: 'Checks whether products, projects and investments really make money.',
     expect: ['Separate gross from net and revenue from profit', 'Use break-even, payback and NPV to judge an investment', 'Explain how prices, costs and the economy affect results', 'Build clean Excel models others can check'],
-    learn: ['acct', 'finance', 'bizecon', 'micro', 'macro', 'excel', 'sql'], tasks: ['acct-t1', 'finance-t2', 'finance-t1', 'bizecon-t1', 'micro-t1', 'macro-t1', 'vba-t1'] },
+    required: ['acct', 'finance', 'bizecon', 'micro', 'macro', 'excel', 'sql'], recommended: [], tasks: ['acct-t1', 'finance-t2', 'finance-t1', 'bizecon-t1', 'micro-t1', 'macro-t1', 'vba-t1'] },
   { id: 'data-engineer', name: 'Data engineer (junior)', color: 'var(--de)', what: 'Moves and cleans data so analysts can trust it.',
     expect: ['Load, clean and validate extracts before they reach reports', 'Write Python that others can rerun', 'Know keys, grain and data types well', 'Document every rule you apply to the data'],
-    learn: ['datathink', 'privacy', 'dataeng', 'pybasics', 'sql', 'sqleng', 'bigquery', 'python', 'git'], tasks: ['dataeng-t1', 'sqleng-t1', 'bigquery-t1', 'pybasics-t1', 'python-t1', 'git-t1'] }
+    required: ['datathink', 'privacy', 'dataeng', 'pybasics', 'sql', 'sqleng', 'bigquery', 'python', 'git'], recommended: [], tasks: ['dataeng-t1', 'sqleng-t1', 'bigquery-t1', 'pybasics-t1', 'python-t1', 'git-t1'] }
 ];
+/* Study path = Required subjects first, then Recommended ones. learn = both, for pages that need the whole list. */
+ROLES.forEach(r => { r.learn = [...r.required, ...r.recommended]; });
 
 const TASK_HELP = {
   'dataviz-t1': [['dataviz', 1], ['dataviz', 11], ['dataviz', 9], ['dataviz', 4]], 'dataviz-t2': [['dataviz', 17], ['dataviz', 2]], 'dataviz-t3': [['dataviz', 12], ['dataviz', 13]],
@@ -152,7 +154,7 @@ const TOOL_USE = {
 function useFor(k) {
   if (catOf(k) !== 'tools') return '';
   const extra = { pybasics: [0], python: [0, 1], powerbi: [0, 4], tableau: [0, 2] }[k] || [];
-  const rs = ROLES.map((r, i) => [r, i]).filter(([r, i]) => r.learn.includes(k) || extra.includes(i));
+  const rs = ROLES.map((r, i) => [r, i]).filter(([r, i]) => (roleLive(r) || isAdmin()) && (r.learn.includes(k) || extra.includes(i)));
   if (!rs.length) return '';
   return `<div class="card stack" style="gap:8px;padding:12px 16px">
   <div class="row" style="gap:6px"><b class="small">Useful for:</b>${rs.map(([r, i]) => `<a class="pill" href="#role${i}" data-act="open-role" data-i="${i}" style="text-decoration:none;color:var(--ink)">${esc(r.name)}</a>`).join('')}</div>
@@ -171,6 +173,9 @@ function ring(pct, size = 64) {
   <b class="ring-n">${pct}%</b></span>`;
 }
 function groupCard(g) {
+  if (!GROUPS[g].items.some(subjectLive)) { const x = GROUPS[g]; return `<div class="card track-card soon" style="--tc:${x.color}">
+  <div class="row" style="justify-content:space-between;align-items:center"><span class="track-tag ${x.tag}">${x.name}</span><span class="pill">Coming soon</span></div>
+  <p class="muted">${x.intro}</p>${isAdmin() ? `<div class="row"><a class="btn ghost" href="#${g}">Open (admin view)</a></div>` : ''}</div>`; }
   const x = GROUPS[g], st = x.items.map(trackStats), pct = Math.round(st.reduce((a, s) => a + s.pct, 0) / st.length);
   return `<div class="card track-card" style="--tc:${x.color}">
   <div class="row" style="justify-content:space-between;align-items:center"><span class="track-tag ${x.tag}">${x.name}</span>${ring(pct)}</div>
@@ -184,9 +189,20 @@ function viewGroup(g) {
   return `<div class="stack" style="--tc:${x.color}">
   <a class="link-btn" href="#${catOf(x.items[0])}" style="align-self:flex-start;text-decoration:none">← ${CATS[catOf(x.items[0])].name}</a>
   <h1>${x.name}</h1><p class="lede">${x.intro}</p></div>
-<section class="stack"><span class="eyebrow">Choose a part</span><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${x.items.map(trackCard).join('')}</div></section>`;
+<section class="stack"><span class="eyebrow">Choose a part</span><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${liveFirst(x.items).map(trackCard).join('')}</div></section>`;
 }
-function trackCard(k) { const t = TRACKS[k], s = trackStats(k); return `
+const itemLive = k => GROUPS[k] ? GROUPS[k].items.some(subjectLive) : subjectLive(k);
+const liveFirst = ks => [...ks.filter(itemLive), ...ks.filter(k => !itemLive(k))];
+/* Category intro video (1-3 min, plan B.18): a placeholder until the video exists. */
+const introVideo = c => `<div class="card row" style="gap:12px;align-items:center;border-left:4px solid var(--tc)"><span style="font-size:28px" aria-hidden="true">▶</span><div class="stack" style="gap:2px"><b>Intro video: what ${esc(CATS[c].name)} is and why you need it</b><span class="small muted">In progress, to be added</span></div></div>`;
+function trackCard(k) { const t = TRACKS[k], s = trackStats(k);
+  if (!subjectLive(k)) return `
+<div class="card track-card soon" style="--tc:${t.color}">
+  <div class="row" style="justify-content:space-between;align-items:center"><span class="track-tag ${t.tag}">${t.name}</span><span class="pill">Coming soon</span></div>
+  <p class="muted">${t.intro}</p>
+  ${isAdmin() ? `<div class="row"><a class="btn ghost" href="#${k}-theory">Open (admin view)</a></div>` : ''}
+</div>`;
+  return `
 <div class="card track-card" style="--tc:${t.color}">
   <div class="row" style="justify-content:space-between;align-items:center"><span class="track-tag ${t.tag}">${t.name}</span>${ring(s.pct)}</div>
   <p>${t.intro}</p>
@@ -492,7 +508,7 @@ const scLinks = it => `<div class="row" style="gap:6px">${it.l.map(lessonLink).j
 function viewCheckPick() {
   return `<div class="stack"><span class="eyebrow">Check your level</span><h1>Do you think you know it already? Let's check your level.</h1>
 <p class="lede">Choose the job you want. You will see the 15 skills and 5 tools that job needs most. Rate how sure you feel about each one from 1 to 5 and add a note for yourself if you like. At the end you can prove it with short questions and see if your feeling was too high or too low.</p></div>
-<section class="grid3">${ROLES.map((r, i) => { const s = SC[i], done = s && s.done; return `<div class="card" style="border-top:6px solid ${r.color}">
+<section class="grid3">${ROLES.map((r, i) => { if (!roleLive(r) && !isAdmin()) return ''; const s = SC[i], done = s && s.done; return `<div class="card" style="border-top:6px solid ${r.color}">
   <h3 style="margin:0">${esc(r.name)}</h3><p class="muted small" style="margin:0">${esc(r.what)}</p>
   ${done ? `<span class="pill ok" style="align-self:flex-start">Done ${esc(s.done)}</span>` : ''}
   <a class="btn" style="align-self:flex-start;margin-top:auto" href="#check${i}">${done ? 'See my result' : 'Check my level'} →</a></div>`; }).join('')}</section>
@@ -670,34 +686,37 @@ function viewCat(c, role) {
   if (c === 'jobs') {
     const taskCard = (k, i) => { const t = TRACKS[k], tk = t.tasks[i], ok = P.tasks[tk.id]; return `
 <div class="card">
-  <div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="track-tag ${t.tag}">Uses ${t.name}</span>${tk.level ? `<span class="pill">${tk.level}</span>` : ''}</span>${ok ? '<span class="pill ok">Solved</span>' : '<span class="pill">Open</span>'}</div>
+  <div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="track-tag ${t.tag}">Uses ${t.name}</span><span class="pill">${tk.level || 'Junior'}</span></span>${ok ? '<span class="pill ok">Solved</span>' : '<span class="pill">Open</span>'}</div>
   <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role}</div></div></div>
   <h3>${tk.title}</h3>
   <p class="muted small">${tk.brief.replace(/<[^>]+>/g, '').slice(0, 120)}…</p>
-  ${helpLinks(tk.id, 'Prepare with these lessons')}
+  ${helpLinks(tk.id, 'Clues: lessons that help')}
   <div class="row" style="margin-top:auto"><button class="btn" data-act="open-task" data-k="${k}" data-i="${i}">${ok ? 'Review task' : 'Start task'}</button></div>
 </div>`; };
     const jobCard = k => TRACKS[k].tasks.map((_, i) => taskCard(k, i)).join('');
+    if (role != null && ROLES[role] && !roleLive(ROLES[role]) && !isAdmin()) return `<div class="stack"><a class="link-btn" href="#jobs" style="align-self:flex-start;text-decoration:none">← Job simulator</a><h1>${ROLES[role].name}</h1>${sectionSoon('This job is coming soon', 'Start with the Data analyst job. More jobs follow.')}</div>`;
     if (role != null && ROLES[role]) { const r = ROLES[role]; return `<div class="stack" style="--tc:${r.color}">
   <a class="link-btn" href="#jobs" style="align-self:flex-start;text-decoration:none">← Job simulator</a>
   <h1>${r.name}</h1><p class="lede">${r.what}</p></div>
 <div class="card role stack" style="--tc:${r.color}">
-  <div class="row" style="justify-content:space-between"><b>Study path: subjects first, then tools</b><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} of ${r.tasks.length} tasks solved</span></div>
-  ${pathLinks(r.learn)}
+  <div class="row" style="justify-content:space-between"><b>Study path</b><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} of ${r.tasks.length} tasks solved</span></div>
+  <span class="small"><b>Required</b></span>${pathLinks(r.required)}
+  ${r.recommended.length ? `<span class="small"><b>Recommended</b></span>${pathLinks(r.recommended)}` : ''}
   <details><summary>What employers expect</summary><ul class="small">${r.expect.map(e => `<li>${e}</li>`).join('')}</ul></details>
   <details><summary>Lessons that raise your level for this role</summary><div class="row" style="gap:6px;margin-top:8px">${roleLevelUp(r).map(lessonLink).join('')}</div></details>
 </div>
-<section class="stack"><span class="eyebrow">Tasks for this role</span><div class="grid3">${r.tasks.map(taskRef).filter(Boolean).map(([k, i]) => taskCard(k, i)).join('')}</div></section>`; }
+<section class="stack"><span class="eyebrow">Tasks for this role</span><div class="grid3">${r.tasks.map(taskRef).filter(x => x && subjectOpen(x[0])).map(([k, i]) => taskCard(k, i)).join('')}</div></section>`; }
     const toggle = `<div class="tabs" role="tablist">${[['role', 'By job role'], ['subject', 'By subject']].map(([v, n]) => `<a href="#jobs" role="tab" data-act="jobs-view" data-v="${v}" class="${jobsView === v ? 'on' : ''}">${n}</a>`).join('')}</div>`;
     body = toggle + (jobsView === 'role'
-      ? `<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${ROLES.map((r, ri) => `<a class="card role stack" href="#role${ri}" style="--tc:${r.color};text-decoration:none;color:inherit;gap:8px">
+      ? `<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${[...ROLES.keys()].sort((a, b) => roleLive(ROLES[b]) - roleLive(ROLES[a])).map(ri => [ROLES[ri], ri]).map(([r, ri]) => !roleLive(r) && !isAdmin() ? `<div class="card role stack soon" style="--tc:${r.color};gap:8px"><div class="row" style="justify-content:space-between"><h3>${r.name}</h3><span class="pill">Coming soon</span></div><p class="small muted" style="margin:0">${r.what}</p></div>` : `<a class="card role stack" href="#role${ri}" style="--tc:${r.color};text-decoration:none;color:inherit;gap:8px">
   <h3>${r.name}</h3><p class="small muted" style="margin:0">${r.what}</p>
   <div class="row" style="justify-content:space-between;margin-top:auto"><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} of ${r.tasks.length} tasks solved</span><b class="small" style="color:var(--accent)">Open role →</b></div></a>`).join('')}</div>`
-      : x.groups.map(g => `<section class="stack"><span class="eyebrow">${g.name}</span><div class="grid3">${g.ks.map(jobCard).join('')}${g.soon.map(soonCard).join('')}</div></section>`).join(''));
-  } else body = (c === 'tools' ? `<section class="stack"><span class="eyebrow">Suggested study paths in Jobs</span><div class="row" style="gap:8px">${ROLES.map((r, i) => `<a class="btn ghost" href="#role${i}" data-act="open-role" data-i="${i}">${esc(r.name)} →</a>`).join('')}</div></section>` : '') + `<section class="stack"><span class="eyebrow">Choose a subject</span><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${x.items.map(k => GROUPS[k] ? groupCard(k) : trackCard(k)).join('')}</div></section>`;
+      : x.groups.map(g => `<section class="stack"><span class="eyebrow">${g.name}</span><div class="grid3">${g.ks.filter(subjectOpen).map(jobCard).join('')}${g.soon.map(soonCard).join('')}</div></section>`).join(''));
+  } else body = (c === 'tools' ? `<section class="stack"><span class="eyebrow">Suggested study paths in Jobs</span><div class="row" style="gap:8px">${ROLES.map((r, i) => roleLive(r) ? `<a class="btn ghost" href="#role${i}" data-act="open-role" data-i="${i}">${esc(r.name)} →</a>` : '').join('')}</div></section>` : '') + `<section class="stack"><span class="eyebrow">Choose a subject</span><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${liveFirst(x.items).map(k => GROUPS[k] ? groupCard(k) : trackCard(k)).join('')}</div></section>`;
   return `<div class="stack" style="--tc:${x.color}">
   <a class="link-btn" href="#${c === 'jobs' ? 'home' : 'learn'}" style="align-self:flex-start;text-decoration:none">← ${c === 'jobs' ? 'Home' : 'Learn'}</a>
   <h1>${x.name}</h1><p class="lede">${x.blurb}</p></div>
+${introVideo(c)}
 ${searchBox(c)}
 <div id="cat-body" class="stack">
 ${body}
@@ -708,11 +727,11 @@ const strip = h => String(h || '').replace(/<[^>]+>/g, ' ');
 function searchIndex(c) {
   const out = [];
   if (c === 'jobs') {
-    ROLES.forEach((r, i) => out.push({ kind: 'Job role', title: r.name, sub: r.what, href: '#role' + i, text: r.name + ' ' + r.what + ' ' + r.expect.join(' ') }));
-    Object.keys(TRACKS).forEach(k => (TRACKS[k].tasks || []).forEach((tk, i) => out.push({ kind: 'Task · ' + TRACKS[k].name, title: tk.title, sub: tk.from + ', ' + tk.role, k, i, text: tk.title + ' ' + strip(tk.brief) + ' ' + TRACKS[k].name })));
+    ROLES.forEach((r, i) => (roleLive(r) || isAdmin()) && out.push({ kind: 'Job role', title: r.name, sub: r.what, href: '#role' + i, text: r.name + ' ' + r.what + ' ' + r.expect.join(' ') }));
+    Object.keys(TRACKS).filter(subjectOpen).forEach(k => (TRACKS[k].tasks || []).forEach((tk, i) => out.push({ kind: 'Task · ' + TRACKS[k].name, title: tk.title, sub: tk.from + ', ' + tk.role, k, i, text: tk.title + ' ' + strip(tk.brief) + ' ' + TRACKS[k].name })));
     return out;
   }
-  Object.keys(TRACKS).filter(k => catOf(k) === c).forEach(k => {
+  Object.keys(TRACKS).filter(k => catOf(k) === c && subjectOpen(k)).forEach(k => {
     const t = TRACKS[k];
     out.push({ kind: 'Subject', title: t.name, sub: strip(t.intro), href: '#' + k + '-theory', text: t.name + ' ' + strip(t.intro) });
     t.lessons.forEach((l, i) => out.push({ kind: t.name + ' · Lesson ' + (i + 1), title: l.title, sub: l.sum, href: '#' + k + '-theory-' + (i + 1),
@@ -763,12 +782,18 @@ function trackHeader(k, tab) {
   <span class="track-tag ${t.tag}" style="align-self:flex-start">${t.name}</span>
   <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h1 style="margin:0;min-width:0;overflow-wrap:anywhere">${t.name}</h1>${(() => { const st = trackStats(k); return `<span class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="small muted" style="text-align:right">${st.lessons}/${st.n} lessons${st.bonus ? ` · +${st.bonus} bonus` : ''}<br>${st.stars}/${t.levels.length * 3} stars · ${st.tasks}/${t.tasks.length} tasks</span>${ring(st.pct, 72)}</span>`; })()}</div>
   <p class="lede">${t.intro}</p>
+  ${!subjectLive(k) ? '<div class="msg info small">Admin view: this subject is coming soon and closed for learners.</div>' : ''}
   ${useFor(k)}
   <nav class="tabs" aria-label="${t.name} sections">
     ${[...(t.setup ? ['setup'] : []), ...(t.datasets ? ['data'] : []), 'theory', 'test', 'practice'].map(x => `<a href="#${k}-${x}" class="${tab === x ? 'on' : ''}">${{ setup: 'Setup', data: 'Datasets', theory: 'Theory', test: 'Knowledge test', practice: 'Practice' }[x]}</a>`).join('')}
   </nav></div>`;
 }
 
+function viewSubjectSoon(k) {
+  const t = TRACKS[k], c = catOf(k), g = groupOf(k);
+  return `<div class="stack" style="--tc:${t.color}"><a class="link-btn" href="#${g || c}" style="align-self:flex-start;text-decoration:none">← ${g ? GROUPS[g].name : CATS[c].name}</a>
+  <h1>${t.name}</h1><p class="lede">${t.intro}</p>${sectionSoon('This subject is coming soon', 'Open now: SQL for analysis, Excel, Data thinking and Math.')}</div>`;
+}
 function viewTheory(k) {
   const t = TRACKS[k];
   if (view.sub && view.sub.type === 'lesson') return viewLesson(k, view.sub.i);
@@ -785,7 +810,7 @@ function tierPicker(t) {
   const n = tier => t.lessons.filter(l => l.tier === tier).length;
   return `<div class="tierpick" role="group" aria-label="Choose a level">
   <button class="tierbtn on" data-tierf=""><b>All</b><span class="small">${t.lessons.length} lessons</span></button>
-  ${t.levelsGuide.map(([name, d]) => `<button class="tierbtn lv-${name}" data-tierf="${name}" title="${esc(d)}"><b>${name}</b><span class="small">${n(name)} lessons</span></button>`).join('')}</div>${kindPicker(t)}`;
+  ${[...t.levelsGuide, ...(t.levelsGuide.some(g => g[0] === 'Bonus') ? [] : [['Bonus', 'Extra lessons. They do not count in your progress.']])].map(([name, d]) => `<button class="tierbtn lv-${name}" data-tierf="${name}" title="${esc(d)}"><b>${name}</b><span class="small">${n(name) ? n(name) + (n(name) === 1 ? ' lesson' : ' lessons') : '0 · none yet'}</span></button>`).join('')}</div>${kindPicker(t)}`;
 }
 function kindPicker(t) {
   const kinds = [...new Set(t.lessons.map(l => l.kind).filter(Boolean))];
@@ -1244,7 +1269,7 @@ const USE = {
 /* Longer "when to use it" notes per lesson: in content/<subject>.js under useMore. */
 const USE_MORE = {};
 function useHtml(l, full) {
-  const u = USE[l.id]; if (!u) return '<p class="muted">Use cases for this lesson are coming soon.</p>';
+  const u = USE[l.id]; if (!u) return sectionSoon('Used for: in progress, to be added');
   return `<div class="card stack" style="gap:6px;border-left:4px solid var(--tc)"><b>What it is used for and where you will use it at work</b>${USE_MORE[l.id] ? `<div class="prose">${USE_MORE[l.id]}</div><b>At work</b>` : ''}<ul style="margin:0;padding-left:1.2em">${u.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
 }
 function exampleHtml(k, l) {
@@ -1267,18 +1292,22 @@ async function fillExamples() {
 
 /* Every lesson has the same 5 sections (docs/content-structure.md). A section with no content yet
    shows a "coming soon" note instead of breaking the page. */
-const STEPS = ['Explanation', 'Used for', 'Syntax', 'Try it', 'Quiz'];
+const STEPS = ['Explanation', 'Used for', 'Example', 'Try it', 'Quiz'];
+/* Try it is optional: shown only when the lesson has one and the subject uses it (Data thinking is theory: noTry). */
+const hasTry = (t, l) => !t.noTry && !(isEmpty(l.tryit) && isEmpty(l.tryq));
 const isEmpty = v => v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
 const sectionSoon = (title, text) => `<div class="card stack" style="gap:6px;border-left:4px solid var(--tc)"><b>${title}</b>${text ? `<p class="small muted" style="margin:0">${text}</p>` : ''}</div>`;
 function viewLesson(k, i) {
-  const t = TRACKS[k], l = t.lessons[i], st = Math.min(4, Math.max(0, (view.sub && view.sub.step) || 0));
+  const t = TRACKS[k], l = t.lessons[i], steps = hasTry(t, l) ? [0, 1, 2, 3, 4] : [0, 1, 2, 4];
+  let st = Math.min(4, Math.max(0, (view.sub && view.sub.step) || 0)); if (!steps.includes(st)) st = 4;
+  const pos = steps.indexOf(st), prevS = steps[pos - 1], nextS = steps[pos + 1];
   if (!lessonOpen(t, i)) return `<div class="stack" style="--tc:${t.color}"><button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
   <span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span><h2>${l.title}</h2>${gateCard('This lesson needs a free account', 'Without an account you can read the Basic lessons of every subject. Create an account to open all lessons, take quizzes and save your progress.')}</div>`;
-  if (l.status === 'soon') return `<div class="stack" style="--tc:${t.color}"><button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
+  if (l.status === 'soon' && !isAdmin()) return `<div class="stack" style="--tc:${t.color}"><button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
   <span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span><h2>${l.title}</h2><p class="muted">${l.sum}</p>${sectionSoon('This lesson is coming soon', 'We are still writing it. The other lessons of this subject are ready.')}</div>`;
   /* Remember the last opened lesson for the "Welcome back" home page. */
   if (!P.last || P.last.k !== k || P.last.i !== i) { P.last = { k, i, at: Date.now() }; save(); }
-  const tryArea = isEmpty(l.tryit) && isEmpty(l.tryq) ? sectionSoon('Try it is coming soon')
+  const tryArea = isEmpty(l.tryit) && isEmpty(l.tryq) ? sectionSoon('Try it: in progress, to be added')
     : t.num && l.tryq.o
     ? `<p>${esc(l.tryq.q)}</p><div class="opts">${shuffle(l.tryq.o.length).map(o => `<button class="opt" data-act="try-opt" data-o="${o}">${esc(l.tryq.o[o])}</button>`).join('')}</div><div id="try-out" aria-live="polite"></div>`
     : t.num
@@ -1295,19 +1324,19 @@ function viewLesson(k, i) {
   return `<div class="stack" style="--tc:${t.color}">
   <button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
   <span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span>
-  <h2>${l.title}</h2>${l.kind ? `<p style="margin:0"><span class="pill lv-Bonus">Bonus</span> <span class="pill kind">${l.kind}</span> <span class="small muted">${({'Data issue': 'the data is there, but written in a way that gives wrong answers', 'Trap': 'a query that runs without error but gives a wrong result', 'Extra function': 'an additional function for special cases; good to know when you meet it', 'Security': 'how attacks work and how to stop them', 'Recipe': 'a ready pattern for a common analysis', 'Chart trap': 'a chart that looks fine but makes readers see something that is not true'})[l.kind] || ''}</span></p>` : ''}
-  <nav class="lsteps" aria-label="Lesson steps">${STEPS.map((n, j) => `<button class="${j === st ? 'on' : ''}" data-act="lesson-step" data-s="${j}" ${j === st ? 'aria-current="step"' : ''}>${j + 1}. ${n}</button>`).join('')}</nav>
+  <h2>${l.title}</h2>${l.status === 'soon' ? '<div class="msg info small">Admin view: this lesson is coming soon and closed for learners.</div>' : ''}${l.kind ? `<p style="margin:0"><span class="pill lv-Bonus">Bonus</span> <span class="pill kind">${l.kind}</span> <span class="small muted">${({'Data issue': 'the data is there, but written in a way that gives wrong answers', 'Trap': 'a query that runs without error but gives a wrong result', 'Extra function': 'an additional function for special cases; good to know when you meet it', 'Security': 'how attacks work and how to stop them', 'Recipe': 'a ready pattern for a common analysis', 'Chart trap': 'a chart that looks fine but makes readers see something that is not true'})[l.kind] || ''}</span></p>` : ''}
+  <nav class="lsteps" aria-label="Lesson steps">${steps.map((j, n) => `<button class="${j === st ? 'on' : ''}" data-act="lesson-step" data-s="${j}" ${j === st ? 'aria-current="step"' : ''}>${n + 1}. ${STEPS[j]}</button>`).join('')}</nav>
   ${st === 0 && l.before ? (() => { const bt = TRACKS[l.before.k], bl = bt.lessons[l.before.i], done = P.lessons[bl.id]; return `<div class="card stack" style="--tc:${bt.color};border-left:4px solid var(--tc);gap:8px">
     <div class="row" style="justify-content:space-between"><b>Before you start</b>${done ? '<span class="pill ok">✓ Done</span>' : '<span class="pill">Recommended first</span>'}</div>
     <p class="small" style="margin:0">${l.before.why}</p>
-    <div class="row"><a class="btn${done ? ' ghost' : ''}" href="#${l.before.k}-theory-${l.before.i + 1}">${done ? 'Review' : 'Learn first'}: ${bt.name} · ${bl.title}</a></div></div>`; })() : ''}
+    <div class="row"><a class="btn${done ? ' ghost' : ''}" href="#${l.before.k}-theory-${l.before.i + 1}">${done ? 'Review' : 'Repeat first'}: ${bt.name} · ${bl.title}</a></div></div>`; })() : ''}
   ${(st === 0 || st === 3) && l.ahead ? `<div class="msg info small"><b>Used here before its own lesson:</b> ${l.ahead.map(([lab, id]) => { const j = t.lessons.findIndex(x => x.id === id); return j < 0 ? esc(lab) : `<a href="#${k}-theory-${j + 1}">${esc(lab)}</a> (lesson ${j + 1})`; }).join(' · ')}. Copy the examples as they are for now; each one is explained in its own lesson.</div>` : ''}
   ${[
-    isEmpty(l.body) ? sectionSoon('The explanation is coming soon') : `<div class="prose">${l.body}</div>`,
+    isEmpty(l.body) ? sectionSoon('Explanation: in progress, to be added') : `<div class="prose">${l.body}</div>`,
     useHtml(l, true),
-    (isEmpty(l.syntax) ? sectionSoon('Syntax is coming soon') : `<pre class="code${t.sqlEngine ? ' sql-hl' : ''}">${esc(l.syntax)}</pre>`) + exampleHtml(k, l),
+    (isEmpty(l.syntax) ? sectionSoon('Example: in progress, to be added') : `<pre class="code${t.sqlEngine ? ' sql-hl' : ''}">${esc(l.syntax)}</pre>`) + exampleHtml(k, l),
     `<div class="card">${tryArea}</div>`,
-    `${isEmpty(l.quiz) ? sectionSoon('The quiz is coming soon') : !hasAccount() ? gateCard('Quizzes need an account', 'Create a free account, then add this subject to My subjects to take its quizzes. Your results are saved to your account.')
+    `${isEmpty(l.quiz) ? sectionSoon('Quiz: in progress, to be added') : !hasAccount() ? gateCard('Quizzes need an account', 'Create a free account, then add this subject to My subjects to take its quizzes. Your results are saved to your account.')
       : !isMine(k) ? `<div class="card stack" style="border-left:4px solid var(--accent)"><b>Add ${t.name} to My subjects</b><p class="small" style="margin:0">Quizzes count towards your progress, so first add this subject to your subjects.</p><div class="row"><button class="btn" data-act="toggle-mine" data-k="${k}">+ Add to my subjects</button></div></div>`
       : view.sub.qrun ? `<div class="card stack">${quizBlock(l.quiz, l.id)}
     <div id="lesson-done"></div></div>` : quizStatusCard(l)}
@@ -1315,8 +1344,8 @@ function viewLesson(k, i) {
   ][st]}
   <div style="height:72px" aria-hidden="true"></div>
   <div class="stepbar">
-    ${st > 0 ? `<button class="btn ghost" data-act="lesson-step" data-s="${st - 1}" aria-label="Back to ${STEPS[st - 1]}">← ${STEPS[st - 1]}</button>` : ''}
-    ${st < 4 ? `<button class="btn" data-act="lesson-step" data-s="${st + 1}">${STEPS[st + 1]} →</button>`
+    ${prevS != null ? `<button class="btn ghost" data-act="lesson-step" data-s="${prevS}" aria-label="Back to ${STEPS[prevS]}">← ${STEPS[prevS]}</button>` : ''}
+    ${nextS != null ? `<button class="btn" data-act="lesson-step" data-s="${nextS}">${STEPS[nextS]} →</button>`
       : i < t.lessons.length - 1 ? `<button class="btn" data-act="open-lesson" data-i="${i + 1}">Next lesson →</button>` : `<a class="btn" href="#${k}-test">Knowledge test →</a>`}
   </div>
 </div>`;
@@ -1400,9 +1429,9 @@ function jobTaskSection(k, ti, demo) {
   ${!demo && t.tasks.length > 1 ? `<div class="tabs" role="tablist">${t.tasks.map((x, i) => `<a href="#${k}-practice" role="tab" data-act="pick-task" data-i="${i}" class="${i === ti ? 'on' : ''}">${i + 1}. ${esc(x.title)}${P.tasks[x.id] ? ' ✓' : ''}</a>`).join('')}</div>` : ''}
   <div class="card">
     <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role} · ${tk.time}</div></div></div>
-    <h3>${tk.title}</h3>${tk.level ? `<span class="pill" style="align-self:flex-start">${tk.level}</span>` : ''}<p>${tk.brief}</p>
+    <h3>${tk.title}</h3><span class="pill" style="align-self:flex-start">${tk.level || 'Junior'}</span><p>${tk.brief}</p>
     <details><summary>Need a hint?</summary><ol class="small">${tk.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
-    ${helpLinks(tk.id, 'Lessons that help with this task')}
+    ${helpLinks(tk.id, 'Clues: lessons that help with this task')}
   </div>
   ${demo ? gateCard('Solve this task with a free account', 'Anyone can read the task. To write your query, check your answer and save your progress, log in or create a free account. It takes a minute: just an email, a username and a password.') : `<div class="card">${work}<div id="task-out" aria-live="polite"></div>
     <details id="sol" ${solved ? '' : 'hidden'}><summary>Model solution</summary><pre class="code" style="white-space:pre-wrap">${esc(tk.solution)}</pre></details>
@@ -1789,7 +1818,7 @@ function route() {
   }
   let html, nav = 'home';
   if (TRACKS[k] && (['theory', 'test', 'practice'].includes(tab) || (tab === 'setup' && TRACKS[k].setup) || (tab === 'data' && TRACKS[k].datasets))) {
-    nav = catOf(k); html = tab === 'setup' ? TRACKS[k].setup(k) : tab === 'data' ? TRACKS[k].datasets(k) : tab === 'theory' ? viewTheory(k) : tab === 'test' ? viewTest(k) : viewPractice(k);
+    nav = catOf(k); html = !subjectOpen(k) ? viewSubjectSoon(k) : tab === 'setup' ? TRACKS[k].setup(k) : tab === 'data' ? TRACKS[k].datasets(k) : tab === 'theory' ? viewTheory(k) : tab === 'test' ? viewTest(k) : viewPractice(k);
   } else if (h === 'learn') { nav = 'learn'; html = viewLearn(); }
   else if (CATS[h]) { nav = h; html = viewCat(h); }
   else if (GROUPS[h]) { nav = catOf(GROUPS[h].items[0]); html = viewGroup(h); }
@@ -1915,10 +1944,10 @@ document.addEventListener('click', async e => {
     const out = $('#task-out'), tk = curTask(k), sql = $('#task-sql').value;
     try {
       const [mine, exp] = [await runSql(sql), await runSql(tk.solution)];
-      const okT = sameResult(mine, exp, tk.ordered); lpRecord('task', tk.id, k, tk.level || 'Basic', okT);
+      const okT = sameResult(mine, exp, tk.ordered); lpRecord('task', tk.id, k, tk.level || 'Junior', okT);
       if (okT) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${esc(tk.okMsg)}</div>${resultTable(mine)}`; $('#sol').hidden = false; }
       else out.innerHTML = `<div class="msg bad">Not yet. Your result doesn't match what was asked for. Check the filter, the grouping, the sort order and the number of rows.</div>${mine.length ? resultTable(mine) : ''}`;
-    } catch (err) { lpRecord('task', tk.id, k, tk.level || 'Basic', false, null, null, { error: true }); out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
+    } catch (err) { lpRecord('task', tk.id, k, tk.level || 'Junior', false, null, null, { error: true }); out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
     return;
   }
   if (act === 'xl-sheet') {
@@ -1935,7 +1964,7 @@ document.addEventListener('click', async e => {
     const out = $('#task-out'), tk = curTask(k);
     try {
       const v = xlNumber(evalFormula($('#task-fx').value));
-      const okX = Math.abs(v - tk.expect) < (tk.tol || 0.005); lpRecord('task', tk.id, k, tk.level || 'Basic', okX);
+      const okX = Math.abs(v - tk.expect) < (tk.tol || 0.005); lpRecord('task', tk.id, k, tk.level || 'Junior', okX);
       if (okX) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${tk.okMsg ? esc(tk.okMsg) : `Correct! €${fmtNum(v)}. The dashboard's €1,920 included the €280 return. Ion can reuse your formula next month.`}</div>`; $('#sol').hidden = false; }
       else out.innerHTML = `<div class="msg bad">Your formula gives ${fmtNum(v)}. ${tk.badHint ? esc(tk.badHint) : "That's not the delivered Electronics total yet. Check both conditions."}</div>`;
     } catch (err) { out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
@@ -1957,7 +1986,7 @@ document.addEventListener('click', async e => {
   if (act === 'check-task-num') {
     const tk = curTask(k), out = $('#task-out');
     const res = tk.fields.map(f => { const raw = $('#task-' + f.id).value; if (f.o) return { f, v: raw === '' ? NaN : +raw, ok: raw !== '' && +raw === f.a }; const v = parseNum(raw); return { f, v, ok: numOk(raw, f.a, f.tol) }; });
-    const okN = res.every(r => r.ok); lpRecord('task', tk.id, k, tk.level || 'Basic', okN, res.filter(r => r.ok).length, res.length);
+    const okN = res.every(r => r.ok); lpRecord('task', tk.id, k, tk.level || 'Junior', okN, res.filter(r => r.ok).length, res.length);
     if (okN) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${esc(tk.okMsg)}</div>`; $('#sol').hidden = false; }
     else out.innerHTML = `<div class="msg bad">${res.map(r => `${r.f.label}: ${isNaN(r.v) ? 'missing' : r.ok ? 'correct' : 'not yet'}`).join(' · ')}. ${esc(tk.badHint)}</div>`;
     return;
