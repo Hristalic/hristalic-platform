@@ -5,7 +5,7 @@
    Learners can only read live rows; only an account listed in the table "admins" can read drafts and save.
    Table setup: docs/tasks-database.sql in this repository. */
 const TDB = { rows: null, err: '', loading: false, base: null, view: 'list', draft: null, isNew: false, subject: '', q: '', msg: '', errs: [], busy: false, delAsk: false };
-const TDB_LEVELS = ['Junior', 'Mid', 'Senior'];
+const TDB_LEVELS = ['Junior', 'Mid', 'Challenge'];  // Challenge = the hardest Mid tasks (extra XP); no Senior
 const TDB_STATUS = [['draft', 'Draft (hidden from learners)'], ['live', 'Live (learners see it)']];
 const TDB_QC = [['cols', 'Wrong number of columns', true], ['rows', 'Wrong number of rows', true], ['order', 'Right rows, wrong order', true], ['values', 'Numbers do not match', true], ['nulls', 'Empty cells (NULL) in the result', false]];
 const TDB_KIND_NAME = { sql: 'SQL query (checked against the model solution)', excel: 'Excel formula (checked against one number)', number: 'Number answers (one or more boxes)' };
@@ -141,7 +141,7 @@ function viewTaskForm() {
   ${tfBox('1. Basics', `<div class="row tf-row">
     ${TDB.isNew ? tfSel('tf-subject', 'Subject', k, Object.keys(TRACKS).map(x => [x, TRACKS[x].name]), 'Decides how the answer is checked', 'data-act-change="tdb-subject"') : `<label class="tf"><b>Subject</b><span class="small muted">Fixed once created</span><span style="padding:8px 0">${esc(TRACKS[k].name)}</span></label>`}
     ${tfIn('tf-id', 'Task ID', r.id, 'Small letters, numbers and -', TDB.isNew ? '' : 'readonly')}
-    ${tfSel('tf-level', 'Level', r.level, TDB_LEVELS.map(x => [x, x]))}
+    ${tfSel('tf-level', 'Level', r.level, TDB_LEVELS.map(x => [x, levelName(x)]))}
     ${tfSel('tf-status', 'Status', r.status, TDB_STATUS)}
     ${tfIn('tf-position', 'Order in lists', r.position, 'Smaller comes first', 'inputmode="numeric"')}</div>
     ${tfIn('tf-title', 'Title', r.title, 'Short, like a mail subject')}

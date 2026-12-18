@@ -212,7 +212,7 @@ const TRACKS = {
       okMsg: 'Correct! This is exactly what Ana needs. Compare your query with the model solution below.'
     },
     moreTasks: [
-      { id: 'sql-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Tue 10:02', level: 'Mid',
+      { id: 'sql-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Tue 10:02', level: 'Challenge',
         title: 'Customer summary for the CRM team',
         brief: `The CRM team wants to send personal offers. For <b>every customer with at least one Delivered order</b>, give me: <b>name</b>, <b>number of delivered orders</b>, <b>total delivered spend</b> and their <b>favourite category</b> (the category where they spent the most on delivered orders; if two are tied, take the one first in the alphabet). Sort by spend, highest first.`,
         hints: ['Start with delivered orders only. Returned and cancelled orders don\'t count anywhere.', 'In one CTE, total spend per customer and category. In another, rank the categories per customer with ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY spend DESC, category).', 'Join the per-customer totals, the rank-1 category and customers (for the name).'],
@@ -320,7 +320,7 @@ const TRACKS = {
       { s: '"Our search box must be safe from attackers."', o: ['Prepared statements with ? placeholders', 'Gluing the text into SQL', 'Hiding the search box', 'Using UPPER()'], a: 0, e: 'The typed text is sent as a value, never as code.' }
     ],
     task: {
-      id: 'sqleng-t1', from: 'Victoria Popa', role: 'Operations Director, Hristalic Corporation', init: 'VP', time: 'Wed 08:40',
+      id: 'sqleng-t1', level: 'Mid', from: 'Victoria Popa', role: 'Operations Director, Hristalic Corporation', init: 'VP', time: 'Wed 08:40',
       title: 'Morning row-count check',
       brief: `Before the nightly jobs are changed, engineering wants a simple health check to run every morning: <b>one row per table</b> (customers, employees, order_items, orders, products) with the <b>table name</b> and its <b>number of rows</b>, sorted by table name A to Z. If a number suddenly drops, we will know a job deleted too much.`,
       hints: ['One SELECT per table: SELECT \'orders\' AS table_name, COUNT(*) AS row_count FROM orders.', 'Stack the five results with UNION ALL.', 'One ORDER BY at the very end sorts the whole stacked result.'],
@@ -655,7 +655,7 @@ const TRACKS = {
       expect: 1640
     },
     moreTasks: [
-      { id: 'excel-t2', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Wed 09:40', level: 'Mid',
+      { id: 'excel-t2', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Wed 09:40',
         title: 'Average delivered order in Chisinau',
         brief: `For the Chisinau store review I need the <b>average value of a Delivered order in Chisinau</b> in October. Returned and cancelled orders must not pull the average down. One formula please, two decimals is fine.`,
         hints: ['An average with two conditions: city and status.', 'AVERAGEIFS(average_range, criteria_range1, criteria1, criteria_range2, criteria2)', 'City is in column C, status in F, amounts in E.'],
@@ -1364,7 +1364,7 @@ Debug.Print d.Count</pre>
         fields: [{ id: 'avail', label: 'Stock availability (%)', a: 89.333, tol: 0.01 }, { id: 'lost', label: 'Lost revenue (€)', a: 3140, tol: 0.5 }],
         okMsg: 'Correct! Open the model solution to see which two products to fix first.',
         badHint: 'Count product-days (5 × 30), and multiply units × days out × price for each product.' },
-      { id: 'bizecon-t3', from: 'Mihai Grosu', role: 'CEO, Hristalic Corporation', init: 'MG', time: 'Fri 17:20',
+      { id: 'bizecon-t3', level: 'Mid', from: 'Mihai Grosu', role: 'CEO, Hristalic Corporation', init: 'MG', time: 'Fri 17:20',
         title: 'Should we open a store in Ungheni?',
         brief: `We're thinking about a ninth store, in Ungheni. Opening it costs <b>€60,000</b>. We expect <b>€25,000 revenue per month</b> at our usual <b>32% gross margin</b>, and rent plus staff would cost <b>€5,000 per month</b>. Give me the <b>monthly profit</b> of the store and the <b>payback period in months</b>.`,
         table: () => dataTable(['Item', 'Value'], [['Opening cost (one-off)', '€60,000'], ['Expected revenue per month', '€25,000'], ['Gross margin', '32%'], ['Rent and staff per month', '€5,000']]),
@@ -1471,7 +1471,7 @@ Debug.Print d.Count</pre>
       { s: '"Refresh the dashboard only after the data has loaded and passed the tests."', o: ['Orchestrator DAG with dependencies', 'Two separate cron jobs at random times', 'A manual email', 'A bigger server'], a: 0, e: 'Dependencies guarantee the order.' }
     ],
     task: {
-      id: 'dataeng-t1', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Mon 08:50',
+      id: 'dataeng-t1', level: 'Mid', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Mon 08:50',
       title: 'Clean the November extract before it loads',
       brief: `The first November extract from the shop API is below. Before we load it, apply our rules: <b>remove exact duplicate rows</b> (keep one copy), <b>reject rows with a missing or negative amount</b>, and <b>reject rows whose customer_id is not in customers</b> (we have C01 to C08). Keep all statuses. Tell me how many duplicate rows you removed, how many rows you rejected, and how many rows will load.`,
       table: () => dataTable(['order_id','order_date','customer_id','amount','status'], [
@@ -2015,8 +2015,10 @@ const ID_ALIASES = {
   'economics-t1': 'bizecon-t1'
 };
 const newId = id => ID_ALIASES[id] || id;
-/* Task complexity = job level: Junior, Mid, Senior (2026-12-18). Old task levels map here. */
-const newLevel = lv => ({ Basic: 'Junior', Harder: 'Mid', Advanced: 'Mid', Expert: 'Senior' })[lv] || lv;
+/* Task complexity (2026-12-19): Junior, Mid, or Challenge (the hardest Mid tasks, extra XP). No Senior on the platform.
+   Old task levels map here. */
+const newLevel = lv => ({ Basic: 'Junior', Harder: 'Mid', Advanced: 'Mid', Expert: 'Challenge', Senior: 'Challenge' })[lv] || lv;
+const levelName = lv => lv === 'Challenge' ? 'Mid · Challenge' : (lv || 'Junior');
 
 /* ---------------- Loading subject content when it is needed ----------------
    Each subject's long lesson texts live in content/<subject>.js. A page that needs them
@@ -2036,7 +2038,7 @@ function loadTracks(ks) {
   return Promise.all([...new Set(ks)].filter(k => TRACKS[k] && !CONTENT_DONE.has(k)).map(k => CONTENT_LOADING[k] || (CONTENT_LOADING[k] = new Promise((ok, fail) => {
     const s = document.createElement('script');
     const bad = () => { delete CONTENT_LOADING[k]; s.remove(); fail(new Error('Could not load ' + k)); };
-    s.src = 'content/' + k + '.js?v=33';  // raise together with the ?v= numbers in index.html
+    s.src = 'content/' + k + '.js?v=35';  // raise together with the ?v= numbers in index.html
     s.onload = () => CONTENT_DONE.has(k) ? ok() : bad();
     s.onerror = bad;
     document.head.appendChild(s);

@@ -29,7 +29,7 @@ An ID never changes once learners use it: progress, the learner progress table a
 Two separate scales:
 
 - **Lesson level** (how far into a subject): **Basic**, **Advanced**, **Expert**, plus **Bonus** for extra lessons that do not count in progress. Every subject shows all four; a level with no lessons shows "0 · none yet". One level test per level (no Bonus test, plan B.16).
-- **Task complexity = job level**: **Junior**, **Mid**, **Senior**. It is not the lesson level: a Mid task can use only Basic lessons.
+- **Task complexity**: **Junior**, **Mid** or **Mid · Challenge** (stored as `Challenge`: the hardest Mid tasks, extra XP). No Senior on the platform (Hristina 2026-12-19). It is not the lesson level: a Mid task can use only Basic lessons.
 
 ## Status
 
@@ -127,7 +127,7 @@ Tasks belong to Jobs, not to a subject: a task practises a job and can use sever
 | --- | --- | --- |
 | ID | `id` | yes |
 | Job roles | listed in the role's `tasks` | yes |
-| Complexity | `level` | Junior (default), Mid or Senior |
+| Complexity | `level` | Junior (default), Mid or Challenge (shown as "Mid · Challenge") |
 | Title | `title` | yes |
 | Manager | `manager`, `manager_role` | yes |
 | Brief | `data.brief` | yes |
@@ -162,4 +162,9 @@ Task links (`task_roles`, `task_lessons`) are written only for tasks already sav
 
 ## Workplace tasks (plan B.19, B.20, `js/jobs.js`)
 
-"Start task" on a role task sends the task as a mail to the work laptop and opens it. Laptop tasks (`LT_TASKS`) use their own mail, chat and QC. Every other task arrives as a mail with the full brief, the deadline (Junior 2, Mid 3, Senior 5 working days), the clue lessons, and for Junior tasks the manager's tips; "Open the work file" opens it on the subject's Practice page. When it is solved, the result mail and the manager's thanks appear. At most 5 tasks can be in progress (`JOB_MAX_OPEN`). Saved as `P.jobs[<role id>].taken[<task id>]` = { at, due, done }.
+"Start task" on a role task sends the task as a mail to the work laptop and opens it. Laptop tasks (`LT_TASKS`) use their own mail, chat and QC. Every other task arrives as a mail with the full brief, the deadline (Junior 2, Mid 3, Mid · Challenge 5 working days), the clue lessons, and for Junior tasks the manager's tips; "Open the work file" opens it on the subject's Practice page. When it is solved, the result mail and the manager's thanks appear. At most 5 tasks can be in progress (`JOB_MAX_OPEN`). Saved as `P.jobs[<role id>].taken[<task id>]` = { at, due, done }.
+
+## Task tracking, XP and job level (plan B.20, B.21, `js/jobs.js`, `docs/task-attempts.sql`)
+
+Each role task started keeps an attempt record (`P.jobs[<role id>].taken[<task id>]`): taken and due time, active seconds (only while the task is open and the page is visible), tries, hints opened, delivery time, on time or late, XP, and feedback. A copy goes to the Supabase table `task_attempts` (one row per learner, task and repeat). After a task is solved, Ada gives automatic feedback (tries, time, hints, deadline) and the learner rates clarity and difficulty (1 to 5) with an optional comment.
+XP: Junior 100, Mid 250, Mid · Challenge 400; a repeat of a recurring task (`recurring: true` or `task_type = 'recurring'`) gives half. Job levels, five steps, no Senior: Junior · New (start), Junior · Experienced (500 XP), Mid · Starter (1,500 XP + 2 Mid tasks done), Mid · Experienced (4,000 XP + 8 Mid tasks), Mid · Progressive (8,000 XP + 15 Mid tasks); Mid and Challenge tasks both count. The learner is asked "Would you like to grow?" and can say Not now. Levels never go down: after 30 days without a finished task a Mid level shows "Needs a refresh" until the next task is done.
