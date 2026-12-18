@@ -1501,9 +1501,78 @@ function plannedBlock(title, text, inner) {
   <div class="card stack" style="max-width:560px"><h3 style="margin:0">${title}</h3><p class="small muted" style="margin:0">${text}</p></div>
   <div inert>${inner}</div></div>`;
 }
-function plannedFullProfile() {
-  return plannedBlock('Full profile', 'Later you will be able to add your name as in your ID (for certificates), your work status and the job you want.',
-    accountForm(null, false).replace(/<p class="small muted" style="margin:0">Your account uses your Claude sign-in[^]*?<\/p>/, '').replace('>Create my account<', '>Save my profile<'));
+/* Full profile on the live site (Supabase): who the learner is, their work and their goal.
+   Saved in progress.profile.details. Used on sign-up and in "Edit my details". */
+const PD_STATUS = ['Student', 'Employed', 'Looking for a job', 'On a pause', 'Prefer not to say'];
+const PD_EXP = ['No work experience yet', 'Under 1 year', '1 to 3 years', '3 to 5 years', 'More than 5 years'];
+const PD_EDU = ['High school', 'Studying at university', "Bachelor's degree", "Master's degree or higher", 'Courses or self-taught'];
+const PD_GOAL = ['Find my first job', 'Switch to a new career', 'Grow to the next level (for example junior to mid)', 'Learn skills for my current job', 'Just exploring'];
+const PD_HEARD = ['A friend or colleague', 'LinkedIn', 'Instagram or TikTok', 'Facebook', 'A course or university', 'Google search', 'Other'];
+const PD_REQ = ['first_name', 'last_name', 'status', 'experience', 'goal'];
+const pdComplete = d => !!d && PD_REQ.every(k => d[k]);
+function pdSelect(id, opts, val, first) {
+  return `<select id="${id}"><option value="">${first || 'Choose…'}</option>${opts.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+}
+function profileFields(d) {
+  d = d || {}; const v = k => esc(d[k] || ''), req = '<span class="req" aria-hidden="true">*</span>', opt = '<span class="small muted">optional</span>';
+  const want = d.wanted_job || '', inList = ROLES.some(r => r.name === want);
+  return `<h3 class="pd-h">About you</h3>
+  <div class="row pd-2"><label for="pd-first"><b>First name</b>${req}<input id="pd-first" maxlength="60" autocomplete="given-name" value="${v('first_name')}"></label>
+  <label for="pd-last"><b>Last name</b>${req}<input id="pd-last" maxlength="60" autocomplete="family-name" value="${v('last_name')}"></label></div>
+  <p class="small muted" style="margin:-4px 0 0">Write your name as in your ID document: it is used on certificates. Only you and the Hristalic team see it.</p>
+  <label for="pd-birth"><b>Date of birth</b> ${opt}<input id="pd-birth" type="date" min="1920-01-01" max="${today()}" value="${v('birth_date')}"></label>
+  <div class="row pd-2"><label for="pd-country"><b>Country</b> ${opt}<input id="pd-country" maxlength="60" autocomplete="country-name" value="${v('country')}"></label>
+  <label for="pd-city"><b>City</b> ${opt}<input id="pd-city" maxlength="60" autocomplete="address-level2" value="${v('city')}"></label></div>
+  <h3 class="pd-h">Your work</h3>
+  <label for="pd-status"><b>Work status</b>${req}${pdSelect('pd-status', PD_STATUS, d.status)}</label>
+  <div class="row pd-2" id="pd-cur" ${d.status === 'Employed' ? '' : 'hidden'}><label for="pd-title"><b>Current job title</b> ${opt}<input id="pd-title" maxlength="80" autocomplete="organization-title" value="${v('job_title')}"></label>
+  <label for="pd-industry"><b>Industry</b> ${opt}<input id="pd-industry" maxlength="60" placeholder="for example banking, retail, IT" value="${v('industry')}"></label></div>
+  <label for="pd-want"><b>The job you want</b> ${opt}<select id="pd-want"><option value="">Not sure yet</option>${ROLES.map(r => `<option ${r.name === want ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}<option value="__other" ${want && !inList ? 'selected' : ''}>Other: type it</option></select></label>
+  <label for="pd-want-o" id="pd-want-w" ${want && !inList ? '' : 'hidden'}><b>Type the job you want</b><input id="pd-want-o" maxlength="80" value="${want && !inList ? esc(want) : ''}"></label>
+  <label for="pd-exp"><b>Work experience in your field</b>${req}${pdSelect('pd-exp', PD_EXP, d.experience)}</label>
+  <label for="pd-edu"><b>Education</b> ${opt}${pdSelect('pd-edu', PD_EDU, d.education)}</label>
+  <label for="pd-linkedin"><b>LinkedIn profile link</b> ${opt}<input id="pd-linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/…" value="${v('linkedin')}"></label>
+  <h3 class="pd-h">Your goal</h3>
+  <label for="pd-goal"><b>What do you want from Hristalic?</b>${req}${pdSelect('pd-goal', PD_GOAL, d.goal)}</label>
+  <label for="pd-heard"><b>How did you hear about us?</b> ${opt}${pdSelect('pd-heard', PD_HEARD, d.heard)}</label>`;
+}
+/* Reads the profile fields of a form. Returns { details, errs: [[selector, message]] }. */
+function readProfileFields() {
+  const g = (id, n) => ($(id) ? $(id).value.trim().slice(0, n || 80) : '');
+  const status = g('#pd-status'), ws = g('#pd-want');
+  const d = { first_name: g('#pd-first', 60), last_name: g('#pd-last', 60), birth_date: g('#pd-birth', 10), country: g('#pd-country', 60), city: g('#pd-city', 60),
+    status, job_title: status === 'Employed' ? g('#pd-title') : '', industry: status === 'Employed' ? g('#pd-industry', 60) : '',
+    wanted_job: ws === '__other' ? g('#pd-want-o') : ws, experience: g('#pd-exp'), education: g('#pd-edu'), linkedin: g('#pd-linkedin', 200),
+    goal: g('#pd-goal'), heard: g('#pd-heard'), updated: new Date().toISOString() };
+  const errs = [['#pd-first', !d.first_name && 'Type your first name.'], ['#pd-last', !d.last_name && 'Type your last name.'],
+    ['#pd-birth', d.birth_date && (d.birth_date < '1920-01-01' || d.birth_date > today()) && 'Check the date, or leave it empty.'],
+    ['#pd-status', !d.status && 'Choose your work status (or "Prefer not to say").'],
+    ['#pd-want-o', ws === '__other' && !d.wanted_job && 'Type the job you want, or choose "Not sure yet".'],
+    ['#pd-exp', !d.experience && 'Choose your work experience.'],
+    ['#pd-linkedin', d.linkedin && !/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/\S*$/i.test(d.linkedin) && 'Paste a LinkedIn link, for example https://www.linkedin.com/in/your-name, or leave it empty.'],
+    ['#pd-goal', !d.goal && 'Choose what you want from Hristalic.']].filter(x => x[1]);
+  for (const k of Object.keys(d)) if (d[k] === '') delete d[k];
+  return { details: d, errs };
+}
+/* Marks fields with errors in red, under each field. */
+function markFieldErrors(form, errs) {
+  form.querySelectorAll('.ferr').forEach(x => x.remove()); form.querySelectorAll('.bad-field').forEach(x => x.classList.remove('bad-field'));
+  for (const [id, m] of errs) { const el = form.querySelector(id); if (!el) continue; el.classList.add('bad-field'); const sp = document.createElement('span'); sp.className = 'ferr'; sp.textContent = m; el.insertAdjacentElement('afterend', sp); }
+  if (errs.length) { const f = form.querySelector(errs[0][0]); if (f) f.focus(); }
+}
+document.addEventListener('change', e => {
+  if (e.target.id === 'pd-status') $('#pd-cur').hidden = e.target.value !== 'Employed';
+  if (e.target.id === 'pd-want') $('#pd-want-w').hidden = e.target.value !== '__other';
+});
+function sbEditView() {
+  const d = ACC.profile.details;
+  return `<div class="stack"><h1>${pdComplete(d) ? 'My details' : 'Complete your profile'}</h1><p class="lede">${pdComplete(d) ? 'Change your details and press Save.' : 'Tell us a bit about you and your work, so Hristalic can suggest the right practice. Your progress is kept.'}</p></div>
+<form class="card stack pf" style="max-width:560px" data-form="sb-profile" novalidate>
+  ${profileFields(d)}
+  <p class="small muted" style="margin:0"><span class="req">*</span> Required. Fields marked optional can be left empty.</p>
+  <div class="row"><button class="btn" type="submit">Save my details</button><button type="button" class="btn ghost" data-act="edit-cancel">Cancel</button></div>
+  <div id="sb-out" aria-live="polite"></div>
+</form>`;
 }
 /* Password box with an eye button that shows or hides what was typed. */
 const EYE_ON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1548,15 +1617,17 @@ function sbAuthView() {
   return `<div class="stack"><h1>Create your account</h1><p class="lede">With an account you open every lesson, take quizzes and tests, solve practice tasks and your progress is saved online.</p>
   <p class="small muted" style="margin:0">Already have an account? <button class="link-btn" data-act="show-login">Log in</button></p></div>${down}
 <form class="card stack pf" style="max-width:560px" data-form="sb-signup" novalidate>
+  <h3 class="pd-h">Login details</h3>
   <label for="su-email"><b>Email</b><span class="req" aria-hidden="true">*</span> <span class="small muted">to log in and to reset your password if you forget it. Never shown to others.</span><input id="su-email" name="email" type="email" autocomplete="email" maxlength="120" required autofocus></label>
   <label for="su-user"><b>Username</b><span class="req" aria-hidden="true">*</span> <span class="small muted">3 to 20 letters, digits, dots, dashes or underscores, no spaces. Others may see it later (for example in competitions), so don't use your full name.</span><input id="su-user" name="username" autocomplete="nickname" maxlength="20" autocapitalize="off" spellcheck="false" required></label>
   <label for="su-pass"><b>Password</b><span class="req" aria-hidden="true">*</span> <span class="small muted">${PW_HINT}</span>${pwInput('id="su-pass" name="password" autocomplete="new-password" maxlength="72" required')}</label>
   <label for="su-pass2"><b>Repeat the password</b><span class="req" aria-hidden="true">*</span>${pwInput('id="su-pass2" autocomplete="new-password" maxlength="72" required')}</label>
-  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-ok" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I agree that Hristalic keeps my email, username and progress to run my account, as described in the <a href="#privacy" target="_blank" rel="noopener">privacy policy</a>. I accept the <a href="#terms" target="_blank" rel="noopener">terms of use</a>. I can download my data or delete my account at any time under My progress.</span></label>
+  ${profileFields(null)}
+  <p class="small muted" style="margin:0"><span class="req">*</span> Required. Fields marked optional can be left empty. You can change everything later under My progress.</p>
+  <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="su-ok" style="margin-top:4px"><span class="small"><span class="req" aria-hidden="true">*</span> I agree that Hristalic keeps my email, username, profile details and progress to run my account, as described in the <a href="#privacy" target="_blank" rel="noopener">privacy policy</a>. I accept the <a href="#terms" target="_blank" rel="noopener">terms of use</a>. I can download my data or delete my account at any time under My progress.</span></label>
   <div class="row"><button class="btn" type="submit" ${down ? 'disabled' : ''}>Create my account</button></div>
   <div id="sb-out" aria-live="polite"></div>
-</form>
-${plannedFullProfile()}`;
+</form>`;
 }
 async function sbSubmit(form) {
   const out = form.querySelector('#sb-out'), btn = form.querySelector('button[type=submit]'), kind = form.dataset.form;
@@ -1580,6 +1651,16 @@ async function sbSubmit(form) {
     try { await sbSetPassword(pass); SB.notice = 'ok:Your new password is saved.'; ACC.authMode = ''; route(); window.scrollTo(0, 0); } catch (e) { fail(e); }
     return;
   }
+  if (kind === 'sb-profile') {
+    const { details, errs } = readProfileFields();
+    markFieldErrors(form, errs);
+    if (errs.length) return err(`Please fix the ${errs.length === 1 ? 'field' : errs.length + ' fields'} marked in red.`);
+    const old = ACC.profile.details || {};
+    details.consent = old.consent || new Date().toISOString();
+    busy('Saving…');
+    try { await sbSaveDetails(details); ACC.editing = false; SB.notice = 'ok:Your details are saved.'; route(); window.scrollTo(0, 0); } catch (e) { fail(e); }
+    return;
+  }
   const user = form.username.value.trim(), pass = form.password.value;
   if (kind === 'sb-signup') {
     const email = form.email.value.trim();
@@ -1587,10 +1668,14 @@ async function sbSubmit(form) {
     if (!USERNAME_RE.test(user)) return err('Username: 3 to 20 letters, digits, dots, dashes or underscores, no spaces.');
     if (!pwOk(pass)) return err('Password: ' + PW_HINT + '.');
     if (pass !== $('#su-pass2').value) return err('The two passwords are not the same.');
+    const { details, errs } = readProfileFields();
+    markFieldErrors(form, errs);
+    if (errs.length) return err(`Please fix the ${errs.length === 1 ? 'field' : errs.length + ' fields'} marked in red.`);
     if (!$('#su-ok').checked) return err('Tick the box to agree, so we can keep your progress.');
+    details.consent = new Date().toISOString();
     busy('Creating your account…');
     try {
-      const r = await sbSignUp(email, user, pass);
+      const r = await sbSignUp(email, user, pass, details);
       if (r === 'confirm') { form.outerHTML = `<div class="card stack" style="max-width:560px"><h3 style="margin:0">📬 Check your email</h3><p style="margin:0">We sent a confirmation link to <b>${esc(email)}</b>. Click it to finish creating your account, then log in. Check the spam folder too.</p></div>`; return; }
       route(); window.scrollTo(0, 0);
     } catch (e) { fail(e); }
@@ -1617,6 +1702,7 @@ function viewProgress() {
   if (!ACC.ready) return `<div class="stack"><h1>My progress</h1><p class="lede">Checking your account…</p></div>`;
   if (sbOn() && SB.recovery) return sbSetPasswordView();
   if (sbOn() && !SB.user) return sbAuthView();
+  if (sbOn() && ACC.editing) return sbEditView();
   const where = sbOn() ? 'Your progress is saved to your account and follows you to other devices.' : ACC.mode === 'cloud' ? 'Your profile uses your Claude sign-in, so there is no separate password. Your progress is saved to your account and follows you to other devices.' : 'This profile is saved in this browser only. Progress on other devices will not appear here.';
   if (!ACC.profile && !ACC.creating) return `<div class="stack"><h1>Log in</h1><p class="lede">Log in to open every lesson, take quizzes and tests, solve practice tasks and keep your progress.</p></div>
 <div class="card stack pf" style="max-width:560px">
@@ -1643,14 +1729,18 @@ function viewProgress() {
   <div class="row"><a class="btn ghost" href="#${k}-theory">Open ${t.name}</a><button class="btn ghost" data-act="toggle-mine" data-k="${k}">Remove</button></div>
 </div>`; };
   const keys = (P.mine || []).filter(k => TRACKS[k]), total = keys.reduce((a, k) => a + trackStats(k).stars, 0);
-  const role = ACC.profile.job ? ` · ${ACC.profile.status === 'Employed' ? 'working as' : 'aiming for'} <b>${esc(ACC.profile.job)}</b>` : '';
+  const dd = sbOn() ? ACC.profile.details || {} : null;
+  const role = dd ? (dd.status === 'Employed' && dd.job_title ? ` · working as <b>${esc(dd.job_title)}</b>${dd.wanted_job ? `, aiming for <b>${esc(dd.wanted_job)}</b>` : ''}` : dd.wanted_job ? ` · aiming for <b>${esc(dd.wanted_job)}</b>` : '')
+    : ACC.profile.job ? ` · ${ACC.profile.status === 'Employed' ? 'working as' : 'aiming for'} <b>${esc(ACC.profile.job)}</b>` : '';
+  const hiName = dd && dd.first_name ? dd.first_name : ACC.profile.name;
+  const completeBox = dd && !pdComplete(ACC.profile.details) ? `<div class="card stack" style="max-width:560px"><h3 style="margin:0">Complete your profile</h3><p class="small muted" style="margin:0">Add your name, work status, experience and goal. It takes a minute and helps Hristalic suggest the right practice for you.</p><div class="row"><button class="btn" data-act="edit-profile">Complete my profile</button></div></div>` : '';
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h1>My progress</h1><button class="btn ghost" data-act="sign-out">Log out</button></div>
-  <p class="lede">Hi <b>${esc(ACC.profile.name)}</b>${role}. ${keys.length ? `You have ${total} of ${keys.length * 9} stars in your ${keys.length} subject${keys.length > 1 ? 's' : ''}.` : ''}</p>
+  <p class="lede">Hi <b>${esc(hiName)}</b>${role}. ${keys.length ? `You have ${total} of ${keys.length * 9} stars in your ${keys.length} subject${keys.length > 1 ? 's' : ''}.` : ''}</p>
   ${ACC.err ? `<div class="msg bad">${esc(ACC.err)}</div>` : ''}${sbOn() ? sbNotice() : ''}</div>
-${sbOn() ? sbAccountBox() : ''}
+${completeBox}${sbOn() ? sbAccountBox() : ''}
 ${keys.length ? `<div class="grid3">${keys.map(block).join('')}</div>` : `<div class="card stack"><h3>You haven't collected any subjects yet</h3><p class="muted">Open <a href="#foundations">Foundations</a> or <a href="#tools">Tools</a> and press <b>+ Add to my subjects</b> on the ones you study. Only those appear here.</p></div>`}
 <p class="small muted">Add more from <a href="#foundations">Foundations</a>, <a href="#economics">Economics</a> or <a href="#tools">Tools</a>. ${where}</p>
-<div class="row">${sbOn() ? '<span class="planned-inline" title="Planned: coming soon"><button class="btn ghost" disabled tabindex="-1">Edit my details</button> <span class="small muted">🚧 planned</span></span>' : '<button class="btn ghost" data-act="edit-profile">Edit my details</button>'}<button class="btn ghost" data-act="reset-ask">Reset my progress</button><span id="reset-box"></span>${sbOn() ? '<button class="btn ghost" data-act="dl-mydata">Download my data</button><span id="mydata-out"></span>' : ''}<button class="btn ghost" data-act="delete-profile-ask">${sbOn() ? 'Delete my account' : 'Delete my profile'}</button><span id="del-box"></span></div>
+<div class="row"><button class="btn ghost" data-act="edit-profile">Edit my details</button><button class="btn ghost" data-act="reset-ask">Reset my progress</button><span id="reset-box"></span>${sbOn() ? '<button class="btn ghost" data-act="dl-mydata">Download my data</button><span id="mydata-out"></span>' : ''}<button class="btn ghost" data-act="delete-profile-ask">${sbOn() ? 'Delete my account' : 'Delete my profile'}</button><span id="del-box"></span></div>
 `;
 }
 
@@ -1911,7 +2001,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'dl-mydata' && sbOn()) {
-    const data = JSON.stringify({ exported: new Date().toISOString(), username: ACC.profile.username, email: ACC.profile.email || null, account_created: SB.user && SB.user.created_at, progress: P }, null, 2);
+    const data = JSON.stringify({ exported: new Date().toISOString(), username: ACC.profile.username, email: ACC.profile.email || null, profile: ACC.profile.details || null, account_created: SB.user && SB.user.created_at, progress: P }, null, 2);
     offerDownload(`hristalic-${ACC.profile.username}-data.json`, data, $('#mydata-out')); return;
   }
   if (act === 'delete-profile-ask' && sbOn()) { $('#del-box').innerHTML = '<span class="small">Delete your account and all your saved progress? This cannot be undone. </span><button class="btn" data-act="delete-profile">Yes, delete</button>'; return; }
