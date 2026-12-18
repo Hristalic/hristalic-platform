@@ -687,12 +687,11 @@ function viewCat(c, role) {
   if (c === 'jobs') {
     const taskCard = (k, i, r) => { const t = TRACKS[k], tk = t.tasks[i], ok = P.tasks[tk.id], lock = r && !ok ? taskLock(r, k) : ''; return `
 <div class="card ${lock ? 'locked' : ''}">
-  <div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="track-tag ${t.tag}">Uses ${t.name}</span><span class="pill">${tk.level || 'Junior'}</span></span>${ok ? '<span class="pill ok">Solved</span>' : lock ? '<span class="pill">🔒 Locked</span>' : '<span class="pill">Open</span>'}</div>
+  <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px;align-items:flex-start"><span class="track-tag ${t.tag}" style="min-width:0">Uses ${t.name}</span><span class="row" style="gap:6px;flex-wrap:nowrap;flex-shrink:0">${ok ? '<span class="pill ok">Solved</span>' : ''}<span class="pill">${tk.level || 'Junior'}</span></span></div>
   <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role}</div></div></div>
   <h3>${tk.title}</h3>
-  <p class="muted small">${tk.brief.replace(/<[^>]+>/g, '').slice(0, 120)}…</p>
-  ${helpLinks(tk.id, 'Clues: lessons that help')}
-  <div class="row" style="margin-top:auto">${lock ? `<span class="small muted">${esc(lock)}</span>` : `<button class="btn" data-act="open-task" data-k="${k}" data-i="${i}">${ok ? 'Review task' : 'Start task'}</button>`}</div>
+  <p class="muted small">${shortBrief(tk.brief)}</p>
+  <div class="row" style="margin-top:auto">${lock ? `<span class="small muted">🔒 ${esc(lock)}</span>` : `<button class="btn" data-act="open-task" data-k="${k}" data-i="${i}">${ok ? 'Review task' : 'Start task'}</button>`}</div>
 </div>`; };
     const jobCard = k => TRACKS[k].tasks.map((_, i) => taskCard(k, i)).join('');
     if (role != null && ROLES[role] && !roleLive(ROLES[role]) && !isAdmin()) return `<div class="stack"><a class="link-btn" href="#jobs" style="align-self:flex-start;text-decoration:none">← Job simulator</a><h1>${ROLES[role].name}</h1>${sectionSoon('This job is coming soon', 'Start with the Data analyst job. More jobs follow.')}</div>`;
@@ -727,6 +726,8 @@ ${x.soon.length ? `<section class="stack"><span class="eyebrow">Coming later</sp
 }
 
 const strip = h => String(h || '').replace(/<[^>]+>/g, ' ');
+/* Task card text: the first sentence of the brief, at most about 90 characters. */
+const shortBrief = h => { const t = strip(h).replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim(), m = t.match(/^.{20,}?[.!?](\s|$)/), f = m ? m[0].trim() : t; return esc(f.length > 90 ? f.slice(0, 88).replace(/\s\S*$/, '') + '…' : f); };
 function searchIndex(c) {
   const out = [];
   if (c === 'jobs') {
