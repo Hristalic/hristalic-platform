@@ -55,6 +55,8 @@ async function initAccount() {
   } catch (e) { ACC.mode = 'local'; }
   if (ACC.mode === 'local' && !(window.claude && typeof window.claude.use === 'function')) {
     try { await sbInit(); } catch (e) { SB.down = true; }
+    /* Tasks from the task database (live rows win over the built-in copy). Never blocks the page for long. */
+    if (SB.client) { try { await withTimeout(SB.user ? tdbCheckAdmin().then(() => ACC.admin ? 0 : tdbFetch()) : tdbFetch(), 5000); } catch (e) {} }
   }
   ACC.ready = true;
   if (ACC.mode === 'cloud' && ACC.profile && Object.keys(P.quiz || {}).length) pushResults();
@@ -124,6 +126,7 @@ async function sbAfterLogin(user) {
   P = mergeP(data ? data.progress : null, P);
   try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
   await sbPush();
+  if (ACC.ready) tdbCheckAdmin().then(() => { navAcc(); if ((location.hash || '').slice(1) === 'admin') route(); }, () => {});
 }
 async function sbPush() {
   if (!sbOn() || !SB.user) return;
@@ -192,7 +195,7 @@ async function sbSetPassword(password) {
 async function sbLogOut() {
   clearTimeout(sbTimer); try { await sbPush(); } catch (e) {}
   try { await SB.client.auth.signOut(); } catch (e) {}
-  SB.user = null; ACC.profile = null; ACC.signedIn = false; ACC.id = null; ACC.err = ''; ACC.editing = false;
+  SB.user = null; ACC.profile = null; ACC.signedIn = false; ACC.id = null; ACC.err = ''; ACC.editing = false; ACC.admin = false; TDB.rows = null; TDB.view = 'list'; TDB.draft = null;
   P = emptyP(); try { localStorage.removeItem(KEY); } catch (e) {}
 }
 async function sbDeleteAccount() {
