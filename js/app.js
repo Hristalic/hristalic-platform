@@ -258,6 +258,7 @@ function viewHomeBack(demo) {
     </div>
   </div>
 </section>
+${homeProfileBadge()}
 <section class="stack" style="gap:10px" aria-label="What would you like to do today?">
   <h2 class="back-ask">What would you like to do today?</h2>
   <div class="back-pair">${cont}${homeWorkCard()}</div>
@@ -268,7 +269,7 @@ ${homeWorkplace(demo)}`;
 
 /* Ada's greeting on the home page: visitors are invited to log in, logged-in learners are greeted by nickname. */
 function homeGreeting() {
-  const nick = hasAccount() && ACC.profile && (ACC.profile.nickname || ACC.profile.username || ACC.profile.name);
+  const nick = hasAccount() && ACC.profile && ((ACC.profile.details && ACC.profile.details.first_name) || ACC.profile.nickname || ACC.profile.username || ACC.profile.name);
   return nick
     ? `<b>Hi, ${esc(nick)}!</b> Ready for a new quest?<span class="small muted">Thank you for helping us test Hristalic.</span>`
     : `<b>Hi, adventurer!</b> New here? Log in or create a free account to enter Hristalic.<a class="small" href="#progress">Log in or sign up →</a>`;
@@ -1512,6 +1513,33 @@ const PD_HEARD = ['A friend or colleague', 'LinkedIn', 'Instagram or TikTok', 'F
 const PD_LEVEL = ['None yet', 'Basic', 'Comfortable', 'Advanced'];
 const PD_TIME = ['Under 2 hours', '2 to 5 hours', 'More than 5 hours'];
 const PD_REQ = ['first_name', 'last_name', 'status', 'experience', 'goal'];
+/* How much of the profile is filled in, in %. Job title and industry count only for people who are employed.
+   The news opt-in is a choice, not a detail, so it does not count. */
+function pdPercent(d) {
+  d = d || {};
+  const keys = ['first_name', 'last_name', 'birth_date', 'country', 'city', 'status', 'wanted_job', 'experience', 'education', 'linkedin', 'goal', 'heard', 'sql_level', 'excel_level', 'weekly_time'];
+  if (d.status === 'Employed') keys.push('job_title', 'industry');
+  return Math.round(keys.filter(k => d[k]).length / keys.length * 100);
+}
+/* Home page badge "Complete your profile". Closing it hides it until the next login: the close is saved
+   together with this login's time, and logging out clears it. */
+const PBADGE_KEY = 'hristalic-profile-badge-closed';
+const pbadgeId = () => SB.user ? SB.user.id + '|' + (SB.user.last_sign_in_at || '') : '';
+function homeProfileBadge() {
+  if (!sbOn() || !SB.user || !ACC.profile) return '';
+  const pct = pdPercent(ACC.profile.details);
+  if (pct >= 100) return '';
+  try { if (localStorage.getItem(PBADGE_KEY) === pbadgeId()) return ''; } catch (e) {}
+  return `<div class="card profile-badge" role="region" aria-label="Complete your profile">
+    <button type="button" class="pb-close" data-act="pbadge-close" aria-label="Close" title="Close until my next login">×</button>
+    <div class="pb-row">
+      <div class="pb-ring" style="--p:${pct}" role="img" aria-label="Profile ${pct}% complete"><span>${pct}%</span></div>
+      <div class="pb-text"><b>Complete your profile · ${pct}% done</b>
+        <span class="small muted">Tell us about your work, goal and skills, so Hristalic can suggest the right practice for you.</span></div>
+      <button type="button" class="btn" data-act="pbadge-open">Complete my profile →</button>
+    </div>
+  </div>`;
+}
 const pdComplete = d => !!d && PD_REQ.every(k => d[k]);
 function pdSelect(id, opts, val, first) {
   return `<select id="${id}"><option value="">${first || 'Choose…'}</option>${opts.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
@@ -1744,7 +1772,8 @@ function viewProgress() {
   const role = dd ? (dd.status === 'Employed' && dd.job_title ? ` · working as <b>${esc(dd.job_title)}</b>${dd.wanted_job ? `, aiming for <b>${esc(dd.wanted_job)}</b>` : ''}` : dd.wanted_job ? ` · aiming for <b>${esc(dd.wanted_job)}</b>` : '')
     : ACC.profile.job ? ` · ${ACC.profile.status === 'Employed' ? 'working as' : 'aiming for'} <b>${esc(ACC.profile.job)}</b>` : '';
   const hiName = dd && dd.first_name ? dd.first_name : ACC.profile.name;
-  const completeBox = dd && !pdComplete(ACC.profile.details) ? `<div class="card stack" style="max-width:560px"><h3 style="margin:0">Complete your profile</h3><p class="small muted" style="margin:0">Add your name, work status, experience and goal. It takes a minute and helps Hristalic suggest the right practice for you.</p><div class="row"><button class="btn" data-act="edit-profile">Complete my profile</button></div></div>` : '';
+  const pdp = dd ? pdPercent(dd) : 100;
+  const completeBox = dd && pdp < 100 ? `<div class="card stack" style="max-width:560px"><h3 style="margin:0">Complete your profile · ${pdp}% done</h3><div class="back-bar" role="img" aria-label="Profile ${pdp}% complete"><i style="width:${pdp}%"></i></div><p class="small muted" style="margin:0">Add the missing details. It takes a minute and helps Hristalic suggest the right practice for you.</p><div class="row"><button class="btn" data-act="edit-profile">Complete my profile</button></div></div>` : '';
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h1>My progress</h1><button class="btn ghost" data-act="sign-out">Log out</button></div>
   <p class="lede">Hi <b>${esc(hiName)}</b>${role}. ${keys.length ? `You have ${total} of ${keys.length * 9} stars in your ${keys.length} subject${keys.length > 1 ? 's' : ''}.` : ''}</p>
   ${ACC.err ? `<div class="msg bad">${esc(ACC.err)}</div>` : ''}${sbOn() ? sbNotice() : ''}</div>
@@ -1975,6 +2004,8 @@ document.addEventListener('click', async e => {
     if (prof) { ACC.profile = prof; ACC.signedIn = true; lsSet(OUT_KEY, null); pushResults(); route(); return; }
     ACC.creating = true; ACC.noAccount = true; route(); return window.scrollTo(0, 0);
   }
+  if (act === 'pbadge-close') { try { localStorage.setItem(PBADGE_KEY, pbadgeId()); } catch (e) {} const el = document.querySelector('.profile-badge'); if (el) el.remove(); return; }
+  if (act === 'pbadge-open') { ACC.editing = true; if ((location.hash || '').slice(1) === 'progress') route(); else location.hash = '#progress'; return window.scrollTo(0, 0); }
   if (act === 'edit-profile') { ACC.editing = true; route(); return window.scrollTo(0, 0); }
   if (act === 'edit-cancel') { ACC.editing = false; route(); return; }
   if (act === 'save-profile') {
