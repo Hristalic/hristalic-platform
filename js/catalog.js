@@ -3,6 +3,7 @@
 /* ---------------- Content ---------------- */
 const TRACKS = {
   sql: {
+    status: 'live',
     setup: viewSetupSql,
     datasets: viewDatasets,
     sqlEngine: true,
@@ -211,7 +212,7 @@ const TRACKS = {
       okMsg: 'Correct! This is exactly what Ana needs. Compare your query with the model solution below.'
     },
     moreTasks: [
-      { id: 'sql-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Tue 10:02', level: 'Harder',
+      { id: 'sql-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Tue 10:02', level: 'Mid',
         title: 'Customer summary for the CRM team',
         brief: `The CRM team wants to send personal offers. For <b>every customer with at least one Delivered order</b>, give me: <b>name</b>, <b>number of delivered orders</b>, <b>total delivered spend</b> and their <b>favourite category</b> (the category where they spent the most on delivered orders; if two are tied, take the one first in the alphabet). Sort by spend, highest first.`,
         hints: ['Start with delivered orders only. Returned and cancelled orders don\'t count anywhere.', 'In one CTE, total spend per customer and category. In another, rank the categories per customer with ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY spend DESC, category).', 'Join the per-customer totals, the rank-1 category and customers (for the name).'],
@@ -219,7 +220,7 @@ const TRACKS = {
         ordered: true,
         starter: `-- Tip: build it step by step with WITH … AS ( … )\nSELECT *\nFROM orders\nWHERE status = 'Delivered';`,
         okMsg: 'Correct! Diana can hand this straight to the CRM team. Compare your query with the model solution below.' },
-      { id: 'sql-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Thu 15:47', level: 'Harder',
+      { id: 'sql-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Thu 15:47', level: 'Mid',
         title: 'Electronics range review',
         brief: `For the range review I need <b>every Electronics product in our catalogue</b>, including the ones that never sold, with: <b>units sold</b> in Delivered orders, <b>units returned</b> (orders with status Returned) and <b>revenue</b> from delivered units. Show 0, not empty, where there is nothing. Sort by revenue, highest first, then by product name A to Z.`,
         hints: ['Start from products (so unsold products stay in), then LEFT JOIN order_items and orders.', 'SUM(CASE WHEN o.status = \'Delivered\' THEN oi.qty ELSE 0 END) counts delivered units. Do the same for Returned.', 'Wrap the sums in COALESCE(…, 0): products with no order lines give NULL otherwise.'],
@@ -242,50 +243,50 @@ const TRACKS = {
       ['Bonus', 'Security: SQL injection in its main forms, and prepared statements that stop it.']
     ],
     lessons: [
-      { id: 'sql-catalog', tier: 'Basic', title: 'The system catalog: everything the database knows about itself', sum: 'Read information_schema and the SHOW commands to see schemas, tables, columns, keys, indexes, views, procedures, sizes and rights.' },
-      { id: 'sql-create', tier: 'Basic', title: 'CREATE TABLE: make a new table', sum: 'Give a new table a name, columns and a data type for each column.',
+      { id: 'sqleng-catalog', tier: 'Basic', title: 'The system catalog: everything the database knows about itself', sum: 'Read information_schema and the SHOW commands to see schemas, tables, columns, keys, indexes, views, procedures, sizes and rights.' },
+      { id: 'sqleng-create', tier: 'Basic', title: 'CREATE TABLE: make a new table', sum: 'Give a new table a name, columns and a data type for each column.',
         before: { k: 'sql', i: 2, why: 'Every column needs a data type; the types are explained in SQL for analysis.' } },
-      { id: 'sql-insert', tier: 'Basic', title: 'INSERT: add rows', sum: 'Put new rows into a table with INSERT INTO … VALUES.' },
-      { id: 'sql-update', tier: 'Basic', title: 'UPDATE: change rows safely', sum: 'Change values with UPDATE … SET … WHERE, and check before you keep it.',
+      { id: 'sqleng-insert', tier: 'Basic', title: 'INSERT: add rows', sum: 'Put new rows into a table with INSERT INTO … VALUES.' },
+      { id: 'sqleng-update', tier: 'Basic', title: 'UPDATE: change rows safely', sum: 'Change values with UPDATE … SET … WHERE, and check before you keep it.',
         before: { k: 'sql', i: 12, why: 'UPDATE and DELETE pick their rows with WHERE, and you check them first with SELECT.' } },
-      { id: 'sql-delete', tier: 'Basic', title: 'DELETE: remove rows safely', sum: 'Remove rows with DELETE … WHERE, and know when not to delete at all.',
+      { id: 'sqleng-delete', tier: 'Basic', title: 'DELETE: remove rows safely', sum: 'Remove rows with DELETE … WHERE, and know when not to delete at all.',
         before: { k: 'sql', i: 12, why: 'UPDATE and DELETE pick their rows with WHERE, and you check them first with SELECT.' } },
-      { id: 'sql-alter', tier: 'Basic', title: 'ALTER TABLE: change a table without losing its data', sum: 'Add, rename, change or remove columns and rename tables, and when changing is better than rebuilding.' },
-      { id: 'sql-truncate', tier: 'Basic', title: 'TRUNCATE: empty a whole table, and how it differs from DELETE', sum: 'Remove all rows at once, fast, and know what you give up compared with DELETE.' },
-      { id: 'sql-droptable', tier: 'Basic', title: 'DROP TABLE: delete a whole table, with care', sum: 'What DROP TABLE removes, why it is dangerous, why administrators usually do not allow it, and how to practise it safely on your own server.' },
-      { id: 'sql-drop', tier: 'Basic', title: 'IF EXISTS: drop and create safely in scripts', sum: 'Make scripts safe to run twice with IF EXISTS and IF NOT EXISTS, and drop views, indexes, procedures and other objects.' },
-      { id: 'sql-castdeep', tier: 'Advanced', title: 'Data types and conversions in depth', sum: 'CAST and CONVERT, hidden conversions that change results, and fixing the type of a column for good.',
+      { id: 'sqleng-alter', tier: 'Basic', title: 'ALTER TABLE: change a table without losing its data', sum: 'Add, rename, change or remove columns and rename tables, and when changing is better than rebuilding.' },
+      { id: 'sqleng-truncate', tier: 'Basic', title: 'TRUNCATE: empty a whole table, and how it differs from DELETE', sum: 'Remove all rows at once, fast, and know what you give up compared with DELETE.' },
+      { id: 'sqleng-droptable', tier: 'Basic', title: 'DROP TABLE: delete a whole table, with care', sum: 'What DROP TABLE removes, why it is dangerous, why administrators usually do not allow it, and how to practise it safely on your own server.' },
+      { id: 'sqleng-drop', tier: 'Basic', title: 'IF EXISTS: drop and create safely in scripts', sum: 'Make scripts safe to run twice with IF EXISTS and IF NOT EXISTS, and drop views, indexes, procedures and other objects.' },
+      { id: 'sqleng-castdeep', tier: 'Advanced', title: 'Data types and conversions in depth', sum: 'CAST and CONVERT, hidden conversions that change results, and fixing the type of a column for good.',
         before: { k: 'sql', i: 37, why: 'The everyday CAST (text to number, text to date, decimals) is in SQL for analysis. This lesson adds what engineers need on top.' } },
-      { id: 'sql-insertsel', tier: 'Advanced', title: 'INSERT … SELECT and SELECT INTO: fill a table from a query', sum: 'Copy the result of a query into a table instead of typing values: report tables, snapshots and archives.' },
-      { id: 'sql-upsert', tier: 'Advanced', title: 'UPSERT: insert a row, or update it if it already exists', sum: 'Load data again and again without creating duplicates: ON DUPLICATE KEY UPDATE, ON CONFLICT and MERGE.' },
-      { id: 'sql-deletepart', tier: 'Advanced', title: 'Deleting only some rows: by rules, other tables and duplicates', sum: 'Precise deletes: several conditions, rows chosen through another table, extra copies only, and big deletes in batches.' },
-      { id: 'sql-trans', tier: 'Advanced', title: 'Transactions: COMMIT, ROLLBACK and locks', sum: 'Make several changes succeed together or not at all, undo a mistake before it is saved, and understand why other people sometimes have to wait.' },
-      { id: 'sql-backup', tier: 'Advanced', title: 'Backups in SQL: BACKUP DATABASE, mysqldump and quick table copies', sum: 'How a whole database is backed up and restored, and how you copy one table before you change it.',
+      { id: 'sqleng-insertsel', tier: 'Advanced', title: 'INSERT … SELECT and SELECT INTO: fill a table from a query', sum: 'Copy the result of a query into a table instead of typing values: report tables, snapshots and archives.' },
+      { id: 'sqleng-upsert', tier: 'Advanced', title: 'UPSERT: insert a row, or update it if it already exists', sum: 'Load data again and again without creating duplicates: ON DUPLICATE KEY UPDATE, ON CONFLICT and MERGE.' },
+      { id: 'sqleng-deletepart', tier: 'Advanced', title: 'Deleting only some rows: by rules, other tables and duplicates', sum: 'Precise deletes: several conditions, rows chosen through another table, extra copies only, and big deletes in batches.' },
+      { id: 'sqleng-trans', tier: 'Advanced', title: 'Transactions: COMMIT, ROLLBACK and locks', sum: 'Make several changes succeed together or not at all, undo a mistake before it is saved, and understand why other people sometimes have to wait.' },
+      { id: 'sqleng-backup', tier: 'Advanced', title: 'Backups in SQL: BACKUP DATABASE, mysqldump and quick table copies', sum: 'How a whole database is backed up and restored, and how you copy one table before you change it.',
         before: { k: 'datathink', i: 28, why: 'What a backup is, the kinds of backups and why they must be tested are explained once in Data thinking. This lesson shows only how it is done in SQL.' } },
-      { id: 'sql-index', tier: 'Advanced', title: 'Indexes: faster filters', sum: 'How an index helps WHERE find rows fast, and what it costs.' },
-      { id: 'sql-explain', tier: 'Advanced', title: 'Reading a query plan with EXPLAIN', sum: 'Ask the database how it will run your query, spot full scans, and rewrite filters so indexes can be used.' },
-      { id: 'sql-constraints', tier: 'Expert', title: 'Constraints: rules a table enforces by itself', sum: 'What a constraint is, why it is better to refuse bad data at the door than to clean it later, and the types you will meet.' },
-      { id: 'sql-cons-keys', tier: 'Expert', title: 'Keys, NULL, auto-numbering and index types', sum: 'NOT NULL, PRIMARY KEY, UNIQUE and AUTO_INCREMENT, and the kinds of indexes that sit behind them.' },
-      { id: 'sql-cons-check', tier: 'Expert', title: 'CHECK, DEFAULT and FOREIGN KEY: rules for values', sum: 'Limit what values are allowed, fill in missing ones, and make sure a row points to something that exists.' },
-      { id: 'sql-alterview', tier: 'Expert', title: 'Changing a view: ALTER VIEW, CREATE OR REPLACE, or DROP and CREATE', sum: 'Three ways to change a saved query, and why replacing in place is usually better than dropping it first.' },
-      { id: 'sql-set', tier: 'Expert', title: 'SET: one word, three jobs', sum: 'SET gives new values in UPDATE, stores values in variables, and changes settings of your connection.' },
-      { id: 'sql-proc', tier: 'Expert', title: 'Procedures: steps, variables and decisions', sum: 'What goes inside a procedure: a block of SQL steps, inputs, variables and IF checks.' },
-      { id: 'sql-sproc', tier: 'Expert', title: 'Stored procedures: save, run and manage them', sum: 'Store a procedure in the database, call it, find it, change it and control who may run it.' },
-      { id: 'sql-alterproc', tier: 'Expert', title: 'Changing a procedure: replace it or alter it', sum: 'How a stored procedure\'s code is changed in MySQL, and how to do it without breaking the jobs that call it.' },
-      { id: 'sql-execcall', tier: 'Expert', title: 'CALL: running procedures and SQL text', sum: 'Run a procedure with inputs and get values back, run SQL built as text, and control who may run what.' },
-      { id: 'sql-func', tier: 'Expert', title: 'User functions: CREATE FUNCTION, and how it differs from a procedure', sum: 'Write your own function that returns one value and use it inside any query, like ROUND or UPPER.' },
-      { id: 'sql-jobs', tier: 'Expert', title: 'Jobs: schedule and run SQL automatically', sum: 'Create a job that runs a procedure on a schedule, then check that it really ran.' },
-      { id: 'sql-grant', tier: 'Expert', title: 'Users and permissions: CREATE USER, GRANT and REVOKE', sum: 'Give each person exactly the access they need, using roles, and take it away when they no longer need it.',
+      { id: 'sqleng-index', tier: 'Advanced', title: 'Indexes: faster filters', sum: 'How an index helps WHERE find rows fast, and what it costs.' },
+      { id: 'sqleng-explain', tier: 'Advanced', title: 'Reading a query plan with EXPLAIN', sum: 'Ask the database how it will run your query, spot full scans, and rewrite filters so indexes can be used.' },
+      { id: 'sqleng-constraints', tier: 'Expert', title: 'Constraints: rules a table enforces by itself', sum: 'What a constraint is, why it is better to refuse bad data at the door than to clean it later, and the types you will meet.' },
+      { id: 'sqleng-cons-keys', tier: 'Expert', title: 'Keys, NULL, auto-numbering and index types', sum: 'NOT NULL, PRIMARY KEY, UNIQUE and AUTO_INCREMENT, and the kinds of indexes that sit behind them.' },
+      { id: 'sqleng-cons-check', tier: 'Expert', title: 'CHECK, DEFAULT and FOREIGN KEY: rules for values', sum: 'Limit what values are allowed, fill in missing ones, and make sure a row points to something that exists.' },
+      { id: 'sqleng-alterview', tier: 'Expert', title: 'Changing a view: ALTER VIEW, CREATE OR REPLACE, or DROP and CREATE', sum: 'Three ways to change a saved query, and why replacing in place is usually better than dropping it first.' },
+      { id: 'sqleng-set', tier: 'Expert', title: 'SET: one word, three jobs', sum: 'SET gives new values in UPDATE, stores values in variables, and changes settings of your connection.' },
+      { id: 'sqleng-proc', tier: 'Expert', title: 'Procedures: steps, variables and decisions', sum: 'What goes inside a procedure: a block of SQL steps, inputs, variables and IF checks.' },
+      { id: 'sqleng-sproc', tier: 'Expert', title: 'Stored procedures: save, run and manage them', sum: 'Store a procedure in the database, call it, find it, change it and control who may run it.' },
+      { id: 'sqleng-alterproc', tier: 'Expert', title: 'Changing a procedure: replace it or alter it', sum: 'How a stored procedure\'s code is changed in MySQL, and how to do it without breaking the jobs that call it.' },
+      { id: 'sqleng-execcall', tier: 'Expert', title: 'CALL: running procedures and SQL text', sum: 'Run a procedure with inputs and get values back, run SQL built as text, and control who may run what.' },
+      { id: 'sqleng-func', tier: 'Expert', title: 'User functions: CREATE FUNCTION, and how it differs from a procedure', sum: 'Write your own function that returns one value and use it inside any query, like ROUND or UPPER.' },
+      { id: 'sqleng-jobs', tier: 'Expert', title: 'Jobs: schedule and run SQL automatically', sum: 'Create a job that runs a procedure on a schedule, then check that it really ran.' },
+      { id: 'sqleng-grant', tier: 'Expert', title: 'Users and permissions: CREATE USER, GRANT and REVOKE', sum: 'Give each person exactly the access they need, using roles, and take it away when they no longer need it.',
         before: { k: 'datathink', i: 30, why: 'Why companies separate view-only, change and administrator access is explained once in Data thinking. This lesson shows the SQL that sets it up.' } },
-      { id: 'sql-inject', tier: 'Bonus', kind: 'Security', title: 'SQL injection: when typed text becomes code', sum: 'How a website or app can be tricked into running SQL that an attacker typed, what it can do, and how it is prevented.',
+      { id: 'sqleng-inject', tier: 'Bonus', kind: 'Security', title: 'SQL injection: when typed text becomes code', sum: 'How a website or app can be tricked into running SQL that an attacker typed, what it can do, and how it is prevented.',
         before: { k: 'privacy', i: 3, why: 'The kinds of attacks on company data, from outside and inside, and how to recognise them are explained in Data security and privacy. This lesson looks closely at one of them: SQL injection.' } },
-      { id: 'sql-inj-1eq1', tier: 'Bonus', kind: 'Security', title: 'Injection based on 1=1: one row becomes all rows', sum: 'How typing OR 1=1 turns a query for one row into a query for every row.' },
-      { id: 'sql-inj-or', tier: 'Bonus', kind: 'Security', title: 'Injection based on OR ""="": logging in without a password', sum: 'How a login form that glues the name and password into SQL can be opened by typing " or ""=" in both boxes.' },
-      { id: 'sql-inj-batch', tier: 'Bonus', kind: 'Security', title: 'Injection from batched statements: ; DROP TABLE', sum: 'How a semicolon lets an attacker add a whole new statement, such as DROP TABLE, after the real query.' },
-      { id: 'sql-prepared', tier: 'Bonus', kind: 'Security', title: 'Prepared statements in SQL: PREPARE, EXECUTE, DEALLOCATE', sum: 'Write a prepared statement directly in MySQL, see the attack text fail, and know where they are used in practice.',
+      { id: 'sqleng-inj-1eq1', tier: 'Bonus', kind: 'Security', title: 'Injection based on 1=1: one row becomes all rows', sum: 'How typing OR 1=1 turns a query for one row into a query for every row.' },
+      { id: 'sqleng-inj-or', tier: 'Bonus', kind: 'Security', title: 'Injection based on OR ""="": logging in without a password', sum: 'How a login form that glues the name and password into SQL can be opened by typing " or ""=" in both boxes.' },
+      { id: 'sqleng-inj-batch', tier: 'Bonus', kind: 'Security', title: 'Injection from batched statements: ; DROP TABLE', sum: 'How a semicolon lets an attacker add a whole new statement, such as DROP TABLE, after the real query.' },
+      { id: 'sqleng-prepared', tier: 'Bonus', kind: 'Security', title: 'Prepared statements in SQL: PREPARE, EXECUTE, DEALLOCATE', sum: 'Write a prepared statement directly in MySQL, see the attack text fail, and know where they are used in practice.',
         before: { k: 'privacy', i: 4, why: 'How prepared statements stop injection, with their advantages and limits, is explained once in Data security and privacy. This lesson shows the SQL itself.' } },
-      { id: 'sql-trigger', tier: 'Bonus', kind: 'Extra function', title: 'Triggers: SQL that runs by itself when rows change', sum: 'Run a small piece of SQL automatically before or after every INSERT, UPDATE or DELETE: audit logs, timestamps and checks.' },
-      { id: 'sql-json', tier: 'Bonus', kind: 'Extra function', title: 'JSON in SQL: read and build nested data', sum: 'Store flexible attributes in a JSON column, pull values out of it, and turn rows into JSON for an app or API.' }
+      { id: 'sqleng-trigger', tier: 'Bonus', kind: 'Extra function', title: 'Triggers: SQL that runs by itself when rows change', sum: 'Run a small piece of SQL automatically before or after every INSERT, UPDATE or DELETE: audit logs, timestamps and checks.' },
+      { id: 'sqleng-json', tier: 'Bonus', kind: 'Extra function', title: 'JSON in SQL: read and build nested data', sum: 'Store flexible attributes in a JSON column, pull values out of it, and turn rows into JSON for an app or API.' }
     ],
     levels: [
       { name: 'Changing tables and data', qs: [
@@ -334,12 +335,12 @@ const TRACKS = {
     name: 'Git', color: 'var(--git)', tag: 't-git', num: true, logicQ: 'Which Git step fits?',
     intro: 'Version control for SQL, Python and notebooks: save every change with a message, work on branches, review each other\'s code and go back when something breaks. Usually met in the first weeks of a real job.',
     lessons: [
-      { id: 'git-1', title: 'What Git is: repository, commit and history', sum: 'Why teams keep code in Git instead of files called final_v2, and the three ideas everything else builds on.',
+      { id: 'git-1', tier: 'Basic', title: 'What Git is: repository, commit and history', sum: 'Why teams keep code in Git instead of files called final_v2, and the three ideas everything else builds on.',
         before: { k: 'datathink', i: 33, why: 'Why teams use version control, good comments and code review is explained once in Data thinking. This subject goes into the Git commands and daily practice.' } },
-      { id: 'git-2', title: 'Daily work: pull, commit, push', sum: 'The everyday loop: get the latest version, make small commits with good messages, and share them.' },
-      { id: 'git-3', title: 'Branches and pull requests: work without breaking main', sum: 'Make changes on your own branch, ask for a review with a pull request, and merge when it is approved.' },
-      { id: 'git-4', title: 'Merge conflicts and undoing changes', sum: 'What a conflict is and how to fix one, and the safe ways to go back: restore, revert and reset.' },
-      { id: 'git-5', title: 'Git for analysts in practice: project layout, SQL and notebooks', sum: 'How an analytics repo is organised, what to commit, and how Git fits with dbt, scheduled jobs and notebooks.' }
+      { id: 'git-2', tier: 'Basic', title: 'Daily work: pull, commit, push', sum: 'The everyday loop: get the latest version, make small commits with good messages, and share them.' },
+      { id: 'git-3', tier: 'Advanced', title: 'Branches and pull requests: work without breaking main', sum: 'Make changes on your own branch, ask for a review with a pull request, and merge when it is approved.' },
+      { id: 'git-4', tier: 'Advanced', title: 'Merge conflicts and undoing changes', sum: 'What a conflict is and how to fix one, and the safe ways to go back: restore, revert and reset.' },
+      { id: 'git-5', tier: 'Advanced', title: 'Git for analysts in practice: project layout, SQL and notebooks', sum: 'How an analytics repo is organised, what to commit, and how Git fits with dbt, scheduled jobs and notebooks.' }
     ],
     levels: [
       { name: 'Commits and history', qs: [
@@ -388,11 +389,11 @@ const TRACKS = {
     name: 'GA4', color: 'var(--ga4)', tag: 't-ga4', num: true, logicQ: 'Which GA4 concept fits?',
     intro: 'Google Analytics 4: how websites and apps measure what visitors do, from events and sessions to conversions, traffic sources and funnels. The main source of web data for marketing and product analysts.',
     lessons: [
-      { id: 'ga4-1', title: 'What GA4 is: properties, data streams and events', sum: 'How GA4 collects data from a website or app, and why everything in it is an event.' },
-      { id: 'ga4-2', title: 'Events in detail: automatic, recommended, custom and key events', sum: 'Which events GA4 collects by itself, which you should add, and how a purchase becomes a key event (conversion).' },
-      { id: 'ga4-3', title: 'Users, sessions and engagement', sum: 'How GA4 counts users and sessions, what an engaged session is, and why bounce rate changed meaning.' },
-      { id: 'ga4-4', title: 'Traffic sources, UTM tags and attribution', sum: 'Where visitors come from, how campaign links are tagged, and which channel gets the credit for a sale.' },
-      { id: 'ga4-5', title: 'Reports, explorations, consent and the BigQuery export', sum: 'Standard reports vs explorations like funnels, how consent changes the numbers, and when to go to BigQuery.' }
+      { id: 'ga4-1', tier: 'Basic', title: 'What GA4 is: properties, data streams and events', sum: 'How GA4 collects data from a website or app, and why everything in it is an event.' },
+      { id: 'ga4-2', tier: 'Basic', title: 'Events in detail: automatic, recommended, custom and key events', sum: 'Which events GA4 collects by itself, which you should add, and how a purchase becomes a key event (conversion).' },
+      { id: 'ga4-3', tier: 'Basic', title: 'Users, sessions and engagement', sum: 'How GA4 counts users and sessions, what an engaged session is, and why bounce rate changed meaning.' },
+      { id: 'ga4-4', tier: 'Advanced', title: 'Traffic sources, UTM tags and attribution', sum: 'Where visitors come from, how campaign links are tagged, and which channel gets the credit for a sale.' },
+      { id: 'ga4-5', tier: 'Advanced', title: 'Reports, explorations, consent and the BigQuery export', sum: 'Standard reports vs explorations like funnels, how consent changes the numbers, and when to go to BigQuery.' }
     ],
     levels: [
       { name: 'Events and data', qs: [
@@ -441,12 +442,12 @@ const TRACKS = {
     name: 'BigQuery', color: 'var(--bq)', tag: 't-bq', num: true, logicQ: 'Which BigQuery practice fits?',
     intro: 'Google\'s cloud data warehouse: SQL on billions of rows without managing a server. Learn how it is organised, how it is billed, how to keep queries cheap and fast, its SQL extras, and how to query the GA4 export. <b>Learn first:</b> <a href="#sql-theory">SQL for analysis</a>, Basic level.',
     lessons: [
-      { id: 'bq-1', title: 'What BigQuery is: projects, datasets and tables', sum: 'A serverless, column-based warehouse: how it is organised and how it differs from MySQL.',
+      { id: 'bigquery-1', tier: 'Basic', title: 'What BigQuery is: projects, datasets and tables', sum: 'A serverless, column-based warehouse: how it is organised and how it differs from MySQL.',
         before: { k: 'datathink', i: 20, why: 'What a data warehouse is, compared with an operational database and a data lake, is explained once in Data thinking. This subject shows one warehouse in practice.' } },
-      { id: 'bq-2', title: 'Cost: how BigQuery bills queries, and how to keep them cheap', sum: 'On-demand pricing per data scanned, the free tier, dry runs and the habits that cut a bill by 90%.' },
-      { id: 'bq-3', title: 'Partitioning and clustering', sum: 'Split a big table by date so queries read only the days they need, and sort it inside by the columns you filter most.' },
-      { id: 'bq-4', title: 'BigQuery SQL extras: QUALIFY, SAFE_DIVIDE, dates, arrays and structs', sum: 'The Google SQL features you will use most, and the small differences from MySQL.' },
-      { id: 'bq-5', title: 'Querying the GA4 export in BigQuery', sum: 'The events_ tables, nested event parameters, and the queries analysts write most often on web data.' }
+      { id: 'bigquery-2', tier: 'Basic', title: 'Cost: how BigQuery bills queries, and how to keep them cheap', sum: 'On-demand pricing per data scanned, the free tier, dry runs and the habits that cut a bill by 90%.' },
+      { id: 'bigquery-3', tier: 'Advanced', title: 'Partitioning and clustering', sum: 'Split a big table by date so queries read only the days they need, and sort it inside by the columns you filter most.' },
+      { id: 'bigquery-4', tier: 'Advanced', title: 'BigQuery SQL extras: QUALIFY, SAFE_DIVIDE, dates, arrays and structs', sum: 'The Google SQL features you will use most, and the small differences from MySQL.' },
+      { id: 'bigquery-5', tier: 'Advanced', title: 'Querying the GA4 export in BigQuery', sum: 'The events_ tables, nested event parameters, and the queries analysts write most often on web data.' }
     ],
     levels: [
       { name: 'Basics and cost', qs: [
@@ -479,7 +480,7 @@ const TRACKS = {
       { s: '"Page views per page for October from GA4, exact, no sampling."', o: ['Query the GA4 export: events_* with _TABLE_SUFFIX and UNNEST(event_params)', 'Standard GA4 report', 'Funnel exploration', 'Ask Google'], a: 0, e: 'Raw events in BigQuery.' }
     ],
     task: {
-      id: 'bq-t1', from: 'Mihai Grosu', role: 'CEO, Hristalic Corporation', init: 'MG', time: 'Thu 16:20',
+      id: 'bigquery-t1', from: 'Mihai Grosu', role: 'CEO, Hristalic Corporation', init: 'MG', time: 'Thu 16:20',
       title: 'Why is our BigQuery bill so high?',
       brief: `Finance flagged our BigQuery bill. The morning dashboard runs the query below <b>30 times a month</b>. The orders table is <b>3 TB</b>, partitioned by day over 1,000 days of equal size, and the query reads every column. Assume $6.25 per TiB and ignore the free tier (treat 1 TB as 1 TiB). Tell me <b>what it costs per month now</b>, and <b>what it would cost</b> if it read only the last 30 days and only 4 of the table's 20 equally sized columns.`,
       table: () => `<pre class="code">SELECT *\nFROM \`shopline.sales.orders\`\nORDER BY order_date DESC\nLIMIT 1000;</pre>`,
@@ -492,6 +493,7 @@ const TRACKS = {
   },
 
   excel: {
+    status: 'live',
     name: 'Excel', color: 'var(--excel)', tag: 't-excel',
     intro: 'Work with Excel the way analysts do every day: clean tables, formulas, lookups, pivots and reports. The practice sheet holds Hristalic Corporation\'s October data on four sheets (Orders, Products, Customers, OrderItems) and calculates real formulas, nested functions included.',
     levelsGuide: [
@@ -653,7 +655,7 @@ const TRACKS = {
       expect: 1640
     },
     moreTasks: [
-      { id: 'excel-t2', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Wed 09:40', level: 'Harder',
+      { id: 'excel-t2', from: 'Ana Rotaru', role: 'Head of Sales, Hristalic Corporation', init: 'AR', time: 'Wed 09:40', level: 'Mid',
         title: 'Average delivered order in Chisinau',
         brief: `For the Chisinau store review I need the <b>average value of a Delivered order in Chisinau</b> in October. Returned and cancelled orders must not pull the average down. One formula please, two decimals is fine.`,
         hints: ['An average with two conditions: city and status.', 'AVERAGEIFS(average_range, criteria_range1, criteria1, criteria_range2, criteria2)', 'City is in column C, status in F, amounts in E.'],
@@ -661,7 +663,7 @@ const TRACKS = {
         expect: 226.6667, tol: 0.01,
         okMsg: 'Correct! About €226.67: (420 + 150 + 110) / 3. The two Chisinau returns are left out.',
         badHint: 'Check that both conditions are there: Chisinau and Delivered. The answer is about 226.67.' },
-      { id: 'excel-t3', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Fri 17:05', level: 'Harder',
+      { id: 'excel-t3', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Fri 17:05', level: 'Mid',
         title: 'How far are we from target?',
         brief: `Management sets the October target <b>without VAT</b>. The sheet has the names <code>Target</code> (the target) and <code>VAT_rate</code> (0.2), and amounts include VAT. How far is <b>Delivered revenue without VAT</b> from the target? Use the names, not typed numbers, so the formula still works when VAT or the target change. LET is welcome.`,
         hints: ['Delivered revenue: SUMIFS on the Status column.', 'Without VAT: divide by (1 + VAT_rate).', 'Gap = Target − net revenue. LET(net, …, Target − net) keeps it readable.'],
@@ -768,7 +770,7 @@ MsgBox n & " priority orders, " & total & " EUR"</pre>
       badHint: 'Go row by row: the If needs Delivered AND an amount of 300 or more.'
     },
     moreTasks: [
-      { id: 'vba-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Thu 16:20', level: 'Harder',
+      { id: 'vba-t2', from: 'Diana Munteanu', role: 'Analytics Lead, Hristalic Corporation', init: 'DM', time: 'Thu 16:20', level: 'Mid',
         title: 'Why are cancelled rows still there?',
         brief: `Someone ran this clean-up macro on a test sheet with 8 orders (rows 2 to 9). It should keep only Delivered orders, but some others survived. Work out <b>how many data rows are left</b> after it ran, and <b>how many of them are not Delivered</b>.`,
         table: () => `<pre class="code">For i = 2 To 9
@@ -780,7 +782,7 @@ Next i</pre>
         fields: [{ id: 'left', label: 'Data rows left', a: 5, tol: 0.01 }, { id: 'bad', label: 'Of them not Delivered', a: 2, tol: 0.01 }],
         okMsg: 'Correct! Deleting forward skips the row that moves up. Looping from the bottom (Step -1) fixes it.',
         badHint: 'Simulate it: after each delete, the rows below move up one place, and i still goes up by 1.' },
-      { id: 'vba-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Fri 10:15', level: 'Harder',
+      { id: 'vba-t3', from: 'Ion Bivol', role: 'Category Manager, Hristalic Corporation', init: 'IB', time: 'Fri 10:15', level: 'Mid',
         title: 'Customer totals from the dictionary',
         brief: `I am testing a macro that builds a customer summary. It loops over the 12 October orders and adds delivered amounts to a dictionary by CustomerID. Before it writes the result, tell me <b>how many customers will be in the dictionary</b> and <b>the total for the best customer</b>.`,
         table: () => `<pre class="code">Set d = CreateObject("Scripting.Dictionary")
@@ -798,29 +800,31 @@ Debug.Print d.Count</pre>
     ]
   },
   math: {
+    status: 'live',
     name: 'Math', color: 'var(--math)', tag: 't-math', num: true,
+    levelsGuide: [['Basic', 'Averages, spread, ratios and Boolean logic: the math of everyday analyst work.'], ['Advanced', 'Probability, trend lines and correlation.'], ['Expert', 'None yet.'], ['Bonus', 'None yet.']],
     intro: 'The math analysts actually use. You do not need all of university math: start with the essentials below; the advanced part matters only if you move towards data science.',
     guide: `<div class="card stack" style="gap:8px;border-left:4px solid var(--tc)"><b>What math an analyst really needs</b>
 <p class="small" style="margin:0"><span class="pill ok">Essential</span> percentages, ratios and % change (used in every subject) · mean, median and spread · basic and conditional probability · reading a trend line, correlation vs causation · Boolean logic for filters. <b>All 5 lessons below and test levels 1–2.</b></p>
 <p class="small" style="margin:0"><span class="pill">Useful later</span> significance tests and confidence intervals for A/B tests, forecasting.</p>
 <p class="small" style="margin:0"><span class="pill">Optional / advanced</span> linear algebra, calculus, fitting models by hand, proofs: needed for data science and machine learning, not for analyst work. <b>Test level 3.</b></p></div>`,
     lessons: [
-      { id: 'math-1', tier: 'Essential', title: 'Mean, median and standard deviation', sum: 'Describe a whole column of numbers with three values.' },
-      { id: 'math-2', tier: 'Essential', title: 'Probability and conditional probability', sum: 'How likely something is, and how that changes when you know more.' },
-      { id: 'math-3', tier: 'Essential', title: 'Trend lines and correlation', sum: 'Describe how one number moves with another, and use it to predict.' },
-      { id: 'math-4', tier: 'Essential', title: 'Boolean logic and truth tables', sum: 'The math behind AND, OR, NOT and XOR in Excel and SQL.',
+      { id: 'math-1', tier: 'Basic', title: 'Mean, median and standard deviation', sum: 'Describe a whole column of numbers with three values.' },
+      { id: 'math-2', tier: 'Advanced', title: 'Probability and conditional probability', sum: 'How likely something is, and how that changes when you know more.' },
+      { id: 'math-3', tier: 'Advanced', title: 'Trend lines and correlation', sum: 'Describe how one number moves with another, and use it to predict.' },
+      { id: 'math-4', tier: 'Basic', title: 'Boolean logic and truth tables', sum: 'The math behind AND, OR, NOT and XOR in Excel and SQL.',
         before: { k: 'datathink', i: 7, why: 'This lesson is the math of combining true and false. If true, false and conditions are new to you, start with the short Data thinking lesson.' } },
-      { id: 'math-ratio', tier: 'Essential', title: 'Ratios and averages: ratio of totals vs average of ratios', sum: 'Why averaging percentages gives the wrong answer, and how a weighted average fixes it.' }
+      { id: 'math-ratio', tier: 'Basic', title: 'Ratios and averages: ratio of totals vs average of ratios', sum: 'Why averaging percentages gives the wrong answer, and how a weighted average fixes it.' }
     ],
     levels: [
-      { name: 'Descriptive statistics', tier: 'Essential', qs: [
+      { name: 'Descriptive statistics', tier: 'Basic', qs: [
         { q: 'What is the mode of 3, 5, 5, 7, 9?', o: ['5', '3', '7', '5.8'], a: 0, e: 'The mode is the most frequent value.' },
         { q: 'What is the median of 1, 3, 8, 10?', o: ['5.5', '3', '8', '5'], a: 0, e: 'Even count: average the two middle values, (3 + 8) / 2 = 5.5.' },
         { q: 'Order amounts go from €70 to €520. What is the range?', o: ['450', '520', '295', '70'], a: 0, e: 'Range = max − min = 520 − 70.' },
         { q: 'Variance is…', o: ['The standard deviation squared', 'The square root of the standard deviation', 'The mean of the values', 'The middle value'], a: 0, e: 'σ² is the variance, σ is its square root.' },
         { q: 'A few very large orders create a long tail on the right. Usually…', o: ['Mean > median', 'Mean < median', 'Mean = median', 'The median cannot be computed'], a: 0, e: 'Large values pull the mean up; the median stays in the middle.' }
       ] },
-      { name: 'Probability and inference', tier: 'Essential', qs: [
+      { name: 'Probability and inference', tier: 'Basic', qs: [
         { q: 'Independent events with P = 0.5 and P = 0.2. Probability that both happen?', o: ['0.1', '0.7', '0.3', '0.25'], a: 0, e: 'For independent events, multiply: 0.5 × 0.2.' },
         { q: 'In a normal distribution, about how much data lies within 1 standard deviation of the mean?', o: ['68%', '95%', '50%', '99.7%'], a: 0, e: 'The 68–95–99.7 rule: 1σ, 2σ, 3σ.' },
         { q: 'Expected value of one roll of a fair die?', o: ['3.5', '3', '6', '21'], a: 0, e: '(1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5.' },
@@ -857,9 +861,9 @@ Debug.Print d.Count</pre>
     name: 'Management', color: 'var(--mgmt)', tag: 't-mgmt', num: true,
     intro: 'The management you study at university, applied to analytics teams: goals and KPIs, priorities, teams and project planning.',
     lessons: [
-      { id: 'management-1', title: 'SMART goals and KPIs', sum: 'Turn a vague wish into a goal you can measure and track.' },
-      { id: 'management-2', title: 'Prioritization', sum: 'Decide what to do first when everything feels urgent.' },
-      { id: 'management-3', title: 'Project planning and the critical path', sum: 'Find out how long a project really takes and which tasks cannot slip.' }
+      { id: 'management-1', tier: 'Basic', title: 'SMART goals and KPIs', sum: 'Turn a vague wish into a goal you can measure and track.' },
+      { id: 'management-2', tier: 'Basic', title: 'Prioritization', sum: 'Decide what to do first when everything feels urgent.' },
+      { id: 'management-3', tier: 'Advanced', title: 'Project planning and the critical path', sum: 'Find out how long a project really takes and which tasks cannot slip.' }
     ],
     levels: [
       { name: 'Management basics', qs: [
@@ -913,9 +917,9 @@ Debug.Print d.Count</pre>
     name: 'Marketing', color: 'var(--mkt)', tag: 't-mkt', num: true, logicQ: 'Which marketing tool answers this?',
     intro: 'University marketing for analysts: who the customers are, how they move from first visit to purchase, and whether campaigns pay off.',
     lessons: [
-      { id: 'marketing-1', title: 'Marketing mix and segmentation', sum: 'Decide who you sell to and how.' },
-      { id: 'marketing-2', title: 'The funnel and conversion', sum: 'Follow customers from first visit to purchase and find where they drop off.' },
-      { id: 'marketing-3', title: 'Campaign metrics: CAC, ROAS and CLV', sum: 'Decide whether a campaign is worth the money.' }
+      { id: 'marketing-1', tier: 'Basic', title: 'Marketing mix and segmentation', sum: 'Decide who you sell to and how.' },
+      { id: 'marketing-2', tier: 'Basic', title: 'The funnel and conversion', sum: 'Follow customers from first visit to purchase and find where they drop off.' },
+      { id: 'marketing-3', tier: 'Advanced', title: 'Campaign metrics: CAC, ROAS and CLV', sum: 'Decide whether a campaign is worth the money.' }
     ],
     levels: [
       { name: 'Marketing basics', qs: [
@@ -959,7 +963,7 @@ Debug.Print d.Count</pre>
       badHint: 'CAC divides spend by customers; ROAS divides revenue by spend.'
     },
     moreTasks: [
-      { id: 'marketing-t2', from: 'Marcel Ungureanu', role: 'Marketing Lead, Hristalic Corporation', init: 'MU', time: 'Mon 09:30', level: 'Harder',
+      { id: 'marketing-t2', from: 'Marcel Ungureanu', role: 'Marketing Lead, Hristalic Corporation', init: 'MU', time: 'Mon 09:30', level: 'Mid',
         title: 'Black Friday campaign review',
         brief: `Black Friday is over and I have to report on our four campaigns. Our average gross margin is <b>30%</b>. Tell me the <b>overall ROAS</b> of all four together and <b>how many campaigns lost money</b> once you take the margin into account.`,
         table: () => dataTable(['Campaign', 'Spend (€)', 'Revenue (€)'], [['Email to past buyers', 200, 3000], ['Facebook ads', 1500, 4500], ['Google search', 1000, 5000], ['Influencer video', 800, 1200]]),
@@ -983,9 +987,9 @@ Debug.Print d.Count</pre>
     name: 'Finance', color: 'var(--fin)', tag: 't-fin', num: true, logicQ: 'Which finance tool answers this?',
     intro: 'University finance for analysts: reading financial statements, key ratios, and deciding whether an investment is worth it.',
     lessons: [
-      { id: 'finance-1', title: 'The three financial statements', sum: 'Read the income statement, balance sheet and cash flow statement.' },
-      { id: 'finance-2', title: 'Financial ratios', sum: 'Judge profitability, liquidity and debt with a few numbers.' },
-      { id: 'finance-3', title: 'Time value of money and NPV', sum: 'Compare money today with money in the future.' }
+      { id: 'finance-1', tier: 'Basic', title: 'The three financial statements', sum: 'Read the income statement, balance sheet and cash flow statement.' },
+      { id: 'finance-2', tier: 'Basic', title: 'Financial ratios', sum: 'Judge profitability, liquidity and debt with a few numbers.' },
+      { id: 'finance-3', tier: 'Advanced', title: 'Time value of money and NPV', sum: 'Compare money today with money in the future.' }
     ],
     levels: [
       { name: 'Financial statements', qs: [
@@ -1029,7 +1033,7 @@ Debug.Print d.Count</pre>
       badHint: 'Discount each year\'s €8,000 separately before adding, and remember NPV can be negative.'
     },
     moreTasks: [
-      { id: 'finance-t2', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Tue 11:40', level: 'Harder',
+      { id: 'finance-t2', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Tue 11:40', level: 'Mid',
         title: 'Which category really makes money?',
         brief: `Sales say Electronics is our best category because it has the highest sales. I'm not sure. From the Q3 figures below, give me the <b>gross margin of Electronics in %</b> (gross profit ÷ net revenue) and the <b>total gross profit</b> of all three categories.`,
         table: () => dataTable(['Category', 'Gross sales (€)', 'Returns (€)', 'Cost of goods kept (€)'], [['Electronics', 50000, 6000, 35000], ['Home', 20000, 1000, 12000], ['Fashion', 30000, 6000, 15000]]),
@@ -1044,9 +1048,9 @@ Debug.Print d.Count</pre>
     name: 'Accounting', color: 'var(--acc)', tag: 't-acc', num: true, logicQ: 'Which accounting concept applies?',
     intro: 'How a company records what happens to its money: double entry, accruals, inventory and depreciation, and how a month is closed.',
     lessons: [
-      { id: 'acct-1', title: 'The accounting equation and double entry', sum: 'Every transaction touches two accounts, and the books always balance.' },
-      { id: 'acct-2', title: 'Accruals: when revenue and costs count', sum: 'Record income when earned and costs when used, not when cash moves.' },
-      { id: 'acct-3', title: 'Inventory, COGS and depreciation', sum: 'Turn stock and equipment into the right cost each month.' }
+      { id: 'acct-1', tier: 'Basic', title: 'The accounting equation and double entry', sum: 'Every transaction touches two accounts, and the books always balance.' },
+      { id: 'acct-2', tier: 'Advanced', title: 'Accruals: when revenue and costs count', sum: 'Record income when earned and costs when used, not when cash moves.' },
+      { id: 'acct-3', tier: 'Advanced', title: 'Inventory, COGS and depreciation', sum: 'Turn stock and equipment into the right cost each month.' }
     ],
     levels: [
       { name: 'Equation and double entry', qs: [
@@ -1094,11 +1098,11 @@ Debug.Print d.Count</pre>
     name: 'Working in a company', color: 'var(--mgmt)', tag: 't-mgmt', num: true, logicQ: 'What should you do?',
     intro: 'For new employees: which positions exist and how to understand them, how teams work together, and how a task travels from request to delivery.',
     lessons: [
-      { id: 'workplace-1', title: 'Positions in a company: who does what', sum: 'Departments, levels and job titles, and three questions that explain any position.' },
-      { id: 'workplace-2', title: 'How teams work together', sum: 'Who does, who decides, who must be asked and who is told: how work moves between teams without getting lost.',
+      { id: 'workplace-1', tier: 'Basic', title: 'Positions in a company: who does what', sum: 'Departments, levels and job titles, and three questions that explain any position.' },
+      { id: 'workplace-2', tier: 'Basic', title: 'How teams work together', sum: 'Who does, who decides, who must be asked and who is told: how work moves between teams without getting lost.',
         before: { k: 'datathink', i: 4, why: 'Who your internal clients are (team lead, project manager, business teams) is explained in Data thinking. This lesson shows how the teams around you work together.' } },
-      { id: 'workplace-3', title: 'How a task travels: from request to delivery', sum: 'Request, clarify, plan, do, check, deliver, feedback: the path every task follows, and the tools teams use to track it.' },
-      { id: 'workplace-4', title: 'Your first weeks as a new employee', sum: 'What to learn first, how to ask good questions, and what your manager expects in the first 90 days.' }
+      { id: 'workplace-3', tier: 'Basic', title: 'How a task travels: from request to delivery', sum: 'Request, clarify, plan, do, check, deliver, feedback: the path every task follows, and the tools teams use to track it.' },
+      { id: 'workplace-4', tier: 'Basic', title: 'Your first weeks as a new employee', sum: 'What to learn first, how to ask good questions, and what your manager expects in the first 90 days.' }
     ],
     levels: [
       { name: 'Positions and departments', qs: [
@@ -1146,12 +1150,12 @@ Debug.Print d.Count</pre>
     name: 'Data security & privacy', color: 'var(--sec)', tag: 't-sec', num: true, logicQ: 'What should the analyst do?',
     intro: 'GDPR and safe data habits for analysts: what personal data is, when you may use it, people\'s rights, breaches, and how to protect data in your daily work.',
     lessons: [
-      { id: 'privacy-1', title: 'GDPR basics: personal data and lawful use', sum: 'What counts as personal data and when you may use it.' },
-      { id: 'privacy-2', title: 'People\'s rights and data breaches', sum: 'What customers can ask for, and what to do when data leaks.' },
-      { id: 'privacy-3', title: 'Protecting data in daily work', sum: 'Anonymise, pseudonymise, limit access and share safely.' },
-      { id: 'privacy-4', title: 'Attacks on company data: from outside and from inside', sum: 'The main ways data is attacked or leaked, how to recognise them, and what every employee can do to prevent them.' },
-      { id: 'privacy-5', title: 'Prepared statements: the main defence against injection', sum: 'How a prepared statement keeps typed text from ever becoming code, its advantages and limits, and one worked example.' },
-      { id: 'privacy-6', title: 'Secure habits for code and data: a checklist', sum: 'Daily habits that keep passwords, data and systems safe: secrets, access, queries, files, tools, logs and what to do when something goes wrong.' }
+      { id: 'privacy-1', tier: 'Basic', title: 'GDPR basics: personal data and lawful use', sum: 'What counts as personal data and when you may use it.' },
+      { id: 'privacy-2', tier: 'Basic', title: 'People\'s rights and data breaches', sum: 'What customers can ask for, and what to do when data leaks.' },
+      { id: 'privacy-3', tier: 'Basic', title: 'Protecting data in daily work', sum: 'Anonymise, pseudonymise, limit access and share safely.' },
+      { id: 'privacy-4', tier: 'Advanced', title: 'Attacks on company data: from outside and from inside', sum: 'The main ways data is attacked or leaked, how to recognise them, and what every employee can do to prevent them.' },
+      { id: 'privacy-5', tier: 'Advanced', title: 'Prepared statements: the main defence against injection', sum: 'How a prepared statement keeps typed text from ever becoming code, its advantages and limits, and one worked example.' },
+      { id: 'privacy-6', tier: 'Advanced', title: 'Secure habits for code and data: a checklist', sum: 'Daily habits that keep passwords, data and systems safe: secrets, access, queries, files, tools, logs and what to do when something goes wrong.' }
     ],
     levels: [
       { name: 'Personal data and GDPR', qs: [
@@ -1199,9 +1203,9 @@ Debug.Print d.Count</pre>
     name: 'Microeconomics', color: 'var(--econ)', tag: 't-econ', num: true, logicQ: 'Which concept answers this?',
     intro: 'How customers and firms make choices: demand and price, costs, competition and what it all means for prices at Hristalic Corporation.',
     lessons: [
-      { id: 'economics-1', title: 'Supply, demand and price elasticity', sum: 'Predict what happens to sales when the price changes.' },
-      { id: 'micro-2', title: 'Costs, marginal thinking and market structures', sum: 'Decide output and price by looking at the next unit, and know your competition.' },
-      { id: 'micro-3', title: 'Consumer choice and surplus', sum: 'Understand why people buy, and how much value they get.' }
+      { id: 'micro-1', tier: 'Basic', title: 'Supply, demand and price elasticity', sum: 'Predict what happens to sales when the price changes.' },
+      { id: 'micro-2', tier: 'Advanced', title: 'Costs, marginal thinking and market structures', sum: 'Decide output and price by looking at the next unit, and know your competition.' },
+      { id: 'micro-3', tier: 'Advanced', title: 'Consumer choice and surplus', sum: 'Understand why people buy, and how much value they get.' }
     ],
     levels: [
       { name: 'Core concepts', qs: [
@@ -1249,9 +1253,9 @@ Debug.Print d.Count</pre>
     name: 'Macroeconomics', color: 'var(--econ)', tag: 't-econ', num: true, logicQ: 'Which concept answers this?',
     intro: 'The whole economy and how it hits a business: GDP and growth, inflation, interest and exchange rates, and government policy.',
     lessons: [
-      { id: 'macro-1', title: 'GDP, growth and the business cycle', sum: 'Measure the size of an economy and where it is heading.' },
-      { id: 'economics-3', title: 'Inflation, nominal and real growth', sum: 'Tell real growth from growth that only comes from higher prices.' },
-      { id: 'macro-3', title: 'Interest rates, exchange rates and policy', sum: 'See how central banks, governments and currencies change your costs and sales.' }
+      { id: 'macro-1', tier: 'Basic', title: 'GDP, growth and the business cycle', sum: 'Measure the size of an economy and where it is heading.' },
+      { id: 'macro-2', tier: 'Basic', title: 'Inflation, nominal and real growth', sum: 'Tell real growth from growth that only comes from higher prices.' },
+      { id: 'macro-3', tier: 'Advanced', title: 'Interest rates, exchange rates and policy', sum: 'See how central banks, governments and currencies change your costs and sales.' }
     ],
     levels: [
       { name: 'Core concepts', qs: [
@@ -1299,9 +1303,9 @@ Debug.Print d.Count</pre>
     name: 'Business economics', color: 'var(--econ)', tag: 't-econ', num: true, logicQ: 'Which concept answers this?',
     intro: 'Economics inside a company: costs, margins and break-even, pricing, and whether each order really makes money.',
     lessons: [
-      { id: 'economics-2', title: 'Costs, margins and break-even', sum: 'Find out when a product starts to make money.' },
-      { id: 'bizecon-2', title: 'Pricing: markup, margin and discounts', sum: 'Set prices and know what a discount really costs.' },
-      { id: 'bizecon-3', title: 'Unit economics', sum: 'Check whether each order and each customer makes money.' }
+      { id: 'bizecon-1', tier: 'Basic', title: 'Costs, margins and break-even', sum: 'Find out when a product starts to make money.' },
+      { id: 'bizecon-2', tier: 'Basic', title: 'Pricing: markup, margin and discounts', sum: 'Set prices and know what a discount really costs.' },
+      { id: 'bizecon-3', tier: 'Advanced', title: 'Unit economics', sum: 'Check whether each order and each customer makes money.' }
     ],
     levels: [
       { name: 'Core concepts', qs: [
@@ -1334,7 +1338,7 @@ Debug.Print d.Count</pre>
       { s: '"Do small orders actually make us money after delivery?"', o: ['Unit economics: contribution per order', 'Market share', 'GDP per capita', 'Consumer surplus'], a: 0, e: 'Subtract per-order costs from the gross profit.' }
     ],
     task: {
-      id: 'economics-t1', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Fri 10:30',
+      id: 'bizecon-t1', from: 'Cristina Lupu', role: 'Finance Manager, Hristalic Corporation', init: 'CL', time: 'Fri 10:30',
       title: 'Will the headphones campaign pay off?',
       brief: `Marketing wants a one-month campaign for our new wireless headphones. Before I approve the budget, tell me <b>how many headphones we must sell to break even</b> and <b>what our contribution margin is in %</b>. The numbers are below.`,
       table: () => `<div class="tbl-wrap"><table class="data"><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody>
@@ -1351,7 +1355,7 @@ Debug.Print d.Count</pre>
       badHint: 'Split the costs into per-unit (variable) and one-off (fixed) first.'
     },
     moreTasks: [
-      { id: 'bizecon-t2', from: 'Victoria Popa', role: 'Operations Director, Hristalic Corporation', init: 'VP', time: 'Mon 10:15', level: 'Harder',
+      { id: 'bizecon-t2', from: 'Victoria Popa', role: 'Operations Director, Hristalic Corporation', init: 'VP', time: 'Mon 10:15', level: 'Mid',
         title: 'Are we losing sales to empty shelves?',
         brief: `Customers complain that items are often out of stock. For five key products over the last <b>30 days</b>, give me our <b>stock availability in %</b> (in-stock product-days ÷ all product-days) and an estimate of the <b>revenue we lost</b> on the days we had nothing to sell.`,
         table: () => dataTable(['Product', 'Units sold per day (when in stock)', 'Days out of stock', 'Price (€)'], [['Wireless headphones', 4, 6, 50], ['Electric kettle', 3, 0, 40], ['Phone case', 10, 3, 8], ['24" monitor', 2, 5, 150], ['Desk lamp', 5, 2, 20]]),
@@ -1375,11 +1379,11 @@ Debug.Print d.Count</pre>
     name: 'Python Basics', color: 'var(--py)', tag: 't-py', num: true, logicQ: 'Which Python building block fits?',
     intro: 'Start from zero: variables, lists and dictionaries, conditions, loops and functions. Everything you need before Python for Data.',
     lessons: [
-      { id: 'pybasics-1', title: 'Variables, types and operators', sum: 'Store values, do arithmetic and print the result.' },
-      { id: 'pybasics-2', title: 'Lists, dictionaries and conditions', sum: 'Keep many values together and make decisions with if.',
+      { id: 'pybasics-1', tier: 'Basic', title: 'Variables, types and operators', sum: 'Store values, do arithmetic and print the result.' },
+      { id: 'pybasics-2', tier: 'Basic', title: 'Lists, dictionaries and conditions', sum: 'Keep many values together and make decisions with if.',
         before: { k: 'datathink', i: 7, why: 'if runs code only when a condition is true. What conditions, true and false are is explained in Data thinking (about 10 minutes).' } },
-      { id: 'pybasics-3', title: 'Loops and functions', sum: 'Repeat work for every item and package logic you reuse.' },
-      { id: 'pybasics-4', title: 'Python style: PEP 8', sum: 'How Python code is usually written and named, and the tools that check it.',
+      { id: 'pybasics-3', tier: 'Basic', title: 'Loops and functions', sum: 'Repeat work for every item and package logic you reuse.' },
+      { id: 'pybasics-4', tier: 'Basic', title: 'Python style: PEP 8', sum: 'How Python code is usually written and named, and the tools that check it.',
         before: { k: 'datathink', i: 32, why: 'Why code standards matter and the naming styles are explained once in Data thinking. This lesson adds only the Python rules.' } }
     ],
     levels: [
@@ -1428,12 +1432,12 @@ Debug.Print d.Count</pre>
     name: 'Data Engineering', color: 'var(--de)', tag: 't-de', num: true, logicQ: 'Which data engineering practice fits?',
     intro: 'How data gets from apps and files into clean, reliable tables: storage (warehouse, lake, lakehouse), pipelines (ETL and ELT), data modelling, data quality and scheduling.',
     lessons: [
-      { id: 'dataeng-0', title: 'Warehouse and data lake: technical additions', sum: 'How data is loaded, stored and paid for in a warehouse and a lake.',
+      { id: 'dataeng-0', tier: 'Basic', title: 'Warehouse and data lake: technical additions', sum: 'How data is loaded, stored and paid for in a warehouse and a lake.',
         before: { k: 'datathink', i: 20, why: 'This lesson adds technical depth to the Data thinking lesson on the operational database, warehouse and data lake. Read that one first (about 10 minutes); the basics are not repeated here.' } },
-      { id: 'dataeng-1', title: 'Pipelines: ETL and ELT', sum: 'Move data from sources into a warehouse, step by step.' },
-      { id: 'dataeng-2', title: 'Data modelling: star schema and grain', sum: 'Design tables that are easy and fast to analyse.' },
-      { id: 'dataeng-3', title: 'Data quality and orchestration', sum: 'Catch bad data early and run every step in the right order.' },
-      { id: 'dataeng-4', title: 'Scheduled SQL at scale: from database jobs to orchestration', sum: 'What changes when dozens of jobs depend on each other.',
+      { id: 'dataeng-1', tier: 'Basic', title: 'Pipelines: ETL and ELT', sum: 'Move data from sources into a warehouse, step by step.' },
+      { id: 'dataeng-2', tier: 'Advanced', title: 'Data modelling: star schema and grain', sum: 'Design tables that are easy and fast to analyse.' },
+      { id: 'dataeng-3', tier: 'Advanced', title: 'Data quality and orchestration', sum: 'Catch bad data early and run every step in the right order.' },
+      { id: 'dataeng-4', tier: 'Expert', title: 'Scheduled SQL at scale: from database jobs to orchestration', sum: 'What changes when dozens of jobs depend on each other.',
         before: { k: 'sqleng', i: 27, why: 'Database jobs (and the temporary tables, views and stored procedures before them) are explained once in SQL. This lesson adds what engineers do when there are many of them.' } }
     ],
     levels: [
@@ -1486,9 +1490,9 @@ Debug.Print d.Count</pre>
     name: 'Python for Data', color: 'var(--py)', tag: 't-py', num: true, logicQ: 'Which pandas tool does this?',
     intro: 'Analyse data with Python and pandas: load a table, filter it, group it and clean it. The examples use Hristalic Corporation\'s orders as a DataFrame called df.',
     lessons: [
-      { id: 'python-1', title: 'DataFrames: load, look, filter', sum: 'Read a file into a table and keep only the rows you need.' },
-      { id: 'python-2', title: 'groupby and aggregation', sum: 'Summarise a table per group, like a pivot table in code.' },
-      { id: 'python-3', title: 'Cleaning: missing values and duplicates', sum: 'Find and fix the messy parts before you analyse.' }
+      { id: 'python-1', tier: 'Basic', title: 'DataFrames: load, look, filter', sum: 'Read a file into a table and keep only the rows you need.' },
+      { id: 'python-2', tier: 'Basic', title: 'groupby and aggregation', sum: 'Summarise a table per group, like a pivot table in code.' },
+      { id: 'python-3', tier: 'Advanced', title: 'Cleaning: missing values and duplicates', sum: 'Find and fix the messy parts before you analyse.' }
     ],
     levels: [
       { name: 'Python basics', qs: [
@@ -1536,9 +1540,9 @@ Debug.Print d.Count</pre>
     name: 'Power BI', color: 'var(--pbi)', tag: 't-pbi', num: true, logicQ: 'Which Power BI feature does this?',
     intro: 'Build the reports managers open every morning: a clean data model, DAX measures and clear visuals, on Hristalic Corporation\'s orders.',
     lessons: [
-      { id: 'powerbi-1', title: 'Data model: facts, dimensions, relationships', sum: 'Connect tables the right way before you build any chart.' },
-      { id: 'powerbi-2', title: 'DAX measures and CALCULATE', sum: 'Write the formulas behind every number on a report.' },
-      { id: 'powerbi-3', title: 'Visuals, slicers and filter context', sum: 'Pick the right chart and let users filter the whole page.' }
+      { id: 'powerbi-1', tier: 'Basic', title: 'Data model: facts, dimensions, relationships', sum: 'Connect tables the right way before you build any chart.' },
+      { id: 'powerbi-2', tier: 'Advanced', title: 'DAX measures and CALCULATE', sum: 'Write the formulas behind every number on a report.' },
+      { id: 'powerbi-3', tier: 'Advanced', title: 'Visuals, slicers and filter context', sum: 'Pick the right chart and let users filter the whole page.' }
     ],
     levels: [
       { name: 'Model basics', qs: [
@@ -1586,9 +1590,9 @@ Debug.Print d.Count</pre>
     name: 'Tableau', color: 'var(--tab)', tag: 't-tab', num: true, logicQ: 'Which Tableau feature does this?',
     intro: 'Explore and present data visually: drag fields into views, write calculated fields and LOD expressions, and build dashboards people can click.',
     lessons: [
-      { id: 'tableau-1', title: 'Dimensions, measures and your first view', sum: 'Understand the blue and green pills and how Tableau aggregates.' },
-      { id: 'tableau-2', title: 'Calculated fields', sum: 'Create new fields with IF logic and ratios.' },
-      { id: 'tableau-3', title: 'LOD expressions and dashboards', sum: 'Calculate at a different level than the view, then combine views into a dashboard.' }
+      { id: 'tableau-1', tier: 'Basic', title: 'Dimensions, measures and your first view', sum: 'Understand the blue and green pills and how Tableau aggregates.' },
+      { id: 'tableau-2', tier: 'Basic', title: 'Calculated fields', sum: 'Create new fields with IF logic and ratios.' },
+      { id: 'tableau-3', tier: 'Advanced', title: 'LOD expressions and dashboards', sum: 'Calculate at a different level than the view, then combine views into a dashboard.' }
     ],
     levels: [
       { name: 'Building views', qs: [
@@ -1642,27 +1646,27 @@ Debug.Print d.Count</pre>
       ['Bonus', 'Chart traps, each marked <b>Chart trap</b>: a chart that looks fine but makes readers see something that is not true. Bonus lessons do not count in your progress.']
     ],
     lessons: [
-      { id: 'dv-what', tier: 'Basic', title: "What a chart is, and its parts", sum: "Why we draw data, when a table is better, and the names of the parts of every chart.",
+      { id: 'dataviz-what', tier: 'Basic', title: "What a chart is, and its parts", sum: "Why we draw data, when a table is better, and the names of the parts of every chart.",
         before: { k: 'datathink', i: 6, why: "A chart is one way to show a finding. Data thinking explains how to present results so people act on them (about 10 minutes)." } },
-      { id: 'dv-question', tier: 'Basic', title: "Choose the chart by the question", sum: "Eight kinds of question, the chart for each, and a map of which charts to reach for first and which to avoid." },
-      { id: 'dv-bar', tier: 'Basic', title: "Bar and column charts", sum: "Compare items: sort the bars, start at zero, go horizontal for long names." },
-      { id: 'dv-line', tier: 'Basic', title: "Line charts", sum: "Show change over time: time left to right, few lines, highlight the one that matters." },
-      { id: 'dv-kpi', tier: 'Basic', title: "KPI cards", sum: "One important number, with the comparison that says if it is good or bad." },
-      { id: 'dv-table', tier: 'Basic', title: "Tables, and when they beat charts", sum: "Exact values, look-ups and many measures at once: how to make a table easy to read." },
-      { id: 'dv-design', tier: 'Basic', title: "Clean design: titles, labels and colour", sum: "Remove what does not help, say the message in the title, use colour only to point." },
-      { id: 'dv-scatter', tier: 'Advanced', title: "Scatter plots", sum: "Two numbers per item: see whether they move together, and spot outliers." },
-      { id: 'dv-heatmap', tier: 'Advanced', title: "Heatmaps", sum: "Two categories as a grid, the value as colour: find the hot spots fast." },
-      { id: 'dv-bullet', tier: 'Advanced', title: "Bullet charts", sum: "Actual against target, for many items, in little space." },
-      { id: 'dv-stacked', tier: 'Advanced', title: "Stacked bar charts", sum: "Totals and their parts in one bar; the 100% version for shares." },
-      { id: 'dv-waterfall', tier: 'Advanced', title: "Waterfall charts", sum: "How a starting number becomes an ending number, step by step." },
-      { id: 'dv-hist', tier: 'Advanced', title: "Histograms", sum: "How values are spread: count how many fall into each range." },
-      { id: 'dv-box', tier: 'Advanced', title: "Box plots", sum: "Compare the spread of several groups: middle, typical range and extremes." },
-      { id: 'dv-care', tier: 'Expert', title: "Charts to use with care: gauge, area, dual axis, Sankey", sum: "Four charts that look good but are easy to misread, when each is fine, and what to use instead." },
-      { id: 'dv-pie', tier: 'Expert', title: "Pie, donut and treemap", sum: "Why parts of a whole are usually better as bars, and the few cases where these charts are fine." },
-      { id: 'dv-dashboard', tier: 'Expert', title: "Building a dashboard", sum: "Put charts together for one audience: layout, filters, and the questions a dashboard must answer." },
-      { id: 'dv-trap-axis', tier: 'Bonus', kind: 'Chart trap', title: "The cut axis", sum: "A bar axis that does not start at 0 makes small differences look huge." },
-      { id: 'dv-trap-3d', tier: 'Bonus', kind: 'Chart trap', title: "3D and decoration", sum: "3D tilts the picture so the front looks bigger; decoration hides the data." },
-      { id: 'dv-trap-colour', tier: 'Bonus', kind: 'Chart trap', title: "Too many colours", sum: "A rainbow chart has no message; red and green alone exclude colour-blind readers." }
+      { id: 'dataviz-question', tier: 'Basic', title: "Choose the chart by the question", sum: "Eight kinds of question, the chart for each, and a map of which charts to reach for first and which to avoid." },
+      { id: 'dataviz-bar', tier: 'Basic', title: "Bar and column charts", sum: "Compare items: sort the bars, start at zero, go horizontal for long names." },
+      { id: 'dataviz-line', tier: 'Basic', title: "Line charts", sum: "Show change over time: time left to right, few lines, highlight the one that matters." },
+      { id: 'dataviz-kpi', tier: 'Basic', title: "KPI cards", sum: "One important number, with the comparison that says if it is good or bad." },
+      { id: 'dataviz-table', tier: 'Basic', title: "Tables, and when they beat charts", sum: "Exact values, look-ups and many measures at once: how to make a table easy to read." },
+      { id: 'dataviz-design', tier: 'Basic', title: "Clean design: titles, labels and colour", sum: "Remove what does not help, say the message in the title, use colour only to point." },
+      { id: 'dataviz-scatter', tier: 'Advanced', title: "Scatter plots", sum: "Two numbers per item: see whether they move together, and spot outliers." },
+      { id: 'dataviz-heatmap', tier: 'Advanced', title: "Heatmaps", sum: "Two categories as a grid, the value as colour: find the hot spots fast." },
+      { id: 'dataviz-bullet', tier: 'Advanced', title: "Bullet charts", sum: "Actual against target, for many items, in little space." },
+      { id: 'dataviz-stacked', tier: 'Advanced', title: "Stacked bar charts", sum: "Totals and their parts in one bar; the 100% version for shares." },
+      { id: 'dataviz-waterfall', tier: 'Advanced', title: "Waterfall charts", sum: "How a starting number becomes an ending number, step by step." },
+      { id: 'dataviz-hist', tier: 'Advanced', title: "Histograms", sum: "How values are spread: count how many fall into each range." },
+      { id: 'dataviz-box', tier: 'Advanced', title: "Box plots", sum: "Compare the spread of several groups: middle, typical range and extremes." },
+      { id: 'dataviz-care', tier: 'Expert', title: "Charts to use with care: gauge, area, dual axis, Sankey", sum: "Four charts that look good but are easy to misread, when each is fine, and what to use instead." },
+      { id: 'dataviz-pie', tier: 'Expert', title: "Pie, donut and treemap", sum: "Why parts of a whole are usually better as bars, and the few cases where these charts are fine." },
+      { id: 'dataviz-dashboard', tier: 'Expert', title: "Building a dashboard", sum: "Put charts together for one audience: layout, filters, and the questions a dashboard must answer." },
+      { id: 'dataviz-trap-axis', tier: 'Bonus', kind: 'Chart trap', title: "The cut axis", sum: "A bar axis that does not start at 0 makes small differences look huge." },
+      { id: 'dataviz-trap-3d', tier: 'Bonus', kind: 'Chart trap', title: "3D and decoration", sum: "3D tilts the picture so the front looks bigger; decoration hides the data." },
+      { id: 'dataviz-trap-colour', tier: 'Bonus', kind: 'Chart trap', title: "Too many colours", sum: "A rainbow chart has no message; red and green alone exclude colour-blind readers." }
     ],
     levels: [
       { name: "Everyday charts", qs: [
@@ -1719,7 +1723,7 @@ Debug.Print d.Count</pre>
       badHint: 'Name the kind of each question first: over time, compare, start → end, or against target.'
     },
     moreTasks: [
-      { id: 'dataviz-t2', from: 'Pavel Grosu', role: 'Regional Manager, Hristalic Corporation', init: 'PG', time: 'Tue 14:30', level: 'Harder',
+      { id: 'dataviz-t2', from: 'Pavel Grosu', role: 'Regional Manager, Hristalic Corporation', init: 'PG', time: 'Tue 14:30', level: 'Mid',
         title: 'Why does Cahul look empty?',
         brief: `The dashboard bar chart of delivered revenue by city makes Cahul look almost empty, and my team is upset. The axis starts at €400. Tell me: <b>how many times taller</b> Chisinau's bar looks than Cahul's on that chart, how many times bigger Chisinau's revenue <b>really</b> is (two decimals), and <b>what the fix</b> is.`,
       table: () => `<p class="small muted">Delivered revenue by city, October: Chisinau €680, Orhei €590, Balti €475, Cahul €405. The value axis runs from €400 to €700.</p>${ordersMini()}`,
@@ -1728,7 +1732,7 @@ Debug.Print d.Count</pre>
         fields: [{ id: 'look', label: 'Looks taller (times)', a: 56, tol: 0.01 }, { id: 'real', label: 'Really bigger (times)', a: 1.68, tol: 0.01 }, { id: 'fix', label: 'The fix', o: ['Start the value axis at 0', 'Make the chart 3D', 'Give each bar its own colour', 'Turn it into a pie chart'], a: 0 }],
         okMsg: 'Correct! 56 times on screen, 1.68 times in reality. Bars must start at 0.',
         badHint: 'Subtract 400 from each value to get what the eye sees, then compare with the real values.' },
-      { id: 'dataviz-t3', from: 'Marina Ceban', role: 'Finance Analyst, Hristalic Corporation', init: 'MC', time: 'Thu 10:05', level: 'Harder',
+      { id: 'dataviz-t3', from: 'Marina Ceban', role: 'Finance Analyst, Hristalic Corporation', init: 'MC', time: 'Thu 10:05', level: 'Mid',
         title: 'Is the average order really €211?',
         brief: `The board slide says "the typical order is €211" (the average of October's 12 orders). I'm not sure that describes a typical order. Please build a <b>histogram</b> with bins of €100 (0–99, 100–199, …) and tell me <b>how many orders fall in the biggest bin</b>, the <b>median</b> order amount, and which number describes a typical order better.`,
         table: () => ordersMini(),
@@ -1740,57 +1744,60 @@ Debug.Print d.Count</pre>
     ]
   },
   datathink: {
+    status: 'live',
     name: 'Data thinking', color: 'var(--dt)', tag: 't-dt', num: true, logicQ: 'Which analyst habit solves this?',
+    noTry: true,  // theory lessons: no Try it step (Hristina, 2026-12-18)
+    levelsGuide: [['Basic', 'What you need in your first weeks: tables, grain, keys, data issues, metrics and how to answer a request.'], ['Advanced', 'What you need to work on your own: where data lives, servers, team habits, deviations, A/B tests and customer metrics.'], ['Expert', 'Caring for shared systems: crashes, job order and automation.'], ['Bonus', 'Extra worked examples. They do not count in your progress.']],
     intro: 'How analysts think before they touch a tool: turn a vague question into a metric, know what one row means, and trust only clean data.',
     lessons: [
-      { id: 'datathink-what', title: 'What is data?', sum: 'Recorded facts about things and events: what they look like, the kinds you meet, and why data alone is not yet an answer.' },
-      { id: 'datathink-0', title: 'Tables: ordered data that connects', sum: 'Why data is kept in tables, and how tables link to each other.' },
-      { id: 'datathink-read', title: 'Reading a table: understand it before you count', sum: 'Six questions to ask any new table, so you know what it can answer and what it cannot.' },
-      { id: 'datathink-value', title: 'From number to answer: what is expected from an analyst', sum: 'Managers do not need a quantity; they need a problem solved. How to turn a request into an answer, a reason and a next step.' },
-      { id: 'datathink-client', title: 'Know the business and your client', sum: 'Your client is often inside the company: a team lead or a project manager. Understand how the business makes money and what your client needs.' },
-      { id: 'datathink-1', title: 'From a vague question to a metric', sum: 'Agree what to count before you count it.' },
-      { id: 'datathink-findings', title: 'Showing results and findings', sum: 'Answer first, numbers in context, one chart per message: how to present what you found so people act on it.' },
-      { id: 'datathink-bool', title: 'True and false: how conditions decide', sum: 'What a condition is, why its answer is always true or false (or unknown), and how every tool uses it to filter and decide.' },
-      { id: 'datathink-2', title: 'Grain: what one row means', sum: 'Know what a row is, or every total will lie to you.' },
-      { id: 'datathink-3', title: 'Keys and clean data', sum: 'Check the data before it reaches a report.' },
-      { id: 'datathink-issues', title: 'Data issues: a method to find and fix them', sum: 'The six common kinds of data problems, and five steps to deal with any of them.' },
-      { id: 'datathink-dup', title: 'Duplicates: the same thing recorded twice', sum: 'Exact copies, same ID with different details, and the same customer under two IDs.' },
-      { id: 'datathink-forms', title: 'Different forms of the same value', sum: 'When one city, category or answer is written in several ways and splits into several groups.' },
-      { id: 'datathink-missing', title: 'Missing values: empty where data should be', sum: 'NULL, blanks and placeholders like N/A or 0: when they are a problem and how to handle them.' },
-      { id: 'datathink-types', title: 'Wrong types and formats', sum: 'Numbers stored as text, decimal commas, mixed dates, lost leading zeros and IDs turned into 1.23E+15.' },
-      { id: 'datathink-tz', title: 'Time zones: when did it really happen?', sum: 'UTC, local time and summer time, and why two correct reports can disagree at the end of a month.' },
-      { id: 'datathink-odd', title: 'Impossible and suspicious values', sum: 'Negative prices, dates in 2062, an extra zero, test orders: how to tell errors from real extremes.' },
-      { id: 'datathink-orphan', title: 'Broken links between tables', sum: 'Rows that point to a customer, product or code that does not exist, and the revenue that silently disappears.' },
-      { id: 'datathink-norm', title: 'Normalization: one fact in one place', sum: 'Why company databases split data into many small tables, and the three rules (normal forms) behind it.' },
-      { id: 'datathink-4', title: 'Test and production environments', sum: 'Why companies keep a safe copy for trying things, and the rules for touching the real one.' },
-      { id: 'datathink-6', title: 'Where company data lives: database, warehouse, data lake', sum: 'The three places data is kept, what each is for, and which one analysts use.' },
-      { id: 'datathink-star', title: 'Denormalization and the star schema: when analysts want repeats', sum: 'Why warehouses repeat data on purpose, and how fact and dimension tables are organised.' },
-      { id: 'datathink-files', title: 'File types for data: CSV, Excel, JSON, Parquet and more', sum: 'Which file formats carry data, what each is good at, and the traps to watch for.' },
-      { id: 'datathink-meta', title: 'Metadata: data about data', sum: 'What metadata is, where you find it, and what it tells you before you open a single row.' },
-      { id: 'datathink-res', title: 'Server resources: CPU, memory and disk', sum: 'What a database server is made of, and why every query uses up a little of it.' },
-      { id: 'datathink-request', title: 'The right request, not any request', sum: 'Ask the database only for what you need: rows, columns and period. Habits that keep queries fast and cheap.' },
-      { id: 'datathink-shared', title: 'One shared server: your query and the whole team', sum: 'Why a heavy query slows down colleagues, dashboards and even the web shop, and how to be a good neighbour.' },
-      { id: 'datathink-crash', title: 'When a server crashes, and how not to cause it', sum: 'What a crash is, the usual causes, what it costs the company, and the habits that prevent it.' },
-      { id: 'datathink-backup', title: 'Backups: a safe copy to come back to', sum: 'What a backup is, what it protects you from, the kinds of backups, and why a backup only counts once it has been restored.' },
-      { id: 'datathink-runorder', title: 'Running jobs and procedures in the right order', sum: 'Why scheduled steps depend on each other, what goes wrong when the order breaks, and who is responsible.' },
-      { id: 'datathink-access', title: 'Access levels: from view-only to administrator', sum: 'Why people get different rights on data, what each level allows, and why less is safer.' },
-      { id: 'datathink-roles', title: 'Data roles: who does what', sum: 'Data analyst, business analyst, reporting/BI analyst, data scientist, data engineer and more: the differences.' },
-      { id: 'datathink-7', title: 'Code standards and naming', sum: 'Why teams agree on how to write and name things, and the naming styles you will meet.' },
-      { id: 'datathink-8', title: 'Working with code in a team: comments, files, Git, review', sum: 'The habits that keep shared code safe: good comments, clear files, version control and code review.' },
-      { id: 'datathink-debug', title: 'Finding a mistake: check your work block by block', sum: 'A method to find where a wrong number comes from: split the work into blocks, check each output, stop at the first one that is wrong.' },
-      { id: 'datathink-9', title: 'Deviations at work: when is a difference worth investigating?', sum: 'Tolerance thresholds, materiality, and when to dig deeper or move on.',
+      { id: 'datathink-what', tier: 'Basic', title: 'What is data?', sum: 'Recorded facts about things and events: what they look like, the kinds you meet, and why data alone is not yet an answer.' },
+      { id: 'datathink-0', tier: 'Basic', title: 'Tables: ordered data that connects', sum: 'Why data is kept in tables, and how tables link to each other.' },
+      { id: 'datathink-read', tier: 'Basic', title: 'Reading a table: understand it before you count', sum: 'Six questions to ask any new table, so you know what it can answer and what it cannot.' },
+      { id: 'datathink-value', tier: 'Basic', title: 'From number to answer: what is expected from an analyst', sum: 'Managers do not need a quantity; they need a problem solved. How to turn a request into an answer, a reason and a next step.' },
+      { id: 'datathink-client', tier: 'Basic', title: 'Know the business and your client', sum: 'Your client is often inside the company: a team lead or a project manager. Understand how the business makes money and what your client needs.' },
+      { id: 'datathink-1', tier: 'Basic', title: 'From a vague question to a metric', sum: 'Agree what to count before you count it.' },
+      { id: 'datathink-findings', tier: 'Basic', title: 'Showing results and findings', sum: 'Answer first, numbers in context, one chart per message: how to present what you found so people act on it.' },
+      { id: 'datathink-bool', tier: 'Basic', title: 'True and false: how conditions decide', sum: 'What a condition is, why its answer is always true or false (or unknown), and how every tool uses it to filter and decide.' },
+      { id: 'datathink-2', tier: 'Basic', title: 'Grain: what one row means', sum: 'Know what a row is, or every total will lie to you.' },
+      { id: 'datathink-3', tier: 'Basic', title: 'Keys and clean data', sum: 'Check the data before it reaches a report.' },
+      { id: 'datathink-issues', tier: 'Basic', title: 'Data issues: a method to find and fix them', sum: 'The six common kinds of data problems, and five steps to deal with any of them.' },
+      { id: 'datathink-dup', tier: 'Basic', title: 'Duplicates: the same thing recorded twice', sum: 'Exact copies, same ID with different details, and the same customer under two IDs.' },
+      { id: 'datathink-forms', tier: 'Basic', title: 'Different forms of the same value', sum: 'When one city, category or answer is written in several ways and splits into several groups.' },
+      { id: 'datathink-missing', tier: 'Basic', title: 'Missing values: empty where data should be', sum: 'NULL, blanks and placeholders like N/A or 0: when they are a problem and how to handle them.' },
+      { id: 'datathink-types', tier: 'Basic', title: 'Wrong types and formats', sum: 'Numbers stored as text, decimal commas, mixed dates, lost leading zeros and IDs turned into 1.23E+15.' },
+      { id: 'datathink-tz', tier: 'Advanced', title: 'Time zones: when did it really happen?', sum: 'UTC, local time and summer time, and why two correct reports can disagree at the end of a month.' },
+      { id: 'datathink-odd', tier: 'Advanced', title: 'Impossible and suspicious values', sum: 'Negative prices, dates in 2062, an extra zero, test orders: how to tell errors from real extremes.' },
+      { id: 'datathink-orphan', tier: 'Advanced', title: 'Broken links between tables', sum: 'Rows that point to a customer, product or code that does not exist, and the revenue that silently disappears.' },
+      { id: 'datathink-norm', tier: 'Advanced', title: 'Normalization: one fact in one place', sum: 'Why company databases split data into many small tables, and the three rules (normal forms) behind it.' },
+      { id: 'datathink-4', tier: 'Basic', title: 'Test and production environments', sum: 'Why companies keep a safe copy for trying things, and the rules for touching the real one.' },
+      { id: 'datathink-6', tier: 'Advanced', title: 'Where company data lives: database, warehouse, data lake', sum: 'The three places data is kept, what each is for, and which one analysts use.' },
+      { id: 'datathink-star', tier: 'Advanced', title: 'Denormalization and the star schema: when analysts want repeats', sum: 'Why warehouses repeat data on purpose, and how fact and dimension tables are organised.' },
+      { id: 'datathink-files', tier: 'Advanced', title: 'File types for data: CSV, Excel, JSON, Parquet and more', sum: 'Which file formats carry data, what each is good at, and the traps to watch for.' },
+      { id: 'datathink-meta', tier: 'Advanced', title: 'Metadata: data about data', sum: 'What metadata is, where you find it, and what it tells you before you open a single row.' },
+      { id: 'datathink-res', tier: 'Advanced', title: 'Server resources: CPU, memory and disk', sum: 'What a database server is made of, and why every query uses up a little of it.' },
+      { id: 'datathink-request', tier: 'Advanced', title: 'The right request, not any request', sum: 'Ask the database only for what you need: rows, columns and period. Habits that keep queries fast and cheap.' },
+      { id: 'datathink-shared', tier: 'Advanced', title: 'One shared server: your query and the whole team', sum: 'Why a heavy query slows down colleagues, dashboards and even the web shop, and how to be a good neighbour.' },
+      { id: 'datathink-crash', tier: 'Expert', title: 'When a server crashes, and how not to cause it', sum: 'What a crash is, the usual causes, what it costs the company, and the habits that prevent it.' },
+      { id: 'datathink-backup', tier: 'Advanced', title: 'Backups: a safe copy to come back to', sum: 'What a backup is, what it protects you from, the kinds of backups, and why a backup only counts once it has been restored.' },
+      { id: 'datathink-runorder', tier: 'Expert', title: 'Running jobs and procedures in the right order', sum: 'Why scheduled steps depend on each other, what goes wrong when the order breaks, and who is responsible.' },
+      { id: 'datathink-access', tier: 'Advanced', title: 'Access levels: from view-only to administrator', sum: 'Why people get different rights on data, what each level allows, and why less is safer.' },
+      { id: 'datathink-roles', tier: 'Basic', title: 'Data roles: who does what', sum: 'Data analyst, business analyst, reporting/BI analyst, data scientist, data engineer and more: the differences.' },
+      { id: 'datathink-7', tier: 'Basic', title: 'Code standards and naming', sum: 'Why teams agree on how to write and name things, and the naming styles you will meet.' },
+      { id: 'datathink-8', tier: 'Advanced', title: 'Working with code in a team: comments, files, Git, review', sum: 'The habits that keep shared code safe: good comments, clear files, version control and code review.' },
+      { id: 'datathink-debug', tier: 'Advanced', title: 'Finding a mistake: check your work block by block', sum: 'A method to find where a wrong number comes from: split the work into blocks, check each output, stop at the first one that is wrong.' },
+      { id: 'datathink-9', tier: 'Advanced', title: 'Deviations at work: when is a difference worth investigating?', sum: 'Tolerance thresholds, materiality, and when to dig deeper or move on.',
         before: { k: 'math', i: 0, why: 'Standard deviation (how far values usually sit from the average) is the statistical base, explained in Math. This lesson is about the practical side: which differences matter at work.' } },
-      { id: 'datathink-ab', title: 'A/B testing: compare two versions fairly', sum: 'Show two versions to two random groups at the same time, measure one agreed number, and check whether the difference is real or luck.' },
-      { id: 'datathink-abproj', bonus: true, title: 'Bonus: an A/B test in a real project, step by step', sum: 'A full Hristalic Corporation example, from the business question to the decision, plus other places where A/B tests are used at work.' },
-      { id: 'datathink-10', title: 'Aggregation: from many rows to one number', sum: 'What aggregating means, choosing the level, and which numbers you may add up.' },
-      { id: 'datathink-rates', title: 'Rates and shares: a part of which whole?', sum: 'A percentage is a part divided by a whole. Choosing the whole decides what the number means.' },
-      { id: 'datathink-kpi', title: 'Metrics part 1: metrics and KPIs', sum: 'What a metric is, when it becomes a KPI, and the five things every metric needs written down.' },
-      { id: 'datathink-salesm', title: 'Metrics part 2: sales metrics', sum: 'Revenue, orders, average order value, units per order, return rate and margin, and how they fit together.' },
-      { id: 'datathink-custm', title: 'Metrics part 3: customer metrics', sum: 'New and returning customers, retention, churn and cohorts: is the business keeping the customers it wins?' },
-      { id: 'datathink-rfm', title: 'Metrics part 4: RFM, grouping customers by behaviour', sum: 'Score every customer on Recency, Frequency and Money, and turn the scores into segments marketing can act on.' },
-      { id: 'datathink-abc', title: 'Metrics part 5: ABC and Pareto, the few that matter most', sum: 'Often about 20% of products bring about 80% of revenue. Find them and sort everything into A, B and C.' },
-      { id: 'datathink-outlier', title: 'Metrics part 6: outliers and the IQR rule', sum: 'Find values that are unusually far from the rest, with quartiles, and decide what to do with them.' },
-      { id: 'datathink-11', title: 'Automation: stop building the same report by hand', sum: 'What to automate, the tools at each level, and the risks of reports nobody checks.' }
+      { id: 'datathink-ab', tier: 'Advanced', title: 'A/B testing: compare two versions fairly', sum: 'Show two versions to two random groups at the same time, measure one agreed number, and check whether the difference is real or luck.' },
+      { id: 'datathink-abproj', tier: 'Bonus', bonus: true, title: 'Bonus: an A/B test in a real project, step by step', sum: 'A full Hristalic Corporation example, from the business question to the decision, plus other places where A/B tests are used at work.' },
+      { id: 'datathink-10', tier: 'Basic', title: 'Aggregation: from many rows to one number', sum: 'What aggregating means, choosing the level, and which numbers you may add up.' },
+      { id: 'datathink-rates', tier: 'Basic', title: 'Rates and shares: a part of which whole?', sum: 'A percentage is a part divided by a whole. Choosing the whole decides what the number means.' },
+      { id: 'datathink-kpi', tier: 'Basic', title: 'Metrics part 1: metrics and KPIs', sum: 'What a metric is, when it becomes a KPI, and the five things every metric needs written down.' },
+      { id: 'datathink-salesm', tier: 'Advanced', title: 'Metrics part 2: sales metrics', sum: 'Revenue, orders, average order value, units per order, return rate and margin, and how they fit together.' },
+      { id: 'datathink-custm', tier: 'Advanced', title: 'Metrics part 3: customer metrics', sum: 'New and returning customers, retention, churn and cohorts: is the business keeping the customers it wins?' },
+      { id: 'datathink-rfm', tier: 'Advanced', title: 'Metrics part 4: RFM, grouping customers by behaviour', sum: 'Score every customer on Recency, Frequency and Money, and turn the scores into segments marketing can act on.' },
+      { id: 'datathink-abc', tier: 'Advanced', title: 'Metrics part 5: ABC and Pareto, the few that matter most', sum: 'Often about 20% of products bring about 80% of revenue. Find them and sort everything into A, B and C.' },
+      { id: 'datathink-outlier', tier: 'Advanced', title: 'Metrics part 6: outliers and the IQR rule', sum: 'Find values that are unusually far from the rest, with quartiles, and decide what to do with them.' },
+      { id: 'datathink-11', tier: 'Expert', title: 'Automation: stop building the same report by hand', sum: 'What to automate, the tools at each level, and the risks of reports nobody checks.' }
     ],
     levels: [
       { name: 'Questions and metrics', qs: [
@@ -1838,9 +1845,9 @@ Debug.Print d.Count</pre>
     name: 'Looker Studio', color: 'var(--lks)', tag: 't-lks', num: true, logicQ: 'Which Looker Studio feature does this?',
     intro: 'Google\'s free dashboard tool: connect a Sheet or a database, build KPI tiles and charts, and share a report that updates itself.',
     lessons: [
-      { id: 'looker-1', title: 'Data sources, dimensions and metrics', sum: 'Connect your data and tell Looker Studio what each field is.' },
-      { id: 'looker-2', title: 'Calculated fields and the ratio trap', sum: 'Build your own metrics and compute them the right way.' },
-      { id: 'looker-3', title: 'Charts, comparisons and sharing', sum: 'Build a page people open every Monday.' }
+      { id: 'looker-1', tier: 'Basic', title: 'Data sources, dimensions and metrics', sum: 'Connect your data and tell Looker Studio what each field is.' },
+      { id: 'looker-2', tier: 'Advanced', title: 'Calculated fields and the ratio trap', sum: 'Build your own metrics and compute them the right way.' },
+      { id: 'looker-3', tier: 'Basic', title: 'Charts, comparisons and sharing', sum: 'Build a page people open every Monday.' }
     ],
     levels: [
       { name: 'Sources and fields', qs: [
@@ -1886,6 +1893,82 @@ Debug.Print d.Count</pre>
   }
 };
 
+/* ---------------- Old IDs -> new IDs ----------------
+   Lesson and task IDs follow one scheme (docs/content-structure.md): <subject>-<name> and <subject>-t<number>.
+   IDs renamed on 2026-12-18 are kept here so saved progress, links and database rows with an old ID still work.
+   Never remove an entry. */
+const ID_ALIASES = {
+  'sql-catalog': 'sqleng-catalog',
+  'sql-create': 'sqleng-create',
+  'sql-insert': 'sqleng-insert',
+  'sql-update': 'sqleng-update',
+  'sql-delete': 'sqleng-delete',
+  'sql-alter': 'sqleng-alter',
+  'sql-truncate': 'sqleng-truncate',
+  'sql-droptable': 'sqleng-droptable',
+  'sql-drop': 'sqleng-drop',
+  'sql-castdeep': 'sqleng-castdeep',
+  'sql-insertsel': 'sqleng-insertsel',
+  'sql-upsert': 'sqleng-upsert',
+  'sql-deletepart': 'sqleng-deletepart',
+  'sql-trans': 'sqleng-trans',
+  'sql-backup': 'sqleng-backup',
+  'sql-index': 'sqleng-index',
+  'sql-explain': 'sqleng-explain',
+  'sql-constraints': 'sqleng-constraints',
+  'sql-cons-keys': 'sqleng-cons-keys',
+  'sql-cons-check': 'sqleng-cons-check',
+  'sql-alterview': 'sqleng-alterview',
+  'sql-set': 'sqleng-set',
+  'sql-proc': 'sqleng-proc',
+  'sql-sproc': 'sqleng-sproc',
+  'sql-alterproc': 'sqleng-alterproc',
+  'sql-execcall': 'sqleng-execcall',
+  'sql-func': 'sqleng-func',
+  'sql-jobs': 'sqleng-jobs',
+  'sql-grant': 'sqleng-grant',
+  'sql-inject': 'sqleng-inject',
+  'sql-inj-1eq1': 'sqleng-inj-1eq1',
+  'sql-inj-or': 'sqleng-inj-or',
+  'sql-inj-batch': 'sqleng-inj-batch',
+  'sql-prepared': 'sqleng-prepared',
+  'sql-trigger': 'sqleng-trigger',
+  'sql-json': 'sqleng-json',
+  'bq-1': 'bigquery-1',
+  'bq-2': 'bigquery-2',
+  'bq-3': 'bigquery-3',
+  'bq-4': 'bigquery-4',
+  'bq-5': 'bigquery-5',
+  'dv-what': 'dataviz-what',
+  'dv-question': 'dataviz-question',
+  'dv-bar': 'dataviz-bar',
+  'dv-line': 'dataviz-line',
+  'dv-kpi': 'dataviz-kpi',
+  'dv-table': 'dataviz-table',
+  'dv-design': 'dataviz-design',
+  'dv-scatter': 'dataviz-scatter',
+  'dv-heatmap': 'dataviz-heatmap',
+  'dv-bullet': 'dataviz-bullet',
+  'dv-stacked': 'dataviz-stacked',
+  'dv-waterfall': 'dataviz-waterfall',
+  'dv-hist': 'dataviz-hist',
+  'dv-box': 'dataviz-box',
+  'dv-care': 'dataviz-care',
+  'dv-pie': 'dataviz-pie',
+  'dv-dashboard': 'dataviz-dashboard',
+  'dv-trap-axis': 'dataviz-trap-axis',
+  'dv-trap-3d': 'dataviz-trap-3d',
+  'dv-trap-colour': 'dataviz-trap-colour',
+  'economics-1': 'micro-1',
+  'economics-3': 'macro-2',
+  'economics-2': 'bizecon-1',
+  'bq-t1': 'bigquery-t1',
+  'economics-t1': 'bizecon-t1'
+};
+const newId = id => ID_ALIASES[id] || id;
+/* Task complexity = job level: Junior, Mid, Senior (2026-12-18). Old task levels map here. */
+const newLevel = lv => ({ Basic: 'Junior', Harder: 'Mid', Advanced: 'Mid', Expert: 'Senior' })[lv] || lv;
+
 /* ---------------- Loading subject content when it is needed ----------------
    Each subject's long lesson texts live in content/<subject>.js. A page that needs them
    (a subject page, the "prove it" questions of the level check, search, admin) calls loadTracks()
@@ -1893,10 +1976,10 @@ Debug.Print d.Count</pre>
 const CONTENT_DONE = new Set(), CONTENT_LOADING = {};
 function addContent(k, c) {
   const t = TRACKS[k]; if (!t) return;
-  const ls = c.lessons || {};
+  const ls = {}; for (const id in c.lessons || {}) ls[newId(id)] = c.lessons[id];  // a cached old file may still use old IDs
   t.lessons.forEach(l => { if (ls[l.id]) Object.assign(l, ls[l.id]); });
-  Object.assign(EX, c.examples || {});
-  Object.assign(USE_MORE, c.useMore || {});
+  for (const id in c.examples || {}) EX[newId(id)] = c.examples[id];
+  for (const id in c.useMore || {}) USE_MORE[newId(id)] = c.useMore[id];
   CONTENT_DONE.add(k);
 }
 const tracksLoaded = ks => ks.every(k => !TRACKS[k] || CONTENT_DONE.has(k));
@@ -1904,7 +1987,7 @@ function loadTracks(ks) {
   return Promise.all([...new Set(ks)].filter(k => TRACKS[k] && !CONTENT_DONE.has(k)).map(k => CONTENT_LOADING[k] || (CONTENT_LOADING[k] = new Promise((ok, fail) => {
     const s = document.createElement('script');
     const bad = () => { delete CONTENT_LOADING[k]; s.remove(); fail(new Error('Could not load ' + k)); };
-    s.src = 'content/' + k + '.js';
+    s.src = 'content/' + k + '.js?v=29';  // raise together with the ?v= numbers in index.html
     s.onload = () => CONTENT_DONE.has(k) ? ok() : bad();
     s.onerror = bad;
     document.head.appendChild(s);

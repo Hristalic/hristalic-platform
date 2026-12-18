@@ -5,8 +5,8 @@
    Learners can only read live rows; only an account listed in the table "admins" can read drafts and save.
    Table setup: docs/tasks-database.sql in this repository. */
 const TDB = { rows: null, err: '', loading: false, base: null, view: 'list', draft: null, isNew: false, subject: '', q: '', msg: '', errs: [], busy: false, delAsk: false };
-const TDB_LEVELS = ['Basic', 'Harder', 'Expert'];
-const TDB_STATUS = [['draft', 'Draft (only you)'], ['live', 'Live (learners see it)'], ['archived', 'Archived (hidden)']];
+const TDB_LEVELS = ['Junior', 'Mid', 'Senior'];
+const TDB_STATUS = [['draft', 'Draft (hidden from learners)'], ['live', 'Live (learners see it)']];
 const TDB_QC = [['cols', 'Wrong number of columns', true], ['rows', 'Wrong number of rows', true], ['order', 'Right rows, wrong order', true], ['values', 'Numbers do not match', true], ['nulls', 'Empty cells (NULL) in the result', false]];
 const TDB_KIND_NAME = { sql: 'SQL query (checked against the model solution)', excel: 'Excel formula (checked against one number)', number: 'Number answers (one or more boxes)' };
 const TDB_CORP = ', ' + LT_CO;
@@ -16,7 +16,7 @@ const tdbStrip = role => String(role || '').endsWith(TDB_CORP) ? String(role).sl
 const tdbInit = name => String(name || '').split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).slice(0, 2).join('');
 const tdbTaskOf = id => { for (const k in TRACKS) { const x = TRACKS[k].tasks.find(t => t && t.id === id); if (x) return [k, x]; } return [null, null]; };
 const tdbLessonId = ([k, i]) => TRACKS[k] && TRACKS[k].lessons[i] ? TRACKS[k].lessons[i].id : null;
-const tdbLessonRef = id => { for (const k in TRACKS) { const i = TRACKS[k].lessons.findIndex(l => l.id === id); if (i >= 0) return [k, i]; } return null; };
+const tdbLessonRef = id => { id = newId(id); for (const k in TRACKS) { const i = TRACKS[k].lessons.findIndex(l => l.id === id); if (i >= 0) return [k, i]; } return null; };
 
 /* One task (built-in objects) -> one table row. */
 function tdbRowFrom(k, c, l, pos) {
@@ -25,7 +25,7 @@ function tdbRowFrom(k, c, l, pos) {
     lessons: (TASK_HELP[c.id] || []).map(tdbLessonId).filter(Boolean), skills: [], tables: [], laptop: lap };
   for (const f of ['ordered', 'starter', 'badHint', 'expect', 'tol']) if (c[f] !== undefined) data[f] = c[f];
   if (c.fields) data.fields = tdbClone(c.fields);
-  return { id: c.id, subject: k, kind: tdbKind(k), level: c.level || (l && l.level) || 'Basic', title: c.title, manager: c.from, manager_role: tdbStrip(c.role),
+  return { id: c.id, subject: k, kind: tdbKind(k), level: newLevel(c.level || (l && l.level) || 'Junior'), title: c.title, manager: c.from, manager_role: tdbStrip(c.role),
     status: 'live', position: pos, on_laptop: !!l, data };
 }
 /* All built-in tasks as rows, taken once before any database row is applied. */
@@ -38,6 +38,7 @@ function tdbBuiltIn() {
 
 /* One live row -> the objects the pages use (practice task, work laptop task, "lessons that help"). */
 function tdbApply(r) {
+  r = { ...r, id: newId(r.id), level: newLevel(r.level) };  // rows saved before the 2026-12-18 renames
   const T = TRACKS[r.subject]; if (!T) return;
   const d = r.data || {};
   let [, c] = tdbTaskOf(r.id);
@@ -45,14 +46,14 @@ function tdbApply(r) {
   Object.assign(c, { from: r.manager, role: r.manager_role + TDB_CORP, init: d.init || tdbInit(r.manager), time: d.time || '', title: r.title, brief: d.brief || '',
     hints: d.hints || [], solution: d.solution || '' });
   if (d.okMsg) c.okMsg = d.okMsg; else if (r.kind !== 'excel') c.okMsg = 'Correct! Compare your answer with the model solution below.'; else delete c.okMsg;
-  if (r.level && r.level !== 'Basic') c.level = r.level; else delete c.level;
+  if (r.level && r.level !== 'Junior') c.level = r.level; else delete c.level;
   for (const f of ['ordered', 'starter', 'badHint', 'expect', 'tol', 'fields']) { if (d[f] !== undefined && d[f] !== null && d[f] !== '') c[f] = d[f]; else if (f !== 'fields') delete c[f]; }
   if (d.lessons && d.lessons.length) TASK_HELP[r.id] = d.lessons.map(tdbLessonRef).filter(Boolean);
   const i = LT_TASKS.findIndex(x => x.id === r.id), L = d.laptop;
   if (r.on_laptop && L && r.kind === 'sql') {
     const lt = i >= 0 ? LT_TASKS[i] : (LT_TASKS.push({ id: r.id }), LT_TASKS[LT_TASKS.length - 1]);
     Object.assign(lt, { k: r.subject, from: r.manager, first: L.first || String(r.manager).split(' ')[0], role: r.manager_role, init: c.init, color: L.color || '#3a48c4',
-      time: L.time || '', due: L.due || '', level: r.level || 'Basic', title: r.title, mail: L.mail || '', desc: L.desc || '', deliver: L.deliver || '', ack: L.ack || '',
+      time: L.time || '', due: L.due || '', level: r.level || 'Junior', title: r.title, mail: L.mail || '', desc: L.desc || '', deliver: L.deliver || '', ack: L.ack || '',
       thanks: L.thanks || '', hello: L.hello || '', asks: L.asks || [], hints: L.qc || {} });
   } else if (i > 0) LT_TASKS.splice(i, 1);
 }
@@ -106,7 +107,7 @@ function tdbCsv() {
 function tdbNextId(k) { const ids = new Set(tdbAll().map(x => x.r.id)); let n = 1; while (ids.has(`${k}-t${n}`)) n++; return `${k}-t${n}`; }
 function tdbBlank(k) {
   const pos = Math.max(0, ...tdbAll().map(x => x.r.position || 0)) + 10;
-  return { id: tdbNextId(k), subject: k, kind: tdbKind(k), level: 'Basic', title: '', manager: '', manager_role: '', status: 'draft', position: pos, on_laptop: false,
+  return { id: tdbNextId(k), subject: k, kind: tdbKind(k), level: 'Junior', title: '', manager: '', manager_role: '', status: 'draft', position: pos, on_laptop: false,
     data: { init: '', time: '', brief: '', hints: ['', '', ''], solution: '', okMsg: '', lessons: [], skills: [], tables: [], starter: tdbKind(k) === 'sql' ? '-- Write your query here\nSELECT *\nFROM orders\nLIMIT 5;' : undefined, ordered: tdbKind(k) === 'sql' ? true : undefined, fields: tdbKind(k) === 'number' ? [{ id: 'a1', label: '', a: '', tol: 0.01 }] : undefined, laptop: null } };
 }
 const tdbLapBlank = () => ({ first: '', color: '#3a48c4', time: '09:00', due: '', mail: '', desc: '', deliver: '', ack: '', thanks: '', hello: '', asks: [{ id: 'q1', key: true, q: '', a: '', fact: '', miss: '' }], qc: { cols: ['', ''], rows: ['', ''], order: ['', ''], values: ['', ''] } });
@@ -155,7 +156,7 @@ function viewTaskForm() {
       : tfTa('tf-solution', 'Model solution (explained)', d.solution, 'Shown after the learner answers: the steps and the numbers', 6) + `<div class="stack"><b>Answer boxes</b>${fieldRows}<button class="link-btn" data-act="tdb-add-row" data-list="fields" style="align-self:flex-start">+ Add a box</button></div>`)
     + `<div class="stack"><b>Hints</b><span class="small muted">From a small nudge to almost the answer.</span>${hintRows}<button class="link-btn" data-act="tdb-add-row" data-list="hints" style="align-self:flex-start">+ Add a hint</button></div>
     ${tfIn('tf-okmsg', 'Message when solved', d.okMsg, 'Empty = a standard "Correct!" message')}${kind !== 'sql' ? tfIn('tf-badhint', 'Hint when the answer is wrong', d.badHint, 'Optional') : ''}`)}
-  ${tfBox('5. Lessons that help', `${lessonRows || '<p class="small muted" style="margin:0">No lessons linked yet.</p>'}<button class="link-btn" data-act="tdb-add-row" data-list="lessons" style="align-self:flex-start">+ Link a lesson</button>`, 'Shown with the task, and in the work laptop\'s Learn app.')}
+  ${tfBox('5. Clue lessons (lessons that help)', `${lessonRows || '<p class="small muted" style="margin:0">No lessons linked yet.</p>'}<button class="link-btn" data-act="tdb-add-row" data-list="lessons" style="align-self:flex-start">+ Link a lesson</button>`, 'Shown with the task, and in the work laptop\'s Learn app.')}
   ${kind === 'sql' ? tfBox('6. Work laptop', `<label class="small"><input type="checkbox" id="tf-onlap" data-act-change="tdb-redraw" ${r.on_laptop ? 'checked' : ''}> Send this task on the work laptop (mail, task board, chat with the manager, Ada's QC)</label>
     ${r.on_laptop && L ? `<div class="row tf-row">${tfIn('tf-lfirst', 'Manager\'s first name', L.first, 'Used in chat and mail')}${tfIn('tf-lcolor', 'Avatar colour', L.color, '', 'type="color"')}${tfIn('tf-ltime', 'Mail time', L.time, 'For example 09:12')}${tfIn('tf-ldue', 'Due', L.due, 'For example Tue 10:00')}</div>
     ${tfTa('tf-lmail', 'Mail (short on purpose)', L.mail, 'The key details come from asking in Chat. HTML paragraphs: &lt;p&gt;…&lt;/p&gt;', 4)}

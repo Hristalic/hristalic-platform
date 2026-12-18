@@ -21,7 +21,7 @@ const LT_APPS = [['mail', 'Mail'], ['tasks', 'Tasks'], ['db', 'Database'], ['cha
    key: true = needed to solve the task (scored). fact = what the card shows once asked; miss = what is still unknown.
    hints = Ada's QC notes; each says what to check and, when the learner never asked, which question would have helped. */
 const LT_TASKS = [
-  { id: 'sql-t1', k: 'sql', from: 'Ana Rotaru', first: 'Ana', role: 'Head of Sales', init: 'AR', color: '#3a48c4', time: '09:12', due: 'Tue 10:00', level: 'Basic',
+  { id: 'sql-t1', k: 'sql', from: 'Ana Rotaru', first: 'Ana', role: 'Head of Sales', init: 'AR', color: '#3a48c4', time: '09:12', due: 'Tue 10:00', level: 'Junior',
     title: 'Top cities for the October review',
     mail: `<p>Hi!</p><p>For tomorrow's sales review I need our <b>top 3 cities by revenue in October</b>. Can you pull that from the database?</p><p>Thanks!<br>Ana</p>`,
     desc: 'Top 3 cities by revenue in October, for Ana\'s sales review on Tuesday. Use the company database.',
@@ -38,7 +38,7 @@ const LT_TASKS = [
       { id: 'month', q: 'Which dates count as October?', a: 'October 1 to 31. All the orders in the database are from October, so you don\'t need a date filter this time.' }
     ],
     hints: { cols: ['cols', 'Ana needs two columns: the city and its revenue.'], rows: ['', 'Ana asked for the <b>top 3</b> cities.'], order: ['sort', 'Ana wants the biggest revenue first.'], values: ['status', 'Check which orders you counted: Ana said only Delivered orders count.'] } },
-  { id: 'sql-t2', k: 'sql', from: 'Diana Munteanu', first: 'Diana', role: 'Analytics Lead', init: 'DM', color: '#6b3fb8', time: '10:02', due: 'Wed 12:00', level: 'Harder',
+  { id: 'sql-t2', k: 'sql', from: 'Diana Munteanu', first: 'Diana', role: 'Analytics Lead', init: 'DM', color: '#6b3fb8', time: '10:02', due: 'Wed 12:00', level: 'Advanced',
     title: 'Customer summary for the CRM team',
     mail: `<p>Hi!</p><p>The CRM team wants to send personal offers. Can you prepare a <b>customer summary</b> for them: who buys from us, how much, and what they like?</p><p>Thanks,<br>Diana</p>`,
     desc: 'A summary per customer for the CRM team\'s personal offers: what they bought, how much, and their favourite category.',
@@ -56,7 +56,7 @@ const LT_TASKS = [
       { id: 'when', q: 'When do you need it?', a: 'By Wednesday at noon.' }
     ],
     hints: { cols: ['cols', 'Diana needs four columns: name, delivered orders, total spend and favourite category.'], rows: ['who', 'Check which customers are in: only those with at least one Delivered order.'], order: ['sort', 'Diana wants the highest spend first.'], values: ['fav', 'Check the counts, the spend and the favourite category (most spend; a tie goes to the first A to Z), using Delivered orders only.'] } },
-  { id: 'sql-t3', k: 'sql', from: 'Ion Bivol', first: 'Ion', role: 'Category Manager', init: 'IB', color: '#b4521d', time: '11:47', due: 'Thu 15:00', level: 'Harder',
+  { id: 'sql-t3', k: 'sql', from: 'Ion Bivol', first: 'Ion', role: 'Category Manager', init: 'IB', color: '#b4521d', time: '11:47', due: 'Thu 15:00', level: 'Advanced',
     title: 'Electronics range review',
     mail: `<p>Hi!</p><p>For the range review I need a <b>sales overview of our Electronics products</b>. Can you put it together from the database?</p><p>Thanks,<br>Ion</p>`,
     desc: 'A sales overview of the Electronics products for Ion\'s range review.',
@@ -326,14 +326,14 @@ function ltSchema() {
 async function ltQC(t) {
   const st = ltState(t.id), sol = ltSol(t), last = r => r[r.length - 1];
   const fail = (key, msg) => { const asked = !key || st.asked.includes(key), q = key && t.asks.find(a => a.id === key);
-    st.comments.push({ t: msg + (asked ? '' : ` Tip: ask ${esc(t.first)} in Chat: "${esc(q.q)}"`) }); st.status = 'progress'; lpRecord('laptop_task', t.id, 'sql', t.level || 'Basic', false); st.sql = ''; st.rows = 0;
+    st.comments.push({ t: msg + (asked ? '' : ` Tip: ask ${esc(t.first)} in Chat: "${esc(q.q)}"`) }); st.status = 'progress'; lpRecord('laptop_task', t.id, 'sql', t.level || 'Junior', false); st.sql = ''; st.rows = 0;
     LT.tip = 'I left a note on your task card. Fix the query in the Database and attach it again.'; };
   let mine, exp;
   try { [mine, exp] = [await runSql(st.sql), await runSql(sol.solution)]; } catch (e) { return fail('', 'Your query gives an error: ' + esc(e.message)); }
   if (sameResult(mine, exp, sol.ordered)) {
     const n = ltKeyAsked(t, st), all = ltKeys(t);
     st.comments.push({ ok: true, t: `QC passed! ${n === all ? 'And great questions to ' + esc(t.first) + '.' : `You asked ${n} of ${all} key questions: next time ask first, it saves time.`} It's ready to send.` });
-    st.status = 'ready'; lpRecord('laptop_task', t.id, 'sql', t.level || 'Basic', true, n, all, { key_questions: n }); LT.tip = `QC passed! Now send your result to ${esc(t.first)} from the task card.`; return;
+    st.status = 'ready'; lpRecord('laptop_task', t.id, 'sql', t.level || 'Junior', true, n, all, { key_questions: n }); LT.tip = `QC passed! Now send your result to ${esc(t.first)} from the task card.`; return;
   }
   const H = t.hints;
   if (!mine.length) return fail('', 'Your query returns no rows.');
