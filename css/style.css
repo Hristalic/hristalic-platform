@@ -502,3 +502,13 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 .pf .pd-2 { gap: 12px; flex-wrap: wrap; align-items: flex-start; }
 .pf .pd-2 > label { flex: 1 1 200px; }
 .pf .pd-2[hidden] { display: none; }
+
+/* Home page "Complete your profile" badge */
+.profile-badge { position: relative; padding-right: 48px; border-left: 4px solid var(--accent); }
+.profile-badge .pb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.profile-badge .pb-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 240px; min-width: 0; }
+.profile-badge .pb-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted, inherit); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.profile-badge .pb-close:hover, .profile-badge .pb-close:focus-visible { background: var(--sunk); color: var(--ink); }
+.pb-ring { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
+.pb-ring span { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--surface); font-weight: 700; font-size: .9rem; }
+@media (max-width: 640px) { .profile-badge .pb-row > .btn { width: 100%; } }
