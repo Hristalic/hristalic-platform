@@ -25,6 +25,7 @@ Open `index.html` in a browser, or visit the live site (GitHub Pages). There is 
 - `js/tasks-db.js`: the task database (Supabase table `tasks`) and the owner's task form on the Admin page
 - `docs/content-structure.md`: the standard structure every subject, lesson and task follows (IDs, levels, main details, blank lesson to copy)
 - `tools/check-content.js`: run `node tools/check-content.js` to list anything that breaks that structure
+- `tools/build-content-sql.js`: run `node tools/build-content-sql.js` to rebuild `docs/content-database.sql` (subjects, lessons, job roles, study paths, task links) for Supabase
 - `docs/tasks-database.sql`: one-time SQL that creates the task table, its access rules and the owner (admin) list
 - `content/<subject>.js`: one file per subject with the long lesson texts (explanation, syntax, Try it, quiz) and the worked examples. A subject's file loads only when someone opens that subject.
 - `data/shopline_mysql.zip`: the Hristalic Corporation practice dataset as a MySQL script

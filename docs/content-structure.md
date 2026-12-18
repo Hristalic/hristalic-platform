@@ -146,8 +146,12 @@ Tasks belong to Jobs, not to a subject: a task practises a job and can use sever
 
 Tasks get two new details for this: **expected time** and **deadline** (for example 2 hours, due in 1 working day).
 
-## Planned database tables
+## Database tables
 
 Diagram: Technical documentation → Content structure and standards. Every table has a hidden automatic `id` plus the readable `code`; the hierarchy lives in columns (`subject_id`, `role_id`), never inside the number.
 
 `subjects`, `lessons` (→ subjects), `lesson_prereqs`, `level_tests` (→ subjects), `job_roles`, `role_subjects` (Required / Recommended), `tasks` (→ main subject; complexity, type one-off / recurring, expected minutes, deadline, XP), `task_roles`, `task_lessons` (clues), plus learner records `learner_progress` (exists), `task_attempts`, `task_summary`, `job_progress`.
+
+Created by `docs/content-database.sql` (generated: run `node tools/build-content-sql.js` after changing content, then run the file again in Supabase; it is safe to run again and updates rows by code). Everyone can read these tables; only admins can change them. Not created yet: `task_attempts`, `task_summary`, `job_progress` (plan B.20, B.21). For now the site still reads content from the code files; the tables are the shared copy that admin pages, reports and later per-user access (B.17) build on.
+
+Task links (`task_roles`, `task_lessons`) are written only for tasks already saved in Admin → tasks, so run the file again after adding a task there.
