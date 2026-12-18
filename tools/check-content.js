@@ -14,7 +14,9 @@ vm.runInContext(read('js/catalog.js').replace(/^const /gm, 'var '), ctx);
 const app = read('js/app.js');
 const grab = name => { const s = app.indexOf('const ' + name + ' = {'); if (s < 0) return {}; let d = 0, i = app.indexOf('{', s);
   for (let j = i; j < app.length; j++) { if (app[j] === '{') d++; else if (app[j] === '}' && --d === 0) return vm.runInContext('(' + app.slice(i, j + 1) + ')', ctx); } };
-const USE = grab('USE'), CATS = grab('CATS'), GROUPS = grab('GROUPS');
+const USE = grab('USE'), CATS = grab('CATS'), GROUPS = grab('GROUPS'), TASK_HELP = grab('TASK_HELP');
+const grabArr = name => { const s = app.indexOf('const ' + name + ' = ['); if (s < 0) return []; const e = app.indexOf('\n];', s); return vm.runInContext('(' + app.slice(app.indexOf('[', s), e + 2) + ')', ctx); };
+const ROLES = grabArr('ROLES');
 ctx.EX = {}; ctx.USE_MORE = {};
 for (const k of Object.keys(ctx.TRACKS)) if (fs.existsSync(path.join(root, 'content', k + '.js'))) vm.runInContext(read('content/' + k + '.js'), ctx);
 const T = ctx.TRACKS;
@@ -61,6 +63,19 @@ for (const [k, t] of Object.entries(T)) {
     const lv = x.level || 'Basic';
     if (!TASK_LEVELS.includes(lv)) bad(w, 'task level is "' + lv + '" (use ' + TASK_LEVELS.join(', ') + ')');
   });
+}
+// Jobs: every role has the main details, lists real tasks, and every task belongs to at least one role and links to lessons
+const taskIds = new Set(Object.values(T).flatMap(t => [t.task, ...(t.moreTasks || [])].filter(Boolean).map(x => x.id)));
+const inRole = new Set();
+for (const r of ROLES) {
+  const w = 'job › ' + (r.id || r.name);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.id || '')) bad(w, 'job role ID: lowercase words joined by "-"');
+  ['name', 'what', 'expect', 'learn', 'tasks'].forEach(f => empty(r[f]) && bad(w, 'job role missing ' + f));
+  (r.tasks || []).forEach(id => { if (!taskIds.has(id)) bad(w, 'lists unknown task "' + id + '"'); inRole.add(id); });
+}
+for (const id of taskIds) {
+  if (!inRole.has(id)) bad('task › ' + id, 'task is in no job role');
+  if (empty(TASK_HELP[id])) bad('task › ' + id, 'task links to no lessons');
 }
 // Prerequisites and links must point to real lessons
 for (const [k, t] of Object.entries(T)) for (const l of t.lessons || []) {

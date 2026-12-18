@@ -1,6 +1,8 @@
 # Content structure: subjects, lessons and tasks
 
-Plan task B.13. Every subject, lesson and task on Hristalic has the same main details and follows one ID scheme, so lessons and tasks link up cleanly and can move into a database later.
+Plan task B.13. Hristalic has three categories: **Foundations** and **Tools** teach (subjects with lessons), **Jobs** practises (job roles with tasks). Every item has the same main details and follows one ID scheme, so tasks link to the lessons they use and everything can move into a database later.
+
+Diagram: Foundations / Tools: Subject → Lessons. Jobs: Job role → Tasks. A task lists the lessons it uses; a job role lists the subjects in its study path.
 
 Check it any time with:
 
@@ -17,13 +19,17 @@ The check lists any item that misses a main detail or breaks the ID scheme. It s
 | --- | --- | --- |
 | Subject | short key, lowercase letters and digits | `sql`, `excel`, `datathink` |
 | Lesson | `<subject>-<name>`, lowercase words or numbers joined by `-` | `sql-where`, `git-1` |
-| Task | `<subject>-t<number>` | `sql-t1`, `excel-t3` |
+| Job role | lowercase words joined by `-` | `data-analyst` |
+| Task | `<main tool>-t<number>` (existing IDs are kept) | `sql-t1`, `excel-t3` |
 
 An ID never changes once learners use it: progress, the learner progress table and the tasks table all store it. If one has to change, add the old ID to the old-to-new map so saved progress moves with it.
 
 ## Levels
 
-One scale everywhere: **Basic**, **Advanced**, **Expert**. Lessons can also be **Bonus** (extra lessons that do not count in progress). Every lesson and every task has a level.
+Two separate scales:
+
+- **Lesson level** (how far into a subject): **Basic**, **Advanced**, **Expert**, plus **Bonus** for extra lessons that do not count in progress.
+- **Task complexity** (how hard the work request is): its own 3-step scale, see Task below. It is not the lesson level: a hard task can use only Basic lessons.
 
 ## Subject
 
@@ -91,19 +97,33 @@ In `js/app.js`, in `USE`:
 
 Writing rules: no term before it has been explained, a concrete example in every explanation, MySQL only in SQL lessons.
 
+## Job role (Jobs category)
+
+In `js/app.js`, `ROLES`.
+
+| Detail | Field | Required |
+| --- | --- | --- |
+| ID | `id` | yes |
+| Name | `name` | yes |
+| What the job does | `what` | yes |
+| What employers expect | `expect` | yes |
+| Study path (subjects) | `learn` | yes |
+| Tasks | `tasks` (task IDs) | yes, every task is in at least one role |
+
 ## Task
 
-Tasks live in the Supabase table `tasks` (Admin → tasks on the live site). The built-in copy in `js/catalog.js` is the fallback.
+Tasks belong to Jobs, not to a subject: a task practises a job and can use several tools. They live in the Supabase table `tasks` (Admin → tasks on the live site); the built-in copy in `js/catalog.js` is the fallback.
 
 | Detail | Column / field | Required |
 | --- | --- | --- |
 | ID | `id` | yes |
-| Subject | `subject` | yes |
-| Level | `level` | yes |
+| Job roles | listed in the role's `tasks` | yes |
+| Complexity | `level` | yes, task scale |
 | Title | `title` | yes |
 | Manager | `manager`, `manager_role` | yes |
 | Brief | `data.brief` | yes |
 | Solution and check | `data.solution` + `expect`/`fields` | yes |
-| Lessons it needs | `data.lessons` (lesson IDs) | yes (B.14) |
-| Skills | `data.skills` | yes (B.14) |
+| Main tool | `subject` | yes (where the practice page sits and how the answer is checked) |
+| Lessons it uses | `data.lessons` (lesson IDs; built-in: `TASK_HELP`) | yes |
+| Skills | `data.skills` | later (B.14) |
 | Status | `status` | draft, live or archived |

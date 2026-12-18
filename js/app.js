@@ -92,25 +92,28 @@ const GROUPS = {
     intro: 'Economics in three parts: how markets and firms work (micro), how the whole economy moves (macro) and how a business makes money (business economics).' }
 };
 
+/* A task ID -> [subject, index] in that subject's task list (null if unknown). */
+const taskRef = id => { id = newId(id); for (const k in TRACKS) { const i = (TRACKS[k].tasks || []).findIndex(x => x.id === id); if (i >= 0) return [k, i]; } return null; };
+/* Jobs: each job role lists its tasks by task ID (docs/content-structure.md). A task can belong to several roles. */
 const ROLES = [
-  { name: 'Data analyst', color: 'var(--sql)', what: 'Answers business questions with data: pulls numbers, checks them and explains what they mean.',
+  { id: 'data-analyst', name: 'Data analyst', color: 'var(--sql)', what: 'Answers business questions with data: pulls numbers, checks them and explains what they mean.',
     expect: ['Turn a vague request into a clear metric, filter and period', 'Write SQL and Excel formulas without help for everyday questions', 'Check totals before sending, and say what you excluded', 'Explain the result in two sentences a manager can act on'],
-    learn: ['datathink', 'dataviz', 'math', 'excel', 'sql', 'bigquery', 'looker', 'git'], tasks: [['datathink', 0], ['sql', 0], ['excel', 0], ['math', 0], ['pybasics', 0]] },
-  { name: 'BI and reporting analyst', color: 'var(--lks)', what: 'Builds the dashboards and recurring reports that teams open every week.',
+    learn: ['datathink', 'dataviz', 'math', 'excel', 'sql', 'bigquery', 'looker', 'git'], tasks: ['datathink-t1', 'workplace-t1', 'sql-t1', 'excel-t1', 'excel-t2', 'excel-t3', 'math-t1', 'git-t1', 'pybasics-t1'] },
+  { id: 'bi-analyst', name: 'BI and reporting analyst', color: 'var(--lks)', what: 'Builds the dashboards and recurring reports that teams open every week.',
     expect: ['Design KPI tiles that match the business definitions', 'Compute ratios correctly at every level (ratio of sums)', 'Keep dashboards fast, tidy and refreshed on schedule', 'Know at least one of Looker Studio, Power BI or Tableau well'],
-    learn: ['datathink', 'dataviz', 'excel', 'sql', 'looker', 'powerbi', 'tableau'], tasks: [['dataviz', 0], ['dataviz', 1], ['looker', 0], ['powerbi', 0], ['tableau', 0], ['python', 0]] },
-  { name: 'Marketing analyst', color: 'var(--mkt)', what: 'Measures campaigns, channels and customer loyalty, and tells marketing where the money works.',
+    learn: ['datathink', 'dataviz', 'excel', 'sql', 'looker', 'powerbi', 'tableau'], tasks: ['dataviz-t1', 'dataviz-t2', 'dataviz-t3', 'looker-t1', 'powerbi-t1', 'tableau-t1', 'python-t1', 'vba-t2'] },
+  { id: 'marketing-analyst', name: 'Marketing analyst', color: 'var(--mkt)', what: 'Measures campaigns, channels and customer loyalty, and tells marketing where the money works.',
     expect: ['Calculate CAC, ROAS, conversion and retention without mistakes', 'Compare campaign results with margin, not only revenue', 'Segment customers and follow them over time', 'Pull campaign and customer data with SQL'],
-    learn: ['datathink', 'dataviz', 'privacy', 'marketing', 'excel', 'sql', 'ga4', 'bigquery', 'looker'], tasks: [['privacy', 0], ['marketing', 0], ['marketing', 1], ['marketing', 2], ['sql', 1]] },
-  { name: 'Operations and inventory analyst', color: 'var(--mgmt)', what: 'Keeps products in stock, stores running and deadlines realistic.',
+    learn: ['datathink', 'dataviz', 'privacy', 'marketing', 'excel', 'sql', 'ga4', 'bigquery', 'looker'], tasks: ['privacy-t1', 'marketing-t1', 'marketing-t2', 'marketing-t3', 'ga4-t1', 'sql-t2'] },
+  { id: 'operations-analyst', name: 'Operations and inventory analyst', color: 'var(--mgmt)', what: 'Keeps products in stock, stores running and deadlines realistic.',
     expect: ['Track stock availability and estimate lost sales', 'Spot slow and fast movers in the product range', 'Plan timelines and flag risks early', 'Turn store and stock data into clear priorities'],
-    learn: ['datathink', 'bizecon', 'management', 'excel', 'sql'], tasks: [['bizecon', 1], ['sql', 2], ['management', 0], ['bizecon', 2]] },
-  { name: 'Finance and business analyst', color: 'var(--fin)', what: 'Checks whether products, projects and investments really make money.',
+    learn: ['datathink', 'bizecon', 'management', 'excel', 'sql'], tasks: ['bizecon-t2', 'sql-t3', 'management-t1', 'bizecon-t3', 'vba-t3'] },
+  { id: 'finance-analyst', name: 'Finance and business analyst', color: 'var(--fin)', what: 'Checks whether products, projects and investments really make money.',
     expect: ['Separate gross from net and revenue from profit', 'Use break-even, payback and NPV to judge an investment', 'Explain how prices, costs and the economy affect results', 'Build clean Excel models others can check'],
-    learn: ['acct', 'finance', 'bizecon', 'micro', 'macro', 'excel', 'sql'], tasks: [['acct', 0], ['finance', 1], ['finance', 0], ['bizecon', 0], ['micro', 0], ['macro', 0]] },
-  { name: 'Data engineer (junior)', color: 'var(--de)', what: 'Moves and cleans data so analysts can trust it.',
+    learn: ['acct', 'finance', 'bizecon', 'micro', 'macro', 'excel', 'sql'], tasks: ['acct-t1', 'finance-t2', 'finance-t1', 'bizecon-t1', 'micro-t1', 'macro-t1', 'vba-t1'] },
+  { id: 'data-engineer', name: 'Data engineer (junior)', color: 'var(--de)', what: 'Moves and cleans data so analysts can trust it.',
     expect: ['Load, clean and validate extracts before they reach reports', 'Write Python that others can rerun', 'Know keys, grain and data types well', 'Document every rule you apply to the data'],
-    learn: ['datathink', 'privacy', 'dataeng', 'pybasics', 'sql', 'sqleng', 'bigquery', 'python', 'git'], tasks: [['dataeng', 0], ['pybasics', 0], ['python', 0]] }
+    learn: ['datathink', 'privacy', 'dataeng', 'pybasics', 'sql', 'sqleng', 'bigquery', 'python', 'git'], tasks: ['dataeng-t1', 'sqleng-t1', 'bigquery-t1', 'pybasics-t1', 'python-t1', 'git-t1'] }
 ];
 
 const TASK_HELP = {
@@ -124,13 +127,16 @@ const TASK_HELP = {
   'bizecon-t1': [['bizecon', 0], ['bizecon', 1]], 'bizecon-t2': [['datathink', 8], ['excel', 14], ['bizecon', 2]], 'bizecon-t3': [['bizecon', 0], ['finance', 2]],
   'pybasics-t1': [['pybasics', 1], ['pybasics', 2]], 'dataeng-t1': [['datathink', 9], ['dataeng', 3], ['python', 2]], 'python-t1': [['python', 1], ['sql', 23], ['datathink', 8], ['datathink', 35]],
   'powerbi-t1': [['powerbi', 1], ['looker', 1], ['datathink', 5]], 'tableau-t1': [['tableau', 2], ['datathink', 8]],
+  'sqleng-t1': [['sql', 22], ['sql', 57], ['sqleng', 0]], 'git-t1': [['git', 0], ['git', 1], ['git', 4]], 'ga4-t1': [['ga4', 2], ['ga4', 3], ['datathink', 39]],
+  'bigquery-t1': [['bigquery', 1], ['bigquery', 2]], 'excel-t2': [['excel', 14]], 'excel-t3': [['excel', 14], ['excel', 38], ['excel', 39]],
+  'vba-t1': [['vba', 5], ['vba', 6], ['vba', 8]], 'vba-t2': [['vba', 6], ['vba', 10], ['vba', 11]], 'vba-t3': [['vba', 6], ['vba', 17]],
   'datathink-t1': [['datathink', 8], ['sql', 23], ['looker', 1]], 'looker-t1': [['looker', 1], ['datathink', 8], ['math', 0], ['datathink', 35]]
 };
 const lessonLink = ([k, i]) => `<a class="track-tag ${TRACKS[k].tag}" href="#${k}-theory-${i + 1}" style="text-transform:none;letter-spacing:0">${TRACKS[k].name}: ${TRACKS[k].lessons[i].title}${P.lessons[TRACKS[k].lessons[i].id] ? ' ✓' : ''}</a>`;
 function helpLinks(id, label) { const h = TASK_HELP[id]; return h ? `<div class="stack" style="gap:6px"><b class="small">${label}</b><div class="row" style="gap:6px">${h.map(lessonLink).join('')}</div></div>` : ''; }
 function roleLevelUp(r) {
   const seen = new Set(), out = [];
-  r.tasks.forEach(([k, i]) => (TASK_HELP[TRACKS[k].tasks[i].id] || []).forEach(x => { const key = x.join(); if (!seen.has(key)) { seen.add(key); out.push(x); } }));
+  r.tasks.forEach(id => (TASK_HELP[id] || []).forEach(x => { const key = x.join(); if (!seen.has(key)) { seen.add(key); out.push(x); } }));
   return out;
 }
 const TOOL_USE = {
@@ -676,17 +682,17 @@ function viewCat(c, role) {
   <a class="link-btn" href="#jobs" style="align-self:flex-start;text-decoration:none">← Job simulator</a>
   <h1>${r.name}</h1><p class="lede">${r.what}</p></div>
 <div class="card role stack" style="--tc:${r.color}">
-  <div class="row" style="justify-content:space-between"><b>Study path: subjects first, then tools</b><span class="pill">${r.tasks.filter(([k, i]) => P.tasks[TRACKS[k].tasks[i].id]).length} of ${r.tasks.length} tasks solved</span></div>
+  <div class="row" style="justify-content:space-between"><b>Study path: subjects first, then tools</b><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} of ${r.tasks.length} tasks solved</span></div>
   ${pathLinks(r.learn)}
   <details><summary>What employers expect</summary><ul class="small">${r.expect.map(e => `<li>${e}</li>`).join('')}</ul></details>
   <details><summary>Lessons that raise your level for this role</summary><div class="row" style="gap:6px;margin-top:8px">${roleLevelUp(r).map(lessonLink).join('')}</div></details>
 </div>
-<section class="stack"><span class="eyebrow">Tasks for this role</span><div class="grid3">${r.tasks.map(([k, i]) => taskCard(k, i)).join('')}</div></section>`; }
+<section class="stack"><span class="eyebrow">Tasks for this role</span><div class="grid3">${r.tasks.map(taskRef).filter(Boolean).map(([k, i]) => taskCard(k, i)).join('')}</div></section>`; }
     const toggle = `<div class="tabs" role="tablist">${[['role', 'By job role'], ['subject', 'By subject']].map(([v, n]) => `<a href="#jobs" role="tab" data-act="jobs-view" data-v="${v}" class="${jobsView === v ? 'on' : ''}">${n}</a>`).join('')}</div>`;
     body = toggle + (jobsView === 'role'
       ? `<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${ROLES.map((r, ri) => `<a class="card role stack" href="#role${ri}" style="--tc:${r.color};text-decoration:none;color:inherit;gap:8px">
   <h3>${r.name}</h3><p class="small muted" style="margin:0">${r.what}</p>
-  <div class="row" style="justify-content:space-between;margin-top:auto"><span class="pill">${r.tasks.filter(([k, i]) => P.tasks[TRACKS[k].tasks[i].id]).length} of ${r.tasks.length} tasks solved</span><b class="small" style="color:var(--accent)">Open role →</b></div></a>`).join('')}</div>`
+  <div class="row" style="justify-content:space-between;margin-top:auto"><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} of ${r.tasks.length} tasks solved</span><b class="small" style="color:var(--accent)">Open role →</b></div></a>`).join('')}</div>`
       : x.groups.map(g => `<section class="stack"><span class="eyebrow">${g.name}</span><div class="grid3">${g.ks.map(jobCard).join('')}${g.soon.map(soonCard).join('')}</div></section>`).join(''));
   } else body = (c === 'tools' ? `<section class="stack"><span class="eyebrow">Suggested study paths in Jobs</span><div class="row" style="gap:8px">${ROLES.map((r, i) => `<a class="btn ghost" href="#role${i}" data-act="open-role" data-i="${i}">${esc(r.name)} →</a>`).join('')}</div></section>` : '') + `<section class="stack"><span class="eyebrow">Choose a subject</span><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${x.items.map(k => GROUPS[k] ? groupCard(k) : trackCard(k)).join('')}</div></section>`;
   return `<div class="stack" style="--tc:${x.color}">
