@@ -155,3 +155,7 @@ Diagram: Technical documentation → Content structure and standards. Every tabl
 Created by `docs/content-database.sql` (generated: run `node tools/build-content-sql.js` after changing content, then run the file again in Supabase; it is safe to run again and updates rows by code). Everyone can read these tables; only admins can change them. Not created yet: `task_attempts`, `task_summary`, `job_progress` (plan B.20, B.21). For now the site still reads content from the code files; the tables are the shared copy that admin pages, reports and later per-user access (B.17) build on.
 
 Task links (`task_roles`, `task_lessons`) are written only for tasks already saved in Admin → tasks, so run the file again after adding a task there.
+
+## Job interview (plan B.19, `js/jobs.js`)
+
+"Take the role" starts a short interview by the role's hiring manager (`JOB_MANAGERS`). For each Required subject: "Have you worked with it?" Yes → 5 random questions from its Basic test (4 or 5 correct = ready); No → to learn. Everyone starts as Junior. Role tasks stay locked until the interview is done, and a task stays locked while its subject is "to learn"; it opens after a retake with a pass, or after 2 stars in that subject's Basic test. Solved tasks always stay open. Saved in the progress bundle as `P.jobs[<role id>].interview` (date, answers per subject). Admin sees every task open.

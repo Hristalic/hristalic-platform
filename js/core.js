@@ -8,7 +8,7 @@ const curTask = k => TRACKS[k].tasks[taskSel[k] || 0];
 
 /* ---------------- Progress (saved in this browser) ---------------- */
 const KEY = 'dpp-progress-v1';
-const emptyP = () => ({ lessons: {}, quiz: {}, stars: {}, logic: {}, tasks: {}, drills: {}, mine: [] });
+const emptyP = () => ({ lessons: {}, quiz: {}, stars: {}, logic: {}, tasks: {}, drills: {}, mine: [], jobs: {} });
 let P = emptyP();
 /* Moves progress saved under an old lesson or task ID (see ID_ALIASES in catalog.js) to the new ID. */
 function migrateIds(p) {
@@ -129,6 +129,9 @@ function mergeP(a, b) {
   r.quiz = Object.assign({}, b.quiz);
   for (const k in a.quiz || {}) { const x = a.quiz[k], y = r.quiz[k]; r.quiz[k] = !y ? x : { ...y, ...x, first_pass: [x.first_pass, y.first_pass].filter(Boolean).sort()[0] || x.first_pass, last_try: [x.last_try, y.last_try].filter(Boolean).sort().pop() || x.last_try }; }
   r.mine = [...new Set([...(a.mine || []), ...(b.mine || [])])];
+  /* Jobs: per role keep both sides' data; the newer interview wins. */
+  r.jobs = Object.assign({}, b.jobs);
+  for (const id in a.jobs || {}) { const x = a.jobs[id], y = r.jobs[id]; r.jobs[id] = !y ? x : { ...y, ...x, interview: [x.interview, y.interview].filter(Boolean).sort((m, n) => m.date < n.date ? 1 : -1)[0] }; }
   for (const k in a) if (!(k in r)) r[k] = a[k];
   for (const k in b) if (!(k in r)) r[k] = b[k];
   return r;

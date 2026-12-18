@@ -685,17 +685,17 @@ function viewCat(c, role) {
   const x = CATS[c];
   let body;
   if (c === 'jobs') {
-    const taskCard = (k, i) => { const t = TRACKS[k], tk = t.tasks[i], ok = P.tasks[tk.id]; return `
-<div class="card">
-  <div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="track-tag ${t.tag}">Uses ${t.name}</span><span class="pill">${tk.level || 'Junior'}</span></span>${ok ? '<span class="pill ok">Solved</span>' : '<span class="pill">Open</span>'}</div>
+    const taskCard = (k, i, r) => { const t = TRACKS[k], tk = t.tasks[i], ok = P.tasks[tk.id], lock = r && !ok ? taskLock(r, k) : ''; return `
+<div class="card ${lock ? 'locked' : ''}">
+  <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px;align-items:flex-start"><span class="track-tag ${t.tag}" style="min-width:0">Uses ${t.name}</span><span class="row" style="gap:6px;flex-wrap:nowrap;flex-shrink:0">${ok ? '<span class="pill ok">Solved</span>' : ''}<span class="pill">${tk.level || 'Junior'}</span></span></div>
   <div class="brief-head"><span class="avatar">${tk.init}</span><div><b>${tk.from}</b><div class="meta">${tk.role}</div></div></div>
   <h3>${tk.title}</h3>
-  <p class="muted small">${tk.brief.replace(/<[^>]+>/g, '').slice(0, 120)}…</p>
-  ${helpLinks(tk.id, 'Clues: lessons that help')}
-  <div class="row" style="margin-top:auto"><button class="btn" data-act="open-task" data-k="${k}" data-i="${i}">${ok ? 'Review task' : 'Start task'}</button></div>
+  <p class="muted small">${shortBrief(tk.brief)}</p>
+  <div class="row" style="margin-top:auto">${lock ? `<span class="small muted">🔒 ${esc(lock)}</span>` : `<button class="btn" data-act="open-task" data-k="${k}" data-i="${i}">${ok ? 'Review task' : 'Start task'}</button>`}</div>
 </div>`; };
     const jobCard = k => TRACKS[k].tasks.map((_, i) => taskCard(k, i)).join('');
     if (role != null && ROLES[role] && !roleLive(ROLES[role]) && !isAdmin()) return `<div class="stack"><a class="link-btn" href="#jobs" style="align-self:flex-start;text-decoration:none">← Job simulator</a><h1>${ROLES[role].name}</h1>${sectionSoon('This job is coming soon', 'Start with the Data analyst job. More jobs follow.')}</div>`;
+    if (role != null && ROLES[role] && view.sub && view.sub.type === 'interview' && view.sub.r === role) return viewInterview(ROLES[role], view.sub);
     if (role != null && ROLES[role]) { const r = ROLES[role]; return `<div class="stack" style="--tc:${r.color}">
   <a class="link-btn" href="#jobs" style="align-self:flex-start;text-decoration:none">← Job simulator</a>
   <h1>${r.name}</h1><p class="lede">${r.what}</p></div>
@@ -706,7 +706,8 @@ function viewCat(c, role) {
   <details><summary>What employers expect</summary><ul class="small">${r.expect.map(e => `<li>${e}</li>`).join('')}</ul></details>
   <details><summary>Lessons that raise your level for this role</summary><div class="row" style="gap:6px;margin-top:8px">${roleLevelUp(r).map(lessonLink).join('')}</div></details>
 </div>
-<section class="stack"><span class="eyebrow">Tasks for this role</span><div class="grid3">${r.tasks.map(taskRef).filter(x => x && subjectOpen(x[0])).map(([k, i]) => taskCard(k, i)).join('')}</div></section>`; }
+${interviewCard(r, role)}
+<section class="stack"><span class="eyebrow">Tasks for this role</span><div class="grid3">${r.tasks.map(taskRef).filter(x => x && subjectOpen(x[0])).map(([k, i]) => taskCard(k, i, r)).join('')}</div></section>`; }
     const toggle = `<div class="tabs" role="tablist">${[['role', 'By job role'], ['subject', 'By subject']].map(([v, n]) => `<a href="#jobs" role="tab" data-act="jobs-view" data-v="${v}" class="${jobsView === v ? 'on' : ''}">${n}</a>`).join('')}</div>`;
     body = toggle + (jobsView === 'role'
       ? `<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${[...ROLES.keys()].sort((a, b) => roleLive(ROLES[b]) - roleLive(ROLES[a])).map(ri => [ROLES[ri], ri]).map(([r, ri]) => !roleLive(r) && !isAdmin() ? `<div class="card role stack soon" style="--tc:${r.color};gap:8px"><div class="row" style="justify-content:space-between"><h3>${r.name}</h3><span class="pill">Coming soon</span></div><p class="small muted" style="margin:0">${r.what}</p></div>` : `<a class="card role stack" href="#role${ri}" style="--tc:${r.color};text-decoration:none;color:inherit;gap:8px">
@@ -725,6 +726,8 @@ ${x.soon.length ? `<section class="stack"><span class="eyebrow">Coming later</sp
 }
 
 const strip = h => String(h || '').replace(/<[^>]+>/g, ' ');
+/* Task card text: the first sentence of the brief, at most about 90 characters. */
+const shortBrief = h => { const t = strip(h).replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim(), m = t.match(/^.{20,}?[.!?](\s|$)/), f = m ? m[0].trim() : t; return esc(f.length > 90 ? f.slice(0, 88).replace(/\s\S*$/, '') + '…' : f); };
 function searchIndex(c) {
   const out = [];
   if (c === 'jobs') {
@@ -1915,6 +1918,7 @@ document.addEventListener('click', async e => {
   }
   if (act === 'open-lesson') return go({ type: 'lesson', i: +b.dataset.i });
   if (act === 'lesson-step') return go({ type: 'lesson', i: view.sub.i, step: +b.dataset.s });
+  if (interviewAct(act, b)) return;
   if (act === 'back') return go(null);
   if (act === 'start-test') return go({ type: 'test', level: +b.dataset.i, n: 0, res: [], ord: [] });
   if (act === 'test-ans') {
