@@ -1412,7 +1412,7 @@ function workHtml(k, tk) {
 }
 
 /* ---------------- Admin: quiz results of all learners ---------------- */
-const ADM = { rows: null, loading: false, err: '', k: 'sql', lesson: null };
+const ADM = { rows: null, loading: false, err: '', k: 'sql', lesson: null, tab: 'tasks' };
 async function loadAdmin() {
   if (ADM.loading) return; ADM.loading = true; ADM.err = '';
   try {
@@ -1436,7 +1436,7 @@ const ADM_COLS = ['learner', 'email', 'work_status', 'role', 'birth_date', 'stat
 const ADM_HEAD = ['Learner', 'Email', 'Work status', 'Position or wanted job', 'Date of birth', 'Quiz status', 'Passed on (first)', 'Last not passed', 'Failed tries before pass', 'Tries after pass', 'Last try'];
 function viewAdmin() {
   if (!ACC.ready) return `<div class="stack"><h1>Admin</h1><p class="lede">Checking your account…</p></div>`;
-  if (sbOn() && ACC.admin && hasAccount()) return viewTaskAdmin();
+  if (sbOn() && ACC.admin && hasAccount()) return ADM.tab === 'progress' ? viewProgressAdmin() : viewTaskAdmin();
   if (!ACC.admin || ACC.mode !== 'cloud' || !hasAccount()) return `<div class="stack"><h1>Admin</h1><div class="msg info">Only the platform owner can open this page, logged in to their platform account.</div></div>`;
   if (!ADM.rows) { loadAdmin(); return `<div class="stack"><h1>Admin</h1><p class="lede">Loading learners' results…</p></div>`; }
   const t = TRACKS[ADM.k], users = ADM.rows, lessons = t.lessons;
@@ -1834,9 +1834,10 @@ document.addEventListener('click', async e => {
     if (act === 'show-drill') { sol.hidden = false; sol.open = true; return; }
     try {
       const [mine, exp] = [await runSql(document.getElementById('dr-' + d.id).value), await runSql(d.sol)];
-      if (sameResult(mine, exp, d.ordered)) { P.drills[d.id] = true; save(); out.innerHTML = `<div class="msg ok">Correct!</div>${resultTable(mine)}`; sol.hidden = false; }
+      const okD = sameResult(mine, exp, d.ordered); lpRecord('drill', d.id, 'sql', '', okD, null, null, { topic: d.topic });
+      if (okD) { P.drills[d.id] = true; save(); out.innerHTML = `<div class="msg ok">Correct!</div>${resultTable(mine)}`; sol.hidden = false; }
       else out.innerHTML = `<div class="msg bad">Not yet. Expected ${exp.length ? exp[exp.length - 1].values.length : 0} row(s) with ${exp.length ? exp[exp.length - 1].columns.length : 0} column(s)${d.ordered ? ', in the right order' : ''}.</div>${mine.length ? resultTable(mine) : ''}`;
-    } catch (err) { out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
+    } catch (err) { lpRecord('drill', d.id, 'sql', '', false, null, null, { topic: d.topic, error: true }); out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
     return;
   }
   if (act === 'open-lesson') return go({ type: 'lesson', i: +b.dataset.i });
@@ -1849,7 +1850,7 @@ document.addEventListener('click', async e => {
   }
   if (act === 'test-next') {
     const s = view.sub; s.n++; s.pick = null;
-    if (s.n >= t.levels[s.level].qs.length) { const st = starsFor(s.res.filter(Boolean).length), key = k + '-' + s.level; if (st > (P.stars[key] || 0)) { P.stars[key] = st; save(); } }
+    if (s.n >= t.levels[s.level].qs.length) { const sc = s.res.filter(Boolean).length, st = starsFor(sc), key = k + '-' + s.level; lpRecord('level_test', key, k, 'Level ' + (s.level + 1), st > 0, sc, t.levels[s.level].qs.length, { stars: st }); if (st > (P.stars[key] || 0)) { P.stars[key] = st; save(); } }
     return route();
   }
   if (act === 'adm-reload') { ADM.rows = null; return route(); }
@@ -1875,6 +1876,7 @@ document.addEventListener('click', async e => {
       if (!pass) r.last_fail = dd;
       r.last_try = dd;
       P.quiz[l.id] = r; if (pass) P.lessons[l.id] = true; save(); pushResults();
+      lpRecord('lesson', l.id, k, l.tier || '', pass, boxes.length - mistakes, boxes.length);
       $('#lesson-done').innerHTML = (pass ? `<div class="msg ok"><b>Passed.</b> Lesson complete.</div>` : `<div class="msg bad"><b>Not passed.</b> More than ${QUIZ_MAX_MISTAKES} mistake. Read the explanations above and try again.</div>`)
         + `<div class="row" style="margin-top:10px"><button class="btn${pass ? ' ghost' : ''}" data-act="quiz-start">Try again</button><button class="btn ghost" data-act="quiz-status">Back to quiz status</button></div>`;
     }
@@ -1886,8 +1888,8 @@ document.addEventListener('click', async e => {
     if (o === a) {
       box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.o === a) x.classList.add('right'); });
       box.dataset.ok = '1'; fb.innerHTML = `<div class="msg ok">Correct. ${esc(qq.e)}</div>`;
-      P.logic[box.dataset.key] = true; save();
-    } else { b.classList.add('wrong'); b.disabled = true; fb.innerHTML = '<div class="msg bad">Not this one. Try another option.</div>'; }
+      P.logic[box.dataset.key] = true; save(); lpRecord('logic', box.dataset.key, k, '', true);
+    } else { lpRecord('logic', box.dataset.key, k, '', false); b.classList.add('wrong'); b.disabled = true; fb.innerHTML = '<div class="msg bad">Not this one. Try another option.</div>'; }
     return;
   }
   if (act === 'run-sql') {
@@ -1900,9 +1902,10 @@ document.addEventListener('click', async e => {
     const out = $('#task-out'), tk = curTask(k), sql = $('#task-sql').value;
     try {
       const [mine, exp] = [await runSql(sql), await runSql(tk.solution)];
-      if (sameResult(mine, exp, tk.ordered)) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${esc(tk.okMsg)}</div>${resultTable(mine)}`; $('#sol').hidden = false; }
+      const okT = sameResult(mine, exp, tk.ordered); lpRecord('task', tk.id, k, tk.level || 'Basic', okT);
+      if (okT) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${esc(tk.okMsg)}</div>${resultTable(mine)}`; $('#sol').hidden = false; }
       else out.innerHTML = `<div class="msg bad">Not yet. Your result doesn't match what was asked for. Check the filter, the grouping, the sort order and the number of rows.</div>${mine.length ? resultTable(mine) : ''}`;
-    } catch (err) { out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
+    } catch (err) { lpRecord('task', tk.id, k, tk.level || 'Basic', false, null, null, { error: true }); out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
     return;
   }
   if (act === 'xl-sheet') {
@@ -1919,7 +1922,8 @@ document.addEventListener('click', async e => {
     const out = $('#task-out'), tk = curTask(k);
     try {
       const v = xlNumber(evalFormula($('#task-fx').value));
-      if (Math.abs(v - tk.expect) < (tk.tol || 0.005)) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${tk.okMsg ? esc(tk.okMsg) : `Correct! €${fmtNum(v)}. The dashboard's €1,920 included the €280 return. Ion can reuse your formula next month.`}</div>`; $('#sol').hidden = false; }
+      const okX = Math.abs(v - tk.expect) < (tk.tol || 0.005); lpRecord('task', tk.id, k, tk.level || 'Basic', okX);
+      if (okX) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${tk.okMsg ? esc(tk.okMsg) : `Correct! €${fmtNum(v)}. The dashboard's €1,920 included the €280 return. Ion can reuse your formula next month.`}</div>`; $('#sol').hidden = false; }
       else out.innerHTML = `<div class="msg bad">Your formula gives ${fmtNum(v)}. ${tk.badHint ? esc(tk.badHint) : "That's not the delivered Electronics total yet. Check both conditions."}</div>`;
     } catch (err) { out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
     return;
@@ -1940,12 +1944,13 @@ document.addEventListener('click', async e => {
   if (act === 'check-task-num') {
     const tk = curTask(k), out = $('#task-out');
     const res = tk.fields.map(f => { const raw = $('#task-' + f.id).value; if (f.o) return { f, v: raw === '' ? NaN : +raw, ok: raw !== '' && +raw === f.a }; const v = parseNum(raw); return { f, v, ok: numOk(raw, f.a, f.tol) }; });
-    if (res.every(r => r.ok)) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${esc(tk.okMsg)}</div>`; $('#sol').hidden = false; }
+    const okN = res.every(r => r.ok); lpRecord('task', tk.id, k, tk.level || 'Basic', okN, res.filter(r => r.ok).length, res.length);
+    if (okN) { P.tasks[tk.id] = true; save(); out.innerHTML = `<div class="msg ok">${esc(tk.okMsg)}</div>`; $('#sol').hidden = false; }
     else out.innerHTML = `<div class="msg bad">${res.map(r => `${r.f.label}: ${isNaN(r.v) ? 'missing' : r.ok ? 'correct' : 'not yet'}`).join(' · ')}. ${esc(tk.badHint)}</div>`;
     return;
   }
   if (act === 'reset-ask') { $('#reset-box').innerHTML = '<span class="small">Delete all stars and solved tasks? </span><button class="btn" data-act="reset-yes">Yes, reset</button>'; return; }
-  if (act === 'reset-yes') { const mine = P.mine; P = emptyP(); P.mine = mine; save(); route(); }
+  if (act === 'reset-yes') { const mine = P.mine; P = emptyP(); P.mine = mine; save(); lpReset(); route(); }
   if (act === 'dl-csv') { const t = b.dataset.t; if (CSV_TABLES[t]) offerDownload(t + '.csv', csvOf(CSV_TABLES[t]), $('#dl-out-' + t)); return; }
   if (act === 'dl-setup') {
     const out = $('#dl-out');
@@ -2012,7 +2017,8 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'dl-mydata' && sbOn()) {
-    const data = JSON.stringify({ exported: new Date().toISOString(), username: ACC.profile.username, email: ACC.profile.email || null, profile: ACC.profile.details || null, account_created: SB.user && SB.user.created_at, progress: P }, null, 2);
+    b.disabled = true; const tries = await lpMyRows(); b.disabled = false;
+    const data = JSON.stringify({ exported: new Date().toISOString(), username: ACC.profile.username, email: ACC.profile.email || null, profile: ACC.profile.details || null, account_created: SB.user && SB.user.created_at, progress: P, tries }, null, 2);
     offerDownload(`hristalic-${ACC.profile.username}-data.json`, data, $('#mydata-out')); return;
   }
   if (act === 'delete-profile-ask' && sbOn()) { $('#del-box').innerHTML = '<span class="small">Delete your account and all your saved progress? This cannot be undone. </span><button class="btn" data-act="delete-profile">Yes, delete</button>'; return; }
