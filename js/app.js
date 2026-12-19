@@ -1344,7 +1344,7 @@ function viewLesson(k, i) {
        <div class="fx"><label for="try-fx">fx</label><input class="formula" id="try-fx" value="${esc(l.tryit)}" spellcheck="false"></div>
        <div class="row"><button class="btn" data-act="run-fx" data-src="try-fx" data-out="try-out">Calculate</button></div>
        <div id="try-out"></div>`;
-  const tryTop = l.runOrder && typeof runOrderHtml === 'function' ? runOrderHtml() + '<hr class="ro-sep"><b>Now fix a query yourself</b>' : '';
+  const tryTop = l.vis && typeof VIS !== 'undefined' && VIS[l.vis] ? visHtml(l.vis) + `<hr class="ro-sep"><b>${VIS[l.vis].after || 'Now try it yourself'}</b>` : '';
   return `<div class="stack" style="--tc:${t.color}">
   <button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
   <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span>${updatedTag(lessonUpdated(l.id))}</div>
