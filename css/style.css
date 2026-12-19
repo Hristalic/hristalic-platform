@@ -512,3 +512,30 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 .pb-ring { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
 .pb-ring span { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--surface); font-weight: 700; font-size: .9rem; }
 @media (max-width: 640px) { .profile-badge .pb-row > .btn { width: 100%; } }
+
+/* Run order stepper (js/runorder.js) */
+.ro { --ro-shape: var(--sql); --ro-shape-soft: var(--sql-soft); --ro-build: #946800; --ro-build-soft: #f8efd6; --ro-present: var(--excel); --ro-present-soft: var(--excel-soft); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+:root[data-theme="dark"] .ro { --ro-build: #e5bd5c; --ro-build-soft: #3a2f08; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ro { --ro-build: #e5bd5c; --ro-build-soft: #3a2f08; } }
+.ro .ro-shape { --c: var(--ro-shape); --cs: var(--ro-shape-soft); }
+.ro .ro-build { --c: var(--ro-build); --cs: var(--ro-build-soft); }
+.ro .ro-present { --c: var(--ro-present); --cs: var(--ro-present-soft); }
+.ro-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.ro-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; }
+.ro-chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.ro-chip.on { background: var(--cs); border-color: var(--c); font-weight: 600; }
+.ro-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: start; }
+@media (max-width: 720px) { .ro-grid { grid-template-columns: minmax(0, 1fr); } }
+.ro-code { list-style: none; margin: 0; padding: 10px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; gap: 4px; }
+.ro-code li { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 6px; border-left: 4px solid transparent; transition: background .2s, opacity .2s; }
+.ro-code li code { font-size: 0.85rem; white-space: pre-wrap; word-break: break-word; background: none; padding: 0; }
+.ro-num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; border: 2px solid var(--c); color: var(--c); background: var(--surface); }
+.ro-code li.now { background: var(--cs); border-left-color: var(--c); }
+.ro-code li.now code { font-weight: 700; }
+.ro-code li.now .ro-num, .ro-code li.done .ro-num { background: var(--c); color: var(--surface); }
+.ro-code li.done { opacity: .75; }
+.ro-out-box { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.ro-stepname { font-weight: 700; color: var(--c); }
+.ro-tbl tr.ro-out td { text-decoration: line-through; opacity: .45; }
+.ro-tbl tr.ro-hl td { background: var(--ro-present-soft); font-weight: 600; }
+.ro-sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
