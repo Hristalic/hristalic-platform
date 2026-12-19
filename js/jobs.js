@@ -3,7 +3,7 @@
    Yes → 10 random questions: 5 from its Basic test and 5 from its Advanced test (4 or 5 of the Basic ones right = ready; 4 or 5 of the Advanced ones right is noted as Advanced). No → skipped, with a note to learn it.
    Tasks that use a subject the learner does not know yet stay locked, as a goal: they open after the interview says yes,
    or after 2 stars in that subject's Basic test. Saved in the progress bundle: P.jobs[roleId].interview. */
-const JOB_MANAGERS = { 'data-analyst': { name: 'Mira Vale', init: 'MV', role: 'Head of Analytics, Hristalic Corporation' } };
+const JOB_MANAGERS = { 'data-analyst': { name: 'Mira Vale', init: 'MV', role: 'Head of Analytics' } };
 const jobOf = r => { const j = (P.jobs = P.jobs || {})[r.id]; if (j) { jobXpScale(j); return j; } return (P.jobs[r.id] = { xp10: 1 }); };
 const interviewDone = r => !!(P.jobs && P.jobs[r.id] && P.jobs[r.id].interview);
 const basicTestKey = k => { const t = TRACKS[k], lv = t && t.levels.find(x => x.tier === 'Basic'); return lv ? k + '-Basic' : null; };
@@ -21,7 +21,7 @@ function taskLock(r, k) {
 }
 
 function interviewCard(r, ri) {
-  const iv = interviewDone(r) && P.jobs[r.id].interview, m = JOB_MANAGERS[r.id] || { name: 'The hiring manager', init: 'HR', role: 'Hristalic Corporation' };
+  const iv = interviewDone(r) && P.jobs[r.id].interview, m = JOB_MANAGERS[r.id] || { name: 'The hiring manager', init: 'HR', role: 'Hiring' };
   if (!iv) return `<div class="card stack" style="--tc:${r.color}">
   <div class="brief-head"><span class="avatar">${m.init}</span><div><b>${esc(m.name)}</b><div class="meta">${esc(m.role)}</div></div></div>
   <h3>Take the role: your job interview</h3>
@@ -39,7 +39,7 @@ function interviewCard(r, ri) {
 }
 
 function viewInterview(r, s) {
-  const m = JOB_MANAGERS[r.id] || { name: 'The hiring manager', init: 'HR', role: 'Hristalic Corporation' };
+  const m = JOB_MANAGERS[r.id] || { name: 'The hiring manager', init: 'HR', role: 'Hiring' };
   const head = `<a class="link-btn" href="#role${s.r}" data-act="iv-quit" style="align-self:flex-start;text-decoration:none">✕ Leave the interview</a>
   <div class="brief-head"><span class="avatar">${m.init}</span><div><b>${esc(m.name)}</b><div class="meta">${esc(m.role)}</div></div></div>`;
   const tools = r.required;
@@ -230,7 +230,7 @@ function jobLevelCard(r, ri) {
   const pct = nx ? Math.min(100, Math.round(100 * xp / nx[1])) : 100;
   const stale = jobStale(r);
   return `<div class="card stack" style="--tc:${r.color}">
-  <div class="row" style="justify-content:space-between"><b>Your job level <button class="link-btn" data-act="job-xpinfo" aria-expanded="${JOB_INFO_OPEN ? 'true' : 'false'}" aria-controls="job-xpinfo" title="How XP and job levels work" style="font-size:1.05em;text-decoration:none">ⓘ</button>: <span class="pill">${esc(lv)}</span> ${esc(r.name)}${stale ? ' <span class="pill" title="No task finished in the last 30 days">Needs a refresh</span>' : ''}</b><span class="small"><b>${xp.toLocaleString('en')} XP</b></span></div>
+  <div class="row" style="justify-content:space-between"><b>Your job level: <span class="pill">${esc(lv)}</span> ${esc(r.name)}${stale ? ' <span class="pill" title="No task finished in the last 30 days">Needs a refresh</span>' : ''}</b><span class="small row" style="gap:8px;align-items:center"><b>${xp.toLocaleString('en')} XP</b> <button class="link-btn" data-act="job-xpinfo" aria-expanded="${JOB_INFO_OPEN ? 'true' : 'false'}" aria-controls="job-xpinfo" title="How XP and job levels work" style="font-size:1.25em;text-decoration:none">ⓘ</button></span></div>
   ${JOB_INFO_OPEN ? jobXpInfo(r, lv) : ''}
   <div class="row" style="gap:4px">${JOB_LEVELS.map((l, n) => `<span class="small ${n <= i ? '' : 'muted'}" style="flex:1;min-width:90px;border-top:4px solid ${n <= i ? 'var(--tc)' : 'var(--line,#ddd)'};padding-top:4px">${esc(l[0])}</span>`).join('')}</div>
   ${nx ? `<div class="bar" style="height:8px;border-radius:99px;background:var(--line,#ddd);overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--tc)"></i></div>

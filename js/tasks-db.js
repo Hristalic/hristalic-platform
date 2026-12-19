@@ -43,7 +43,7 @@ function tdbApply(r) {
   const d = r.data || {};
   let [, c] = tdbTaskOf(r.id);
   if (!c) { c = { id: r.id }; T.moreTasks = T.moreTasks || []; T.moreTasks.push(c); T.tasks.push(c); }
-  Object.assign(c, { from: r.manager, role: r.manager_role + TDB_CORP, init: d.init || tdbInit(r.manager), time: d.time || '', title: r.title, brief: d.brief || '',
+  Object.assign(c, { from: r.manager, role: tdbStrip(r.manager_role),  // no company name on tasks (Hristina 2026-12-19) init: d.init || tdbInit(r.manager), time: d.time || '', title: r.title, brief: d.brief || '',
     hints: d.hints || [], solution: d.solution || '' });
   if (d.okMsg) c.okMsg = d.okMsg; else if (r.kind !== 'excel') c.okMsg = 'Correct! Compare your answer with the model solution below.'; else delete c.okMsg;
   if (r.level && r.level !== 'Junior') c.level = r.level; else delete c.level;
@@ -146,7 +146,7 @@ function viewTaskForm() {
     ${tfIn('tf-position', 'Order in lists', r.position, 'Smaller comes first', 'inputmode="numeric"')}</div>
     ${tfIn('tf-title', 'Title', r.title, 'Short, like a mail subject')}
     <p class="small muted" style="margin:0">Answer type: <b>${esc(TDB_KIND_NAME[kind])}</b></p>`)}
-  ${tfBox('2. Manager who gives the task', `<div class="row tf-row">${tfIn('tf-manager', 'Name', r.manager, 'First and last name')}${tfIn('tf-role', 'Role', r.manager_role, `Without "${esc(TDB_CORP.slice(2))}"`)}${tfIn('tf-init', 'Initials', d.init, 'Empty = from the name', 'maxlength="3"')}${tfIn('tf-time', 'Sent at', d.time, 'For example Mon 09:12')}</div>`)}
+  ${tfBox('2. Manager who gives the task', `<div class="row tf-row">${tfIn('tf-manager', 'Name', r.manager, 'First and last name')}${tfIn('tf-role', 'Role', r.manager_role, 'Job title only, no company')}${tfIn('tf-init', 'Initials', d.init, 'Empty = from the name', 'maxlength="3"')}${tfIn('tf-time', 'Sent at', d.time, 'For example Mon 09:12')}</div>`)}
   ${tfBox('3. Brief', tfTa('tf-brief', 'Full brief', d.brief, 'Everything the learner needs on the practice page. Bold key words with &lt;b&gt;…&lt;/b&gt;.', 4)
     + `<div class="stack"><b>Skills practised</b>${tfIn('tf-skills', 'Skills', (d.skills || []).join(', '), 'Comma between skills, for example GROUP BY, SUM, filtering')}</div>
     <div class="stack"><b>Data tables used</b><div class="row tf-checks">${tables.map(t => `<label class="small"><input type="checkbox" class="tf-tbl" value="${t}" ${(d.tables || []).includes(t) ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>`)}

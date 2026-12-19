@@ -309,7 +309,7 @@ function homeWorkCard() {
     <h2>${esc(next.title)}</h2>
     <p class="muted">${busy ? `${esc(next.first)} (${esc(next.role)}) is waiting for this task.` : `${esc(next.first)} (${esc(next.role)}) sent you a new task.`}</p>
     <div class="back-bar" role="img" aria-label="${done} of ${all.length} tasks done"><i style="width:${pct}%"></i></div>
-    <span class="small muted">${done}/${all.length} tasks done at Hristalic Corporation</span>
+    <span class="small muted">${done}/${all.length} tasks done</span>
     <div class="row"><a class="btn btn-big" href="#laptop">${busy ? 'Continue working' : 'Open my work laptop'} →</a></div>
   </div>`;
 }
@@ -1447,7 +1447,7 @@ function jobTaskSection(k, ti, demo) {
   ${demo ? gateCard('Solve this task with a free account', 'Anyone can read the task. To write your query, check your answer and save your progress, log in or create a free account. It takes a minute: just an email, a username and a password.') : `<div class="card">${work}<div id="task-out" aria-live="polite"></div>
     <details id="sol" ${solved ? '' : 'hidden'}><summary>Model solution</summary><pre class="code" style="white-space:pre-wrap">${esc(tk.solution)}</pre></details>
   </div><div id="job-fb-slot">${jobFeedbackCard(tk.id)}</div>`}
-  ${demo ? '<p class="small muted">Hristalic Corporation is a fictional company and all data is made up.</p>' : '<p class="small muted">More Hristalic Corporation tasks are on the way.</p>'}
+  ${demo ? '<p class="small muted">Hristalic Corporation is a fictional company and all data is made up.</p>' : '<p class="small muted">More tasks are on the way.</p>'}
 </section>`;
 }
 function workHtml(k, tk) {
