@@ -241,6 +241,7 @@ function viewHome() {
   <div><b class="home-n">3</b><div><strong>Solve real tasks</strong><span>Requests from managers at a fictional online shop.</span></div></div>
 </section>
 <div class="home-actions"><a class="btn btn-big" href="#check">Check my level · 3 min</a><a class="btn btn-big ghost" href="#learn">Browse lessons</a></div>
+${helpGrowCard()}
 <p class="footer-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
 ${homeWorkplace(tk)}`;
 }
@@ -286,7 +287,8 @@ ${homeProfileBadge()}
   <div class="back-pair">${cont}${homeWorkCard()}</div>
 </section>
 <div class="home-actions back-links"><a class="btn ghost" href="#check">Check my level</a><a class="btn ghost" href="#learn">Browse lessons</a></div>
-${homeWorkplace(demo)}`;
+${homeWorkplace(demo)}
+${helpGrowCard()}`;
 }
 
 /* Ada's greeting on the home page: visitors are invited to log in, logged-in learners are greeted by nickname. */
@@ -653,6 +655,12 @@ document.addEventListener('input', e => {
   const s = scState(+t.dataset.r); s.note[t.dataset.id] = t.value.slice(0, 500); scSave();
 });
 
+/* "Help Hristalic grow": ideas, feedback and contributions by email (Hristina 2026-12-19). On the home page bottom and on How it works. */
+function helpGrowCard(id) {
+  return `<section class="stack" ${id ? `id="${id}"` : ''}><span class="eyebrow">Help Hristalic grow</span>
+  <div class="card stack" style="gap:8px"><h3 style="margin:0">Share an idea, feedback or a task of your own</h3><p class="muted" style="margin:0">Something unclear, missing or broken? Tell us. Work in any field? Write a lesson or a real-looking job task for learners: your name goes on what you write, and you get a contributor profile and a reference letter.</p><div class="row" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><a class="btn ghost" href="mailto:${HL_MAIL}?subject=${encodeURIComponent('Hristalic: idea, feedback or contribution')}">Write to us</a><span class="small muted" style="margin-left:auto;text-align:right;font-style:italic">${HL_MAIL}</span></div></div>
+</section>`;
+}
 const HL_MAIL = (window.HRISTALIC_CONFIG && HRISTALIC_CONFIG.contactEmail) || 'hristalic.team@gmail.com';
 function viewHow() {
   return `<div class="stack"><h1>How it works</h1><p class="lede">Every subject follows the same three steps, and the Job simulator puts them together in real-looking tasks.</p></div>
@@ -679,9 +687,7 @@ function viewHow() {
   <div class="card"><h3>Tools</h3><p class="muted">Excel, SQL for analysis, SQL for engineering, BigQuery, GA4, Looker Studio, Python, Power BI, Tableau and Git. Both SQL subjects have a Setup tab to install MySQL on your computer.</p><a class="small" href="#tools">Open Tools →</a></div>
   <div class="card"><h3>Job simulator</h3><p class="muted">Tasks grouped by job role, with what employers expect and the lessons that help.</p><a class="small" href="#jobs">Open the Job simulator →</a></div>
 </div></section>
-<section class="stack" id="how-contribute"><span class="eyebrow">Help Hristalic grow</span>
-  <div class="card stack" style="gap:8px"><h3 style="margin:0">Share an idea, feedback or a task of your own</h3><p class="muted" style="margin:0">Something unclear, missing or broken? Tell us. Work in any field? Write a lesson or a real-looking job task for learners: your name goes on what you write, and you get a contributor profile and a reference letter.</p><div class="row" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><a class="btn ghost" href="mailto:${HL_MAIL}?subject=${encodeURIComponent('Hristalic: idea, feedback or contribution')}">Write to us</a><span class="small muted" style="margin-left:auto;text-align:right;font-style:italic">${HL_MAIL}</span></div></div>
-</section>
+${helpGrowCard('how-contribute')}
 <section class="stack"><span class="eyebrow">Your progress</span><div class="card"><p class="muted">Create a profile under <b>Sign in</b>, then press <b>+ Add to my subjects</b> on the subjects you study. My progress shows only those.</p></div></section>`;
 }
 
