@@ -708,7 +708,8 @@ function viewCat(c, role) {
     if (role != null && ROLES[role] && view.sub && view.sub.type === 'interview' && view.sub.r === role) return viewInterview(ROLES[role], view.sub);
     if (role != null && ROLES[role]) { const r = ROLES[role]; return `<div class="stack" style="--tc:${r.color}">
   <a class="link-btn" href="#jobs" style="align-self:flex-start;text-decoration:none">← Job simulator</a>
-  <h1>${r.name}</h1><p class="lede">${r.what}</p></div>
+  <h1>${r.name}</h1><p class="lede">${r.what}</p>${jobGuide()}</div>
+${roleTips(r)}
 <div class="card role stack" style="--tc:${r.color}">
   <div class="row" style="justify-content:space-between"><b>Study path</b><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} tasks done</span></div>
   <span class="small"><b>Required</b></span>${pathLinks(r.required)}
@@ -721,7 +722,7 @@ ${jobLevelCard(r, role)}
 ${jobTasksSection(r, role, taskCard)}`; }
     if (!isAdmin()) jobsView = 'role';  /* learners see jobs, not a list of every task (plan B.28); admins keep By subject */
     const toggle = !isAdmin() ? '' : `<div class="tabs" role="tablist">${[['role', 'By job role'], ['subject', 'By subject']].map(([v, n]) => `<a href="#jobs" role="tab" data-act="jobs-view" data-v="${v}" class="${jobsView === v ? 'on' : ''}">${n}</a>`).join('')}</div>`;
-    body = toggle + (jobsView === 'role'
+    body = jobGuide() + jobTip(['pick']) + toggle + (jobsView === 'role'
       ? `<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${[...ROLES.keys()].sort((a, b) => roleLive(ROLES[b]) - roleLive(ROLES[a])).map(ri => [ROLES[ri], ri]).map(([r, ri]) => !roleLive(r) && !isAdmin() ? `<div class="card role stack soon" style="--tc:${r.color};gap:8px"><div class="row" style="justify-content:space-between"><h3>${r.name}</h3><span class="pill">Coming soon</span></div><p class="small muted" style="margin:0">${r.what}</p></div>` : `<a class="card role stack" href="#role${ri}" style="--tc:${r.color};text-decoration:none;color:inherit;gap:8px">
   <h3>${r.name}</h3><p class="small muted" style="margin:0">${r.what}</p>
   <div class="row" style="justify-content:space-between;margin-top:auto"><span class="pill">${r.tasks.filter(id => P.tasks[newId(id)]).length} tasks done</span><b class="small" style="color:var(--accent)">Open role →</b></div></a>`).join('')}
