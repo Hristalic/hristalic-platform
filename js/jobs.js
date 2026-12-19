@@ -74,7 +74,7 @@ function interviewAct(act, b) {
   const s = view.sub; if (!s || s.type !== 'interview') return true;
   const r = ROLES[s.r], tools = r.required;
   const nextTool = () => { s.ti++; s.step = s.ti < tools.length ? 'ask' : 'done'; };
-  if (act === 'iv-quit') { view.sub = null; return true; }
+  if (act === 'iv-quit') { go(null); return true; }  // re-render: the link's hash is the same page, so no hashchange fires
   if (act === 'iv-next') s.step = 'ask';
   if (act === 'iv-no') { s.tools[tools[s.ti]] = { said: 'no', ok: false }; nextTool(); }
   if (act === 'iv-yes') { const T = TRACKS[tools[s.ti]], pick = tier => { const lv = T.levels.find(x => x.tier === tier); return testDraw(lv ? lv.qs : [], 5).map(q => ({ ...q, tier })); };
