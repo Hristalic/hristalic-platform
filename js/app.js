@@ -653,6 +653,7 @@ document.addEventListener('input', e => {
   const s = scState(+t.dataset.r); s.note[t.dataset.id] = t.value.slice(0, 500); scSave();
 });
 
+const HL_MAIL = (window.HRISTALIC_CONFIG && HRISTALIC_CONFIG.contactEmail) || 'hristalic.team@gmail.com';
 function viewHow() {
   return `<div class="stack"><h1>How it works</h1><p class="lede">Every subject follows the same three steps, and the Job simulator puts them together in real-looking tasks.</p></div>
 <section class="stack">
@@ -678,6 +679,10 @@ function viewHow() {
   <div class="card"><h3>Tools</h3><p class="muted">Excel, SQL for analysis, SQL for engineering, BigQuery, GA4, Looker Studio, Python, Power BI, Tableau and Git. Both SQL subjects have a Setup tab to install MySQL on your computer.</p><a class="small" href="#tools">Open Tools →</a></div>
   <div class="card"><h3>Job simulator</h3><p class="muted">Tasks grouped by job role, with what employers expect and the lessons that help.</p><a class="small" href="#jobs">Open the Job simulator →</a></div>
 </div></section>
+<section class="stack" id="how-contribute"><span class="eyebrow">Help Hristalic grow</span><div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+  <div class="card stack" style="gap:8px"><h3 style="margin:0">Share an idea or feedback</h3><p class="muted" style="margin:0">Something unclear, missing or broken? Tell us. Every message is read.</p><a class="btn ghost" style="align-self:flex-start" href="mailto:${HL_MAIL}?subject=${encodeURIComponent('Idea or feedback for Hristalic')}">Write to us</a></div>
+  <div class="card stack" style="gap:8px"><h3 style="margin:0">Contribute a subject or task</h3><p class="muted" style="margin:0">Work in any field? Write a lesson or a real-looking job task for learners. Your name goes on what you write, and you get a contributor profile and a reference letter.</p><a class="btn ghost" style="align-self:flex-start" href="mailto:${HL_MAIL}?subject=${encodeURIComponent('I would like to contribute to Hristalic')}">Write to us</a></div>
+</div><p class="small muted" style="margin:0">Email: <a href="mailto:${HL_MAIL}">${HL_MAIL}</a></p></section>
 <section class="stack"><span class="eyebrow">Your progress</span><div class="card"><p class="muted">Create a profile under <b>Sign in</b>, then press <b>+ Add to my subjects</b> on the subjects you study. My progress shows only those.</p></div></section>`;
 }
 
@@ -1864,7 +1869,7 @@ function route() {
   else if (GROUPS[h]) { nav = catOf(GROUPS[h].items[0]); html = viewGroup(h); }
   else if (h === 'progress') { nav = 'progress'; html = viewProgress(); }
   else if (h === 'admin') { nav = 'admin'; html = viewAdmin(); }
-  else if (h === 'how') { nav = 'how'; html = viewHow(); }
+  else if (h === 'how' || h === 'how-contribute') { nav = 'how'; html = viewHow(); if (h === 'how-contribute') setTimeout(() => { const e = document.getElementById('how-contribute'); if (e) e.scrollIntoView({ block: 'start' }); }, 50); }
   else if (h === 'privacy') { nav = ''; html = viewPrivacy(); }
   else if (h === 'terms') { nav = ''; html = viewTerms(); }
   else if (h === 'check') { nav = 'home'; html = viewCheckPick(); }
