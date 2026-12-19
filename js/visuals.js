@@ -1,6 +1,6 @@
 /* ---------------- Interactive step-by-step visuals (lesson Try it) ----------------
-   One engine, many visuals. A lesson turns one on with  vis: '<id>'  in content/<subject>.js;
-   app.js shows visHtml(id) at the top of the Try it step, above the exercise.
+   One engine, many visuals. A lesson turns one on with  visual: '<id>'  in content/<subject>.js (content standard);
+   app.js registers every VIS in LESSON_VISUALS and shows it at the top of the Try it step, above the exercise.
 
    To add a visual, add VIS['<id>'] = {
      title, hint,                         text above the visual

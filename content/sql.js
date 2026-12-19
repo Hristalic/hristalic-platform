@@ -584,7 +584,7 @@ GROUP BY city;                  -- 5. split by the same dimension</pre>
         ]
     },
     'sql-gbsteps': {
-      vis: 'gbsteps',
+      visual: 'gbsteps',
       body: `<p>Take this query: delivered orders and revenue per city.</p>
 <pre class="code">SELECT city, COUNT(*) AS orders, SUM(amount) AS revenue
 FROM orders
@@ -738,7 +738,7 @@ LIMIT 2;                              -- 7. show the first 2</pre>
         ]
     },
     'sql-exec': {
-      vis: 'runorder',
+      visual: 'runorder',
       body: `<p>Every query has <b>two orders</b>, and they are a little different:</p>
 <ul><li><b>The writing order</b> is a grammar rule. The keywords must be written as <b>SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT</b>. You can skip the ones you do not need, but you cannot swap them: <code>SELECT city FROM orders GROUP BY city WHERE status = 'Delivered'</code> is a syntax error, because WHERE must come before GROUP BY.</li>
 <li><b>The running order</b> is the logic the database follows to build the result: <b>FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT</b>. First it needs the table, then the rows, then the groups, and only then can it calculate and name the columns you asked for.</li></ul>
@@ -1073,7 +1073,7 @@ JOIN customers AS c ON o.customer_id = c.customer_id;</pre>
         ]
     },
     'sql-jointypes': {
-      vis: 'jointypes',
+      visual: 'jointypes',
       body: `<p>The JOIN types differ in <b>one thing only</b>: what happens to rows that find <b>no match</b> on the other side. We use two tiny tables. Nina (C09) has no orders, and order 1013 belongs to a customer C10 who is not in the customer table.</p>
 <div class="grid2"><div><b>c</b> (customers)<div class="tbl-wrap"><table class="data"><thead><tr><th>customer_id</th><th>name</th></tr></thead><tbody><tr><td>C01</td><td>Maria</td></tr><tr><td>C02</td><td>Andrei</td></tr><tr><td>C09</td><td>Nina</td></tr></tbody></table></div></div><div><b>o</b> (orders)<div class="tbl-wrap"><table class="data"><thead><tr><th>order_id</th><th>customer_id</th><th>amount</th></tr></thead><tbody><tr><td>1001</td><td>C01</td><td>420</td></tr><tr><td>1002</td><td>C02</td><td>85</td></tr><tr><td>1005</td><td>C02</td><td>45</td></tr><tr><td>1013</td><td>C10</td><td>60</td></tr></tbody></table></div></div></div>
 <p><b>Which table is LEFT and which is RIGHT?</b> It is only about <b>where you write it</b>. In <code>FROM c LEFT JOIN o</code>, the table in <b>FROM</b> (written first, on the left of the word JOIN) is the <b>left</b> table; the table <b>after JOIN</b> (on its right) is the <b>right</b> table. Read the query as one line from left to right: <code>c</code> … JOIN … <code>o</code>. Swap the two names and left and right swap too.</p>
@@ -2120,7 +2120,7 @@ ORDER BY days.d;</pre>
         ]
     },
     'sql-window': {
-      vis: 'window',
+      visual: 'window',
       body: `<p>GROUP BY collapses rows: 12 orders become one line per city. A <b>window function</b> also calculates across a group of rows, but <b>keeps every row</b> and writes the result next to it. You see each order <b>and</b> its city total on the same line.</p>
 <p>What makes a function a window function is the <code>OVER ( … )</code> part after it. Inside OVER you describe the "window", the rows it may look at:</p>
 <ul><li><code>PARTITION BY city</code>: split the rows into groups, like GROUP BY, but without collapsing them. Leave it out and the window is the whole result.</li>

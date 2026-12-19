@@ -546,3 +546,4 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 .ro-tbl tr.ro-hl td { background: var(--excel-soft); font-weight: 600; }
 .ro-null { font-style: italic; color: var(--muted); font-size: 0.8em; }
 .ro-sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
+.ro-modes .tierbtn { padding: 6px 12px; font-size: 0.85rem; font-weight: 600; }
