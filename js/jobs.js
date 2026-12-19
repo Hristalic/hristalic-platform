@@ -184,7 +184,7 @@ let JOB_INFO_OPEN = false;  // the ⓘ panel next to "Your job level"
 /* The ⓘ panel: what each task pays and what each level needs. */
 function jobXpInfo(r, lv) {
   const mid = jobMidDone(r), cur = JOB_LEVELS.findIndex(l => l[0] === lv);
-  return `<div id="job-xpinfo" role="dialog" aria-label="How XP works" style="position:absolute;top:44px;right:12px;z-index:20;width:min(440px,calc(100% - 24px));background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 16px">
+  return `<div id="job-xpinfo" role="dialog" aria-label="How XP works" style="position:absolute;top:44px;right:12px;z-index:20;width:min(440px,calc(100% - 24px));background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 16px;max-height:70vh;overflow:auto">
   <button class="link-btn" data-act="job-xpinfo" aria-label="Close" style="position:absolute;top:8px;right:10px;font-size:1.1em;text-decoration:none">✕</button><b>How XP works</b>
   <ul class="small" style="margin:6px 0">
     <li>Junior task: <b>${JOB_XP.Junior} XP</b> (repeat ${JOB_XP_REPEAT.Junior})</li>
@@ -197,7 +197,13 @@ function jobXpInfo(r, lv) {
     ${JOB_LEVELS.map((l, n) => `<li${n === cur ? ' style="font-weight:600"' : ''}>${esc(l[0])}: ${n === 0 ? 'start, after the job interview' : `${l[1].toLocaleString('en')} XP${l[2] ? ` + ${l[2]} Mid tasks done` : ''}`}${n === cur ? ' · you are here' : n < cur ? ' ✓' : ''}</li>`).join('')}
     <li>🏅 Role mastered badge: ${JOB_MASTER[0].toLocaleString('en')} XP + ${JOB_MASTER[1]} Mid tasks done</li>
   </ul>
-  <span class="small muted">Mid and Mid · Challenge tasks both count as Mid tasks (you have ${mid}). When you reach a level, you are asked if you want to grow. Levels never go down.</span></div>`;
+  <span class="small muted">Mid and Mid · Challenge tasks both count as Mid tasks (you have ${mid}). When you reach a level, you are asked if you want to grow. Levels never go down.</span>
+  <b style="display:block;margin-top:10px">What the levels mean</b>
+  <ul class="small" style="margin:6px 0 0">
+    <li><b>Junior</b>: you do clear tasks with guidance and tips.</li>
+    <li><b>Mid</b>: you work on your own, on less clear asks and harder data.</li>
+    <li><b>Why no Senior?</b> Senior comes from years of real work: leading projects, making decisions, guiding others. Practice can't fully prove that, so Hristalic stops at Mid · Progressive.</li>
+  </ul></div>`;
 }  // XP and Mid tasks done for the "Role mastered" badge
 const JOB_REFRESH_DAYS = 30;  // Mid levels show "needs a refresh" after this many days without a finished task
 function jobNewAttempt(tk, repeat) {
