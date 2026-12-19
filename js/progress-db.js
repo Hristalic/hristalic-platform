@@ -101,7 +101,7 @@ async function lpaLoad() {
   } catch (e) { LPA.err = 'The numbers could not be loaded. Press Refresh to try again.'; LPA.items = []; LPA.levels = []; }
   LPA.loading = false; if ((location.hash || '').slice(1) === 'admin') route();
 }
-const admTabs = () => `<div class="row" role="tablist" aria-label="Admin pages" style="gap:6px">${[['tasks', 'Tasks'], ['progress', 'Learner progress']].map(([v, n]) => `<button class="btn${ADM.tab === v ? '' : ' ghost'}" role="tab" aria-selected="${ADM.tab === v}" data-act="adm-tab" data-v="${v}">${n}</button>`).join('')}</div>`;
+const admTabs = () => `<div class="row" role="tablist" aria-label="Admin pages" style="gap:6px">${[['tasks', 'Tasks'], ['progress', 'Learner progress'], ['values', 'New values']].map(([v, n]) => `<button class="btn${ADM.tab === v ? '' : ' ghost'}" role="tab" aria-selected="${ADM.tab === v}" data-act="adm-tab" data-v="${v}">${n}</button>`).join('')}</div>`;
 /* Per subject and level: lessons in that level, learners who started it, and learners who passed all its lessons. */
 function lpaLevelRows() {
   const out = [], by = {};
@@ -153,7 +153,7 @@ function lpaCsv() {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act^="lpa-"],[data-act="adm-tab"]'); if (!b || !ACC.admin) return;
   const act = b.dataset.act;
-  if (act === 'adm-tab') { ADM.tab = b.dataset.v; if (ADM.tab === 'progress') LPA.items = null; route(); return; }
+  if (act === 'adm-tab') { ADM.tab = b.dataset.v; if (ADM.tab === 'progress') LPA.items = null; if (ADM.tab === 'values') REFA.rows = null; route(); return; }
   if (act === 'lpa-reload') { LPA.items = null; route(); return; }
   if (act === 'lpa-csv') offerDownload(`hristalic-learner-progress-${new Date().toISOString().slice(0, 10)}.csv`, lpaCsv(), $('#lpa-out'));
 });

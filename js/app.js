@@ -856,7 +856,8 @@ document.addEventListener('click', e => {
    One try per question. Pass = at most 1 mistake. Saved per user in P.quiz[lessonId] = { first_pass, last_try } (dates only, no scores). */
 const QUIZ_MAX_MISTAKES = 1;
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const fmtDay = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+/* Every date on the site is written YYYY-MM-DD (plan B.29). */
+const fmtDay = s => s ? String(s).slice(0, 10) : '';
 function quizState(id) {
   const r = (P.quiz || {})[id];
   if (r && r.first_pass) return { cls: 'ok', label: 'Passed', note: 'on ' + fmtDay(r.first_pass) };
@@ -1519,7 +1520,7 @@ const ADM_COLS = ['learner', 'email', 'work_status', 'role', 'birth_date', 'stat
 const ADM_HEAD = ['Learner', 'Email', 'Work status', 'Position or wanted job', 'Date of birth', 'Quiz status', 'Passed on (first)', 'Last not passed', 'Failed tries before pass', 'Tries after pass', 'Last try'];
 function viewAdmin() {
   if (!ACC.ready) return `<div class="stack"><h1>Admin</h1><p class="lede">Checking your account…</p></div>`;
-  if (sbOn() && ACC.admin && hasAccount()) return ADM.tab === 'progress' ? viewProgressAdmin() : viewTaskAdmin();
+  if (sbOn() && ACC.admin && hasAccount()) return ADM.tab === 'progress' ? viewProgressAdmin() : ADM.tab === 'values' ? viewRefAdmin() : viewTaskAdmin();
   if (!ACC.admin || ACC.mode !== 'cloud' || !hasAccount()) return `<div class="stack"><h1>Admin</h1><div class="msg info">Only the platform owner can open this page, logged in to their platform account.</div></div>`;
   if (!ADM.rows) { loadAdmin(); return `<div class="stack"><h1>Admin</h1><p class="lede">Loading learners' results…</p></div>`; }
   const t = TRACKS[ADM.k], users = ADM.rows, lessons = t.lessons;
@@ -1569,7 +1570,7 @@ function accountForm(p, edit) {
   <div class="row" style="gap:12px;flex-wrap:wrap"><label for="pf-first" style="flex:1 1 200px"><b>First name</b><span class="req" aria-hidden="true">*</span><input id="pf-first" required aria-required="true" maxlength="60" autocomplete="given-name" value="${v('first_name')}"></label>
   <label for="pf-last" style="flex:1 1 200px"><b>Last name</b><span class="req" aria-hidden="true">*</span><input id="pf-last" required aria-required="true" maxlength="60" autocomplete="family-name" value="${v('last_name')}"></label></div>
   <p class="small muted" style="margin:-4px 0 0">Write your name as in your ID document: it is used on certificates.</p>
-  <label for="pf-birth"><b>Date of birth</b> <span class="small muted">optional</span><input id="pf-birth" type="date" min="1920-01-01" max="${today()}" value="${v('birth_date')}"></label>
+  <label for="pf-by"><b>Date of birth</b> <span class="small muted">optional</span>${birthPicker('pf', p.birth_date)}</label>
   <label for="pf-status"><b>Work status</b><span class="req" aria-hidden="true">*</span><select id="pf-status" required aria-required="true"><option value="" ${st ? '' : 'selected'}>Choose…</option>${STATUS_OPTS.map(o => `<option ${o === st ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
   <label for="pf-jobsel" id="pf-jobsel-w" ${st === 'Not employed' || st === 'On a pause' ? '' : 'hidden'}><b>The job you want</b> <span class="small muted">optional</span><select id="pf-jobsel"><option value="">Not now</option>${ROLES.map(r => `<option ${r.name === job ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}<option value="__other" ${job && !inList ? 'selected' : ''}>Other: type it</option></select></label>
   <label for="pf-job" id="pf-job-w" ${showText ? '' : 'hidden'}><b id="pf-job-l">${st === 'Employed' ? 'Your current position' : 'Type the job you want'}</b> <span class="small muted">optional</span><input id="pf-job" maxlength="80" value="${showText ? esc(job) : ''}"></label>
@@ -1628,20 +1629,19 @@ function pdSelect(id, opts, val, first) {
 }
 function profileFields(d, full) {
   d = d || {}; const v = k => esc(d[k] || ''), req = '<span class="req" aria-hidden="true">*</span>', opt = '<span class="small muted">optional</span>';
-  const want = d.wanted_job || '', inList = ROLES.some(r => r.name === want);
   return `<h3 class="pd-h">About you</h3>
   <div class="row pd-2"><label for="pd-first"><b>First name</b>${req}<input id="pd-first" maxlength="60" autocomplete="given-name" value="${v('first_name')}"></label>
   <label for="pd-last"><b>Last name</b>${req}<input id="pd-last" maxlength="60" autocomplete="family-name" value="${v('last_name')}"></label></div>
   <p class="small muted" style="margin:-4px 0 0">Write your name as in your ID document: it is used on certificates. Only you and the Hristalic team see it.</p>
-  <label for="pd-birth"><b>Date of birth</b> ${opt}<input id="pd-birth" type="date" min="1920-01-01" max="${today()}" value="${v('birth_date')}"></label>
-  <div class="row pd-2"><label for="pd-country"><b>Country</b> ${opt}<input id="pd-country" maxlength="60" autocomplete="country-name" value="${v('country')}"></label>
-  <label for="pd-city"><b>City</b> ${opt}<input id="pd-city" maxlength="60" autocomplete="address-level2" value="${v('city')}"></label></div>
+  <label for="pd-by"><b>Date of birth</b> ${opt}${birthPicker('pd', d.birth_date)}</label>
+  <div class="row pd-2"><label for="pd-country"><b>Country</b> ${opt}${refCombo('pd-country', 'country', d, 'country', { ph: 'Start typing, for example Moldova', max: 60 })}</label>
+  <label for="pd-city"><b>City</b> ${opt}${refCombo('pd-city', 'city', d, 'city', { parent: 'pd-country', ph: 'Start typing your city', max: 60 })}</label></div>
   <h3 class="pd-h">Your work</h3>
   <label for="pd-status"><b>Work status</b>${req}${pdSelect('pd-status', PD_STATUS, d.status)}</label>
-  <div class="row pd-2" id="pd-cur" ${d.status === 'Employed' ? '' : 'hidden'}><label for="pd-title"><b>Current job title</b> ${opt}<input id="pd-title" maxlength="80" autocomplete="organization-title" value="${v('job_title')}"></label>
-  <label for="pd-industry"><b>Industry</b> ${opt}<input id="pd-industry" maxlength="60" placeholder="for example banking, retail, IT" value="${v('industry')}"></label></div>
-  <label for="pd-want"><b>The job you want</b> ${opt}<select id="pd-want"><option value="">Not sure yet</option>${ROLES.map(r => `<option ${r.name === want ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}<option value="__other" ${want && !inList ? 'selected' : ''}>Other: type it</option></select></label>
-  <label for="pd-want-o" id="pd-want-w" ${want && !inList ? '' : 'hidden'}><b>Type the job you want</b><input id="pd-want-o" maxlength="80" value="${want && !inList ? esc(want) : ''}"></label>
+  <div class="row pd-2" id="pd-cur" ${d.status === 'Employed' ? '' : 'hidden'}><label for="pd-title"><b>Current job title</b> ${opt}${refCombo('pd-title', 'profession', d, 'job_title', { ph: 'for example Accountant' })}</label>
+  <label for="pd-industry"><b>Industry</b> ${opt}${refCombo('pd-industry', 'industry', d, 'industry', { ph: 'for example Banking, Retail, IT', max: 60 })}</label></div>
+  <label for="pd-want"><b>The job you want</b> ${opt}${refCombo('pd-want', 'profession', d, 'wanted_job', { ph: 'for example Data analyst' })}</label>
+  <p class="small muted" style="margin:-4px 0 0">Job title, industry, the job you want and city: not in the list? Type it, we add it after a check.</p>
   <label for="pd-exp"><b>Work experience in your field</b>${req}${pdSelect('pd-exp', PD_EXP, d.experience)}</label>
   <label for="pd-edu"><b>Education</b> ${opt}${pdSelect('pd-edu', PD_EDU, d.education)}</label>
   <label for="pd-linkedin"><b>LinkedIn profile link</b> ${opt}<input id="pd-linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/…" value="${v('linkedin')}"></label>
@@ -1657,16 +1657,18 @@ function profileFields(d, full) {
 /* Reads the profile fields of a form. Returns { details, errs: [[selector, message]] }. */
 function readProfileFields() {
   const g = (id, n) => ($(id) ? $(id).value.trim().slice(0, n || 80) : '');
-  const status = g('#pd-status'), ws = g('#pd-want');
-  const d = { first_name: g('#pd-first', 60), last_name: g('#pd-last', 60), birth_date: g('#pd-birth', 10), country: g('#pd-country', 60), city: g('#pd-city', 60),
-    status, job_title: status === 'Employed' ? g('#pd-title') : '', industry: status === 'Employed' ? g('#pd-industry', 60) : '',
-    wanted_job: ws === '__other' ? g('#pd-want-o') : ws, experience: g('#pd-exp'), education: g('#pd-edu'), linkedin: g('#pd-linkedin', 200),
+  const status = g('#pd-status'), birth = birthValue('pd');
+  const [country, country_code] = refComboValue('pd-country'), [city, city_code] = refComboValue('pd-city'), [want, want_code] = refComboValue('pd-want');
+  const [title, title_code] = status === 'Employed' ? refComboValue('pd-title') : ['', ''], [industry, industry_code] = status === 'Employed' ? refComboValue('pd-industry') : ['', ''];
+  const d = { first_name: g('#pd-first', 60), last_name: g('#pd-last', 60), birth_date: birth || '', country: country.slice(0, 60), country_code, city: city.slice(0, 60), city_code: country_code ? city_code : '',
+    status, job_title: title, job_title_code: title_code, industry: industry.slice(0, 60), industry_code,
+    wanted_job: want, wanted_job_code: want_code, experience: g('#pd-exp'), education: g('#pd-edu'), linkedin: g('#pd-linkedin', 200),
     goal: g('#pd-goal'), heard: g('#pd-heard'), sql_level: g('#pd-sql'), excel_level: g('#pd-excel'), weekly_time: g('#pd-time'),
     news_optin: !!($('#pd-news') && $('#pd-news').checked), updated: new Date().toISOString() };
   const errs = [['#pd-first', !d.first_name && 'Type your first name.'], ['#pd-last', !d.last_name && 'Type your last name.'],
-    ['#pd-birth', d.birth_date && (d.birth_date < '1920-01-01' || d.birth_date > today()) && 'Check the date, or leave it empty.'],
+    ['#pd-by', birth === null && 'Choose year, month and day, or leave all three empty.'],
+    ['#pd-country', d.country && !d.country_code && 'Choose a country from the list.'],
     ['#pd-status', !d.status && 'Choose your work status (or "Prefer not to say").'],
-    ['#pd-want-o', ws === '__other' && !d.wanted_job && 'Type the job you want, or choose "Not sure yet".'],
     ['#pd-exp', !d.experience && 'Choose your work experience.'],
     ['#pd-linkedin', d.linkedin && !/^https?:\/\/([a-z0-9-]+\.)*linkedin\.com\/\S*$/i.test(d.linkedin) && 'Paste a LinkedIn link, for example https://www.linkedin.com/in/your-name, or leave it empty.'],
     ['#pd-goal', !d.goal && 'Choose what you want from Hristalic.']].filter(x => x[1]);
@@ -1678,12 +1680,11 @@ function readProfileFields() {
 /* Marks fields with errors in red, under each field. */
 function markFieldErrors(form, errs) {
   form.querySelectorAll('.ferr').forEach(x => x.remove()); form.querySelectorAll('.bad-field').forEach(x => x.classList.remove('bad-field'));
-  for (const [id, m] of errs) { const el = form.querySelector(id); if (!el) continue; el.classList.add('bad-field'); const sp = document.createElement('span'); sp.className = 'ferr'; sp.textContent = m; el.insertAdjacentElement('afterend', sp); }
+  for (const [id, m] of errs) { const el = form.querySelector(id); if (!el) continue; el.classList.add('bad-field'); const sp = document.createElement('span'); sp.className = 'ferr'; sp.textContent = m; (el.closest('.birth, .combo') || el).insertAdjacentElement('afterend', sp); }
   if (errs.length) { const f = form.querySelector(errs[0][0]); if (f) f.focus(); }
 }
 document.addEventListener('change', e => {
   if (e.target.id === 'pd-status') $('#pd-cur').hidden = e.target.value !== 'Employed';
-  if (e.target.id === 'pd-want') $('#pd-want-w').hidden = e.target.value !== '__other';
 });
 function sbEditView() {
   const d = ACC.profile.details;
@@ -1779,7 +1780,7 @@ async function sbSubmit(form) {
     const old = ACC.profile.details || {};
     details.consent = old.consent || new Date().toISOString();
     busy('Saving…');
-    try { await sbSaveDetails(details); ACC.editing = false; SB.notice = 'ok:Your details are saved.'; route(); window.scrollTo(0, 0); } catch (e) { fail(e); }
+    try { await refSuggestNew(details); await sbSaveDetails(details); ACC.editing = false; SB.notice = 'ok:Your details are saved.'; route(); window.scrollTo(0, 0); } catch (e) { fail(e); }
     return;
   }
   const user = form.username.value.trim(), pass = form.password.value;
@@ -2095,17 +2096,17 @@ document.addEventListener('click', async e => {
   if (act === 'save-profile') {
     const g = id => $(id).value.trim(), out = $('#pf-out');
     const email = g('#pf-email').slice(0, 120), nickname = g('#pf-nick').slice(0, 20), first_name = g('#pf-first').slice(0, 60), last_name = g('#pf-last').slice(0, 60);
-    const birth_date = g('#pf-birth'), status = $('#pf-status').value, js = $('#pf-jobsel').value;
+    const birth_date = birthValue('pf'), status = $('#pf-status').value, js = $('#pf-jobsel').value;
     const job = status === 'Employed' ? g('#pf-job').slice(0, 80) : (status === 'Not employed' || status === 'On a pause') ? (js === '__other' ? g('#pf-job').slice(0, 80) : js) : '';
     const errs = [['#pf-email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && 'Type a valid email address, for example name@mail.com.'],
       ['#pf-nick', !/^[A-Za-z0-9_.-]{3,20}$/.test(nickname) && '3 to 20 letters, digits, dots, dashes or underscores, no spaces.'],
       ['#pf-first', !first_name && 'Type your first name.'], ['#pf-last', !last_name && 'Type your last name.'],
-      ['#pf-birth', birth_date && (birth_date < '1920-01-01' || birth_date > today()) && 'Check the date, or leave it empty.'],
+      ['#pf-by', birth_date === null && 'Choose year, month and day, or leave all three empty.'],
       ['#pf-status', !status && 'Choose your work status (or "Prefer not to say").'],
       ['#pf-ok', !$('#pf-ok').checked && 'Tick the box to agree.']].filter(x => x[1]);
     document.querySelectorAll('.pf .ferr').forEach(x => x.remove()); document.querySelectorAll('.pf .bad-field').forEach(x => x.classList.remove('bad-field'));
     if (errs.length) {
-      for (const [id, m] of errs) { const el = $(id); el.classList.add('bad-field'); const sp = document.createElement('span'); sp.className = 'ferr'; sp.textContent = m; (id === '#pf-ok' ? el.parentElement : el).insertAdjacentElement('afterend', sp); }
+      for (const [id, m] of errs) { const el = $(id); el.classList.add('bad-field'); const sp = document.createElement('span'); sp.className = 'ferr'; sp.textContent = m; (id === '#pf-ok' ? el.parentElement : el.closest('.birth') || el).insertAdjacentElement('afterend', sp); }
       out.innerHTML = `<div class="msg bad">Please fix the ${errs.length === 1 ? 'field' : errs.length + ' fields'} marked in red.</div>`; $(errs[0][0]).focus(); return;
     }
     const prof = { ...(ACC.profile || {}), email, nickname, name: nickname, first_name, last_name, birth_date, status, job, role: job, consent: (ACC.profile && ACC.profile.consent) || today(), created: (ACC.profile && ACC.profile.created) || Date.now(), updated: Date.now() };
