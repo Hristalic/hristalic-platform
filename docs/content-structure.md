@@ -112,7 +112,7 @@ On top of the required lesson parts (title, summary, level, explanation, used fo
 | Block | Field | Where it shows | Shape |
 | --- | --- | --- | --- |
 | In short | `short` | top of Explanation | one plain sentence, under 200 characters |
-| Interactive visual | `visual` | Explanation, above the text | a name registered in `LESSON_VISUALS` (app.js); each visual lives in its own file, like `js/runorder.js` |
+| Interactive visual | `visual` | Try it, above the exercise | a step-by-step visual defined in `js/visuals.js` as `VIS.<name>` (one engine: query lines, Next/Back, a table per step, optional tabs); it registers itself in `LESSON_VISUALS` |
 | Common mistake | `mistake` | end of Explanation | `{ wrong, result, fix, why }` (wrong and fix required) |
 | Business story | `story` | end of Explanation | `{ kind: 'comic' or 'video', title, url }` (https link) |
 | Request at work | `atWork` | Used for | a short manager request in plain text |

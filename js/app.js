@@ -1319,9 +1319,10 @@ const sectionSoon = (title, text) => `<div class="card stack" style="gap:6px;bor
    short: one plain sentence ("In short") · visual: name of an interactive diagram in LESSON_VISUALS · mistake: { wrong, result, fix, why }
    atWork: a real work request · beforeAfter: { before: { title, cols, rows }, after: {…}, note } · story: { kind: comic|video, title, url }
    Spec: docs/content-structure.md ("Lesson building blocks"). */
-const LESSON_VISUALS = {};  // visual name → () => html; interactive diagrams register themselves here (e.g. js/runorder.js)
+const LESSON_VISUALS = {};  // visual name → () => html, shown at the top of Try it (Hristina 2026-12-19)
+if (typeof VIS !== 'undefined') for (const id in VIS) LESSON_VISUALS[id] = () => visHtml(id);  // step-by-step visuals in js/visuals.js
 const lbShort = l => l.short ? `<div class="msg info" style="margin:0"><b>In short:</b> ${esc(l.short)}</div>` : '';
-const lbVisual = l => l.visual && LESSON_VISUALS[l.visual] ? `<div class="card">${LESSON_VISUALS[l.visual]()}</div>` : '';
+const lbVisual = l => l.visual && LESSON_VISUALS[l.visual] ? LESSON_VISUALS[l.visual]() + `<hr class="ro-sep"><b>${(typeof VIS !== 'undefined' && VIS[l.visual] && VIS[l.visual].after) || 'Now try it yourself'}</b>` : '';
 const lbMistake = (l, sql) => { const m = l.mistake; if (!m) return ''; const code = c => `<pre class="code${sql ? ' sql-hl' : ''}">${esc(c)}</pre>`;
   return `<div class="card stack" style="gap:8px;border-left:4px solid #c0563f"><b>Common mistake</b>${m.wrong ? code(m.wrong) : ''}${m.result ? `<p class="small" style="margin:0"><b>What you get:</b> ${esc(m.result)}</p>` : ''}${m.fix ? `<b class="small">The fix</b>${code(m.fix)}` : ''}${m.why ? `<p class="small muted" style="margin:0">${esc(m.why)}</p>` : ''}</div>`; };
 const lbAtWork = l => l.atWork ? `<div class="card stack" style="gap:6px;border-left:4px solid var(--tc)"><b>A request you could get at work</b><p style="margin:0">${esc(l.atWork)}</p></div>` : '';
@@ -1358,7 +1359,6 @@ function viewLesson(k, i) {
        <div class="fx"><label for="try-fx">fx</label><input class="formula" id="try-fx" value="${esc(l.tryit)}" spellcheck="false"></div>
        <div class="row"><button class="btn" data-act="run-fx" data-src="try-fx" data-out="try-out">Calculate</button></div>
        <div id="try-out"></div>`;
-  const tryTop = l.runOrder && typeof runOrderHtml === 'function' ? runOrderHtml() + '<hr class="ro-sep"><b>Now fix a query yourself</b>' : '';
   return `<div class="stack" style="--tc:${t.color}">
   <button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
   <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span>${updatedTag(lessonUpdated(l.id))}</div>
@@ -1370,10 +1370,10 @@ function viewLesson(k, i) {
     <div class="row"><a class="btn${done ? ' ghost' : ''}" href="#${l.before.k}-theory-${l.before.i + 1}">${done ? 'Review' : 'Repeat first'}: ${bt.name} · ${bl.title}</a></div></div>`; })() : ''}
   ${(st === 0 || st === 3) && l.ahead ? `<div class="msg info small"><b>Used here before its own lesson:</b> ${l.ahead.map(([lab, id]) => { const j = t.lessons.findIndex(x => x.id === id); return j < 0 ? esc(lab) : `<a href="#${k}-theory-${j + 1}">${esc(lab)}</a> (lesson ${j + 1})`; }).join(' · ')}. Copy the examples as they are for now; each one is explained in its own lesson.</div>` : ''}
   ${[
-    lbShort(l) + lbVisual(l) + (isEmpty(l.body) ? sectionSoon('Explanation: in progress, to be added') : `<div class="prose">${l.body}</div>`) + lbMistake(l, t.sqlEngine) + lbStory(l),
+    lbShort(l) + (isEmpty(l.body) ? sectionSoon('Explanation: in progress, to be added') : `<div class="prose">${l.body}</div>`) + lbMistake(l, t.sqlEngine) + lbStory(l),
     useHtml(l, true) + lbAtWork(l),
     (isEmpty(l.syntax) ? sectionSoon('Example: in progress, to be added') : `<pre class="code${t.sqlEngine ? ' sql-hl' : ''}">${esc(l.syntax)}</pre>`) + lbBeforeAfter(l) + exampleHtml(k, l),
-    `<div class="card">${tryTop}${tryArea}</div>`,
+    `<div class="card">${lbVisual(l)}${tryArea}</div>`,
     `${isEmpty(l.quiz) ? sectionSoon('Quiz: in progress, to be added') : !hasAccount() ? gateCard('Quizzes need an account', 'Create a free account, then add this subject to My subjects to take its quizzes. Your results are saved to your account.')
       : !isMine(k) ? `<div class="card stack" style="border-left:4px solid var(--accent)"><b>Add ${t.name} to My subjects</b><p class="small" style="margin:0">Quizzes count towards your progress, so first add this subject to your subjects.</p><div class="row"><button class="btn" data-act="toggle-mine" data-k="${k}">+ Add to my subjects</button></div></div>`
       : view.sub.qrun ? `<div class="card stack">${quizBlock(l.quiz, l.id)}
