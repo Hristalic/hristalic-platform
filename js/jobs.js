@@ -184,7 +184,8 @@ let JOB_INFO_OPEN = false;  // the ⓘ panel next to "Your job level"
 /* The ⓘ panel: what each task pays and what each level needs. */
 function jobXpInfo(r, lv) {
   const mid = jobMidDone(r), cur = JOB_LEVELS.findIndex(l => l[0] === lv);
-  return `<div id="job-xpinfo" class="msg" style="display:block"><b>How XP works</b>
+  return `<div id="job-xpinfo" role="dialog" aria-label="How XP works" style="position:absolute;top:44px;right:12px;z-index:20;width:min(440px,calc(100% - 24px));background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 16px">
+  <button class="link-btn" data-act="job-xpinfo" aria-label="Close" style="position:absolute;top:8px;right:10px;font-size:1.1em;text-decoration:none">✕</button><b>How XP works</b>
   <ul class="small" style="margin:6px 0">
     <li>Junior task: <b>${JOB_XP.Junior} XP</b> (repeat ${JOB_XP_REPEAT.Junior})</li>
     <li>Mid task: <b>${JOB_XP.Mid} XP</b> (repeat ${JOB_XP_REPEAT.Mid})</li>
@@ -230,7 +231,7 @@ function jobLevelCard(r, ri) {
   const lv = jobLevel(r), xp = jobXp(r), i = JOB_LEVELS.findIndex(l => l[0] === lv), nx = JOB_LEVELS[i + 1], grow = jobCanGrow(r), j = jobOf(r);
   const pct = nx ? Math.min(100, Math.round(100 * xp / nx[1])) : 100;
   const stale = jobStale(r);
-  return `<div class="card stack" style="--tc:${r.color}">
+  return `<div class="card stack" style="--tc:${r.color};position:relative">
   <div class="row" style="justify-content:space-between"><b>Your job level: <span class="pill">${esc(lv)}</span> ${esc(r.name)}${stale ? ' <span class="pill" title="No task finished in the last 30 days">Needs a refresh</span>' : ''}</b><span class="small row" style="gap:8px;align-items:center"><b>${xp.toLocaleString('en')} XP</b> <button class="link-btn" data-act="job-xpinfo" aria-expanded="${JOB_INFO_OPEN ? 'true' : 'false'}" aria-controls="job-xpinfo" title="How XP and job levels work" style="font-size:1.25em;text-decoration:none">ⓘ</button></span></div>
   ${JOB_INFO_OPEN ? jobXpInfo(r, lv) : ''}
   <div class="row" style="gap:4px">${JOB_LEVELS.map((l, n) => `<span class="small ${n <= i ? '' : 'muted'}" style="flex:1;min-width:90px;border-top:4px solid ${n <= i ? 'var(--tc)' : 'var(--line,#ddd)'};padding-top:4px">${esc(l[0])}</span>`).join('')}</div>
@@ -368,3 +369,5 @@ function jobOfferBody(m, head) {
     <p><b>Level:</b> ${esc(levelName(t.level))} · <b>Deadline:</b> ${JOB_DAYS[t.level] || 2} working days from when you take it.</p><p>Can you take it?<br>${esc(t.first)}</p>
     <div class="lt-mact">${lab ? `<button class="lbtn" data-act="job-start" data-r="${t.ri}" data-k="${t.k}" data-i="${t.i}">Take this task</button>` : `<span class="small muted">${esc(note)}</span>`}</div>`;
 }
+/* Escape closes the XP info pop-up. */
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && JOB_INFO_OPEN) { JOB_INFO_OPEN = false; route(); } });
