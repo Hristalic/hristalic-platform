@@ -4,7 +4,7 @@
    Tasks that use a subject the learner does not know yet stay locked, as a goal: they open after the interview says yes,
    or after 2 stars in that subject's Basic test. Saved in the progress bundle: P.jobs[roleId].interview. */
 const JOB_MANAGERS = { 'data-analyst': { name: 'Mira Vale', init: 'MV', role: 'Head of Analytics, Hristalic Corporation' } };
-const jobOf = r => (P.jobs = P.jobs || {})[r.id] || (P.jobs[r.id] = {});
+const jobOf = r => { const j = (P.jobs = P.jobs || {})[r.id]; if (j) { jobXpScale(j); return j; } return (P.jobs[r.id] = { xp10: 1 }); };
 const interviewDone = r => !!(P.jobs && P.jobs[r.id] && P.jobs[r.id].interview);
 const basicTestKey = k => { const t = TRACKS[k], lv = t && t.levels.find(x => x.tier === 'Basic'); return lv ? k + '-Basic' : null; };
 function toolKnown(r, k) {
@@ -173,12 +173,12 @@ function jobAct(act, b) {
    Each started role task keeps one attempt record in P.jobs[<role id>].taken[<task id>]:
    { at, due, takenAt, dueAt, repeat, secs (active time, only while the task is open and the page is visible), tries,
      hints, done, doneAt, xp, onTime, fb: { clarity, difficulty, comment } }. A copy goes to Supabase task_attempts. */
-const JOB_XP = { Junior: 100, Mid: 250, Challenge: 400 };
+const JOB_XP = { Junior: 10, Mid: 25, Challenge: 40 };  // Hristina 2026-12-19: all XP numbers split by 10
 /* Job levels (Hristina 2026-12-19): five steps, no Senior on the platform. About 10, 15, 25 and 35 tasks per step,
    so each step takes more work than the last; the Mid steps also need Mid tasks done (Mid and Challenge tasks both
    count). After the top level, about 50 more tasks earn the "Role mastered" badge. [name, XP needed, Mid tasks done] */
-const JOB_LEVELS = [['Junior · New', 0, 0], ['Junior · Experienced', 1000, 0], ['Mid · Starter', 2500, 3], ['Mid · Experienced', 9000, 15], ['Mid · Progressive', 18000, 30]];
-const JOB_MASTER = [30000, 80];  // XP and Mid tasks done for the "Role mastered" badge
+const JOB_LEVELS = [['Junior · New', 0, 0], ['Junior · Experienced', 100, 0], ['Mid · Starter', 250, 3], ['Mid · Experienced', 900, 15], ['Mid · Progressive', 1800, 30]];
+const JOB_MASTER = [3000, 80];  // XP and Mid tasks done for the "Role mastered" badge
 const JOB_REFRESH_DAYS = 30;  // Mid levels show "needs a refresh" after this many days without a finished task
 function jobNewAttempt(tk, repeat) {
   const lv = tk.level || 'Junior', d = new Date(); let n = JOB_DAYS[lv] || 2;
@@ -187,10 +187,16 @@ function jobNewAttempt(tk, repeat) {
 }
 /* The role and attempt record of a task, if it was started from a role. */
 function jobRec(id) {
-  for (const r of ROLES) { const x = r.id && P.jobs && P.jobs[r.id] && P.jobs[r.id].taken && P.jobs[r.id].taken[id]; if (x) return [r, x]; }
+  for (const r of ROLES) { const x = r.id && P.jobs && P.jobs[r.id] && P.jobs[r.id].taken && P.jobs[r.id].taken[id]; if (x) { jobXpScale(P.jobs[r.id]); return [r, x]; } }
   return [null, null];
 }
-const jobXp = r => { const t = (P.jobs && P.jobs[r.id] && P.jobs[r.id].taken) || {}; let n = 0; for (const id in t) n += (t[id].xp || 0) + (t[id].pastXp || 0); return n; };
+/* XP saved before 2026-12-19 was 10x bigger: shrink it once per role (flag xp10). */
+function jobXpScale(j) {
+  if (!j || j.xp10) return;
+  for (const id in j.taken || {}) { const x = j.taken[id]; if (x.xp) x.xp = Math.round(x.xp / 10); if (x.pastXp) x.pastXp = Math.round(x.pastXp / 10); }
+  j.xp10 = 1; if (j.taken && Object.keys(j.taken).length && typeof save === 'function') save();
+}
+const jobXp = r => { jobXpScale(P.jobs && P.jobs[r.id]); const t = (P.jobs && P.jobs[r.id] && P.jobs[r.id].taken) || {}; let n = 0; for (const id in t) n += (t[id].xp || 0) + (t[id].pastXp || 0); return n; };
 const jobMidDone = r => Object.values((P.jobs && P.jobs[r.id] && P.jobs[r.id].taken) || {}).filter(x => x.done && (x.level === 'Mid' || x.level === 'Challenge')).length;
 const jobLastDone = r => Object.values((P.jobs && P.jobs[r.id] && P.jobs[r.id].taken) || {}).map(x => x.doneAt || x.lastDoneAt || '').sort().pop() || '';
 const jobStale = r => jobLevel(r).startsWith('Mid') && (!jobLastDone(r) || Date.now() - new Date(jobLastDone(r)).getTime() > JOB_REFRESH_DAYS * 864e5);
