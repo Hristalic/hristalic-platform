@@ -126,7 +126,7 @@ Every job has the same parts, in this order, built by shared code (nothing per r
 
 1. **About the role**: what the job does, what employers expect, study path (Required + Recommended).
 2. **Job interview card** (`interviewCard`): take it, or see the result per tool and retake it.
-3. **Job level card** (`jobLevelCard`, after the interview): the level pill, total XP, the 5 level steps and a progress bar. Top right an **ⓘ** opens a pop-up (`jobXpInfo`, closes with ✕ or Escape) listing XP per task type (with repeats) and what each level needs, with "you are here" and the Role mastered badge, then "What the levels mean" (Junior, Mid, why no Senior: it comes only from real work). No XP cost line under the bar: the numbers live only in the pop-up. Shows "Would you like to grow?" and "Needs a refresh" when they apply.
+3. **Job level card** (`jobLevelCard`, after the interview): the level pill, total XP, the 5 level steps and a progress bar. Top right an **ⓘ** opens a pop-up (`jobXpInfo`, closes with ✕ or Escape) listing XP per task type (with repeats) and what each level needs, with "you are here" and the Role mastered badge, with a second tab "What levels mean" (Junior, Mid, why no Senior: it comes only from real work). Scroll only as a backup on small screens. No XP cost line under the bar: the numbers live only in the pop-up. Shows "Would you like to grow?" and "Needs a refresh" when they apply.
 4. **Tasks** (`jobTasksSection`, after the interview only): In progress, New for you, locked lines, Completed summary.
 5. **Make your own project** (placeholder).
 
