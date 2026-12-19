@@ -105,6 +105,10 @@ In `js/app.js`, in `USE`:
 
 Writing rules: no term before it has been explained, a concrete example in every explanation, MySQL only in SQL lessons.
 
+### Last updated (Hristina 2026-12-19)
+
+Every lesson shows **"Updated YYYY-MM-DD"** next to "Lesson N of M"; every subject shows its newest lesson's date at the top right. Dates live in `js/updated.js`, which is **generated** from git history by `node tools/build-updated.js` (the newest commit that changed the lesson's lines in `content/<subject>.js` or its entry in `js/catalog.js`). Run it after changing content; `tools/check-content.js` fails if a lesson has no date. Tasks have no date.
+
 ## Job role (Jobs category)
 
 In `js/app.js`, `ROLES`.
