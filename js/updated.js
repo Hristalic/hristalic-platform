@@ -322,7 +322,7 @@ const UPDATED = {
   'sql-unionall': '2026-12-10',
   'sql-uniq': '2026-12-10',
   'sql-view': '2026-12-10',
-  'sql-where': '2026-12-10',
+  'sql-where': '2026-12-19',
   'sql-window': '2026-12-10',
   'sql-winmore': '2026-12-10',
   'sql-ymd': '2026-12-13',
