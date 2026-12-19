@@ -105,6 +105,21 @@ In `js/app.js`, in `USE`:
 
 Writing rules: no term before it has been explained, a concrete example in every explanation, MySQL only in SQL lessons.
 
+### Lesson building blocks (Hristina 2026-12-19)
+
+On top of the required lesson parts (title, summary, level, explanation, used for, example, quiz), a lesson can have these **optional** blocks in `content/<subject>.js`. Each shows only when filled. `node tools/check-content.js --blocks` counts how many live lessons have each; the check fails only when a block is filled in the wrong shape.
+
+| Block | Field | Where it shows | Shape |
+| --- | --- | --- | --- |
+| In short | `short` | top of Explanation | one plain sentence, under 200 characters |
+| Interactive visual | `visual` | Explanation, above the text | a name registered in `LESSON_VISUALS` (app.js); each visual lives in its own file, like `js/runorder.js` |
+| Common mistake | `mistake` | end of Explanation | `{ wrong, result, fix, why }` (wrong and fix required) |
+| Business story | `story` | end of Explanation | `{ kind: 'comic' or 'video', title, url }` (https link) |
+| Request at work | `atWork` | Used for | a short manager request in plain text |
+| Before → after table | `beforeAfter` | Example | `{ before: { title, cols, rows }, after: { … }, note }` |
+
+Priority when writing or updating a lesson: In short and Common mistake first (cheap, big help), then Before → after for every function, Request at work, Interactive visual for the hard topics (JOINs, GROUP BY, window functions…), Business story last (needs images or video). Example: `sql-where`.
+
 ### Last updated (Hristina 2026-12-19)
 
 Every lesson shows **"Updated YYYY-MM-DD"** next to "Lesson N of M"; every subject shows its newest lesson's date at the top right. Dates live in `js/updated.js`, which is **generated** from git history by `node tools/build-updated.js` (the newest commit that changed the lesson's lines in `content/<subject>.js` or its entry in `js/catalog.js`). Run it after changing content; `tools/check-content.js` fails if a lesson has no date. Tasks have no date.

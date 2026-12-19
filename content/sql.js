@@ -320,6 +320,14 @@ ORDER BY amount_no_vat DESC;</pre>
         ]
     },
     'sql-where': {
+      short: 'WHERE keeps only the rows where your condition is true; all other rows are left out before anything else happens.',
+      beforeAfter: {
+        before: { title: 'orders (part)', cols: ['order_id', 'city', 'amount'], rows: [[1, 'Chisinau', 120], [2, 'Balti', 80], [3, 'Chisinau', 45], [4, 'Cahul', 200]] },
+        after: { title: "WHERE city = 'Chisinau'", cols: ['order_id', 'city', 'amount'], rows: [[1, 'Chisinau', 120], [3, 'Chisinau', 45]] },
+        note: 'Same columns, fewer rows: WHERE never changes a value, it only decides which rows stay.' },
+      mistake: { wrong: "SELECT order_id, city\nFROM orders\nWHERE city = Chisinau;", result: 'An error: without quotes, Chisinau is read as a column name that does not exist.',
+        fix: "SELECT order_id, city\nFROM orders\nWHERE city = 'Chisinau';", why: 'Text values always go in single quotes; numbers do not.' },
+      atWork: 'Ana, Head of Sales: "Can you send me only the Chisinau orders from October? I want to check them before the review."',
       body: `<p><code>WHERE</code> keeps only the rows where a <b>condition</b> is true and drops the rest. It comes right after FROM:</p>
 <pre class="code sql-hl">SELECT order_id, city, amount
 FROM orders

@@ -90,6 +90,21 @@ for (const [k, t] of Object.entries(T)) for (const l of t.lessons || []) {
 
 const by = {};
 problems.forEach(([w, what]) => (by[what.replace(/"[^"]*"/g, '"…"')] = by[what.replace(/"[^"]*"/g, '"…"')] || []).push(w));
+// Lesson building blocks (optional, Hristina 2026-12-19): check their shape when present, and count how many live lessons have each.
+const BLOCKS = { short: 'In short', visual: 'Interactive visual', beforeAfter: 'Before → after table', mistake: 'Common mistake', atWork: 'Request at work', story: 'Business story (comic/video)' };
+const have = Object.fromEntries(Object.keys(BLOCKS).map(b => [b, 0])); let liveLessons = 0;
+const tbl = x => x && Array.isArray(x.cols) && x.cols.length && Array.isArray(x.rows) && x.rows.every(r => Array.isArray(r) && r.length === x.cols.length);
+for (const [k, t] of Object.entries(T)) for (const l of t.lessons || []) {
+  const w = k + ' › ' + l.id; const live = l.status !== 'soon' && t.status === 'live'; if (live) liveLessons++;
+  for (const b of Object.keys(BLOCKS)) if (live && (l[b] != null || (b === 'visual' && l.runOrder))) have[b]++;
+  if (l.short != null && (typeof l.short !== 'string' || l.short.length > 200 || /</.test(l.short))) bad(w, 'In short: one plain sentence, under 200 characters, no HTML');
+  if (l.atWork != null && (typeof l.atWork !== 'string' || /</.test(l.atWork))) bad(w, 'Request at work: plain text');
+  if (l.mistake != null && !(l.mistake.wrong && l.mistake.fix)) bad(w, 'Common mistake needs wrong and fix (result and why recommended)');
+  if (l.beforeAfter != null && !(tbl(l.beforeAfter.before) && tbl(l.beforeAfter.after))) bad(w, 'Before → after needs before and after tables { cols, rows } with matching row lengths');
+  if (l.story != null && !(['comic', 'video'].includes(l.story.kind) && /^https:\/\//.test(l.story.url || ''))) bad(w, 'Business story needs kind comic or video and an https url');
+  if (l.visual != null && !/^[a-z0-9-]+$/.test(l.visual)) bad(w, 'Interactive visual: a name like "runorder" (registered in LESSON_VISUALS)');
+}
+if (process.argv.includes('--blocks')) { console.log(`Lesson building blocks (optional) in ${liveLessons} live lessons:`); for (const b in BLOCKS) console.log(`  ${String(have[b]).padStart(4)}  ${BLOCKS[b]}`); }
 if (!problems.length) { console.log('Content check: everything follows the structure.'); process.exit(0); }
 console.log('Content check: ' + problems.length + ' problems\n');
 const full = process.argv.includes('--all');
