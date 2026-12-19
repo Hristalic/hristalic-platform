@@ -1339,6 +1339,7 @@ function viewLesson(k, i) {
        <div class="fx"><label for="try-fx">fx</label><input class="formula" id="try-fx" value="${esc(l.tryit)}" spellcheck="false"></div>
        <div class="row"><button class="btn" data-act="run-fx" data-src="try-fx" data-out="try-out">Calculate</button></div>
        <div id="try-out"></div>`;
+  const tryTop = l.runOrder && typeof runOrderHtml === 'function' ? runOrderHtml() + '<hr class="ro-sep"><b>Now fix a query yourself</b>' : '';
   return `<div class="stack" style="--tc:${t.color}">
   <button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
   <span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span>
@@ -1353,7 +1354,7 @@ function viewLesson(k, i) {
     isEmpty(l.body) ? sectionSoon('Explanation: in progress, to be added') : `<div class="prose">${l.body}</div>`,
     useHtml(l, true),
     (isEmpty(l.syntax) ? sectionSoon('Example: in progress, to be added') : `<pre class="code${t.sqlEngine ? ' sql-hl' : ''}">${esc(l.syntax)}</pre>`) + exampleHtml(k, l),
-    `<div class="card">${tryArea}</div>`,
+    `<div class="card">${tryTop}${tryArea}</div>`,
     `${isEmpty(l.quiz) ? sectionSoon('Quiz: in progress, to be added') : !hasAccount() ? gateCard('Quizzes need an account', 'Create a free account, then add this subject to My subjects to take its quizzes. Your results are saved to your account.')
       : !isMine(k) ? `<div class="card stack" style="border-left:4px solid var(--accent)"><b>Add ${t.name} to My subjects</b><p class="small" style="margin:0">Quizzes count towards your progress, so first add this subject to your subjects.</p><div class="row"><button class="btn" data-act="toggle-mine" data-k="${k}">+ Add to my subjects</button></div></div>`
       : view.sub.qrun ? `<div class="card stack">${quizBlock(l.quiz, l.id)}

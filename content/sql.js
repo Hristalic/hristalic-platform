@@ -729,6 +729,7 @@ LIMIT 2;                              -- 7. show the first 2</pre>
         ]
     },
     'sql-exec': {
+      runOrder: true,
       body: `<p>Every query has <b>two orders</b>, and they are a little different:</p>
 <ul><li><b>The writing order</b> is a grammar rule. The keywords must be written as <b>SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT</b>. You can skip the ones you do not need, but you cannot swap them: <code>SELECT city FROM orders GROUP BY city WHERE status = 'Delivered'</code> is a syntax error, because WHERE must come before GROUP BY.</li>
 <li><b>The running order</b> is the logic the database follows to build the result: <b>FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT</b>. First it needs the table, then the rows, then the groups, and only then can it calculate and name the columns you asked for.</li></ul>
