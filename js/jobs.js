@@ -173,7 +173,8 @@ function jobAct(act, b) {
    Each started role task keeps one attempt record in P.jobs[<role id>].taken[<task id>]:
    { at, due, takenAt, dueAt, repeat, secs (active time, only while the task is open and the page is visible), tries,
      hints, done, doneAt, xp, onTime, fb: { clarity, difficulty, comment } }. A copy goes to Supabase task_attempts. */
-const JOB_XP = { Junior: 10, Mid: 25, Challenge: 40 };  // Hristina 2026-12-19: all XP numbers split by 10
+const JOB_XP = { Junior: 10, Mid: 25, Challenge: 40 };
+const JOB_XP_REPEAT = { Junior: 5, Mid: 10, Challenge: 20 };  // a repeat of a recurring task: fixed whole numbers (Hristina 2026-12-19)  // Hristina 2026-12-19: all XP numbers split by 10
 /* Job levels (Hristina 2026-12-19): five steps, no Senior on the platform. About 10, 15, 25 and 35 tasks per step,
    so each step takes more work than the last; the Mid steps also need Mid tasks done (Mid and Challenge tasks both
    count). After the top level, about 50 more tasks earn the "Role mastered" badge. [name, XP needed, Mid tasks done] */
@@ -182,12 +183,12 @@ const JOB_MASTER = [3000, 80];
 let JOB_INFO_OPEN = false;  // the ⓘ panel next to "Your job level"
 /* The ⓘ panel: what each task pays and what each level needs. */
 function jobXpInfo(r, lv) {
-  const half = x => Math.round(x / 2), mid = jobMidDone(r), cur = JOB_LEVELS.findIndex(l => l[0] === lv);
+  const mid = jobMidDone(r), cur = JOB_LEVELS.findIndex(l => l[0] === lv);
   return `<div id="job-xpinfo" class="msg" style="display:block"><b>How XP works</b>
   <ul class="small" style="margin:6px 0">
-    <li>Junior task: <b>${JOB_XP.Junior} XP</b> (repeat ${half(JOB_XP.Junior)})</li>
-    <li>Mid task: <b>${JOB_XP.Mid} XP</b> (repeat ${half(JOB_XP.Mid)})</li>
-    <li>Mid · Challenge task: <b>${JOB_XP.Challenge} XP</b> (repeat ${half(JOB_XP.Challenge)})</li>
+    <li>Junior task: <b>${JOB_XP.Junior} XP</b> (repeat ${JOB_XP_REPEAT.Junior})</li>
+    <li>Mid task: <b>${JOB_XP.Mid} XP</b> (repeat ${JOB_XP_REPEAT.Mid})</li>
+    <li>Mid · Challenge task: <b>${JOB_XP.Challenge} XP</b> (repeat ${JOB_XP_REPEAT.Challenge})</li>
   </ul>
   <span class="small muted">A repeat is a recurring task (same request, new period) done again. XP comes only from tasks.</span>
   <b style="display:block;margin-top:8px">What each level needs</b>
@@ -247,7 +248,7 @@ function jobOnCheck(id, ok) {
   x.tries = (x.tries || 0) + 1;
   if (ok) {
     x.done = ltNow().slice(4); x.doneAt = new Date().toISOString(); x.onTime = !x.dueAt || x.doneAt <= x.dueAt;
-    const full = JOB_XP[x.level] || JOB_XP.Junior; x.xp = x.repeat > 1 ? Math.round(full / 2) : full;
+    x.xp = x.repeat > 1 ? (JOB_XP_REPEAT[x.level] || JOB_XP_REPEAT.Junior) : (JOB_XP[x.level] || JOB_XP.Junior);
   }
   save(); jobPush(r, id);
   if (ok) { const slot = document.getElementById('job-fb-slot'); if (slot) slot.innerHTML = jobFeedbackCard(id); }
