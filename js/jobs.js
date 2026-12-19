@@ -110,7 +110,7 @@ const jobIsOpen = id => jobOpenIds().includes(id);
 function jobDue(level) {
   const d = new Date(); let n = JOB_DAYS[level] || 2;
   while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; }
-  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' 17:00';
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' 17:00';
 }
 /* What the Start button on a role task card shows: '' (no button), or [label, disabled note]. */
 function jobStartState(id) {

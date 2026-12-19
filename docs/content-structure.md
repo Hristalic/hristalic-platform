@@ -220,3 +220,21 @@ Passing a level test with 2 stars or more marks every lesson of that level done 
 - The 3 offers also arrive as manager mails on the work laptop ("New task: …", `jobOfferMails`) with a **Take this task** button. A laptop task whose own mail already arrived is not offered twice.
 - No tasks show before the job interview: logged-out visitors and learners who have not taken it see one line ("Your tasks appear here after the job interview"). The "By subject" list of all tasks and tasks in the Jobs search are for admins only; the full list is in Admin → tasks.
 
+
+## Standard lists and dates (plan B.29)
+
+- **Dates** are written YYYY-MM-DD everywhere on the site (lesson dates, quiz dates, task deadlines).
+- **Date of birth** is three dropdowns, Year first, then Month and Day, saved as YYYY-MM-DD.
+- **Lists** for profile fields live in `js/ref-lists.js` and in ONE Supabase table, `public.ref_lists`
+  (`list`, `code`, `label`, `parent`, `sort`, `status` active / suggested / hidden, `merged_into`):
+  - country: ISO 3166-1 alpha-2 codes (MD, RO, …)
+  - city: main cities per country, `parent` = country code; any other city can be typed
+  - profession (current job title and the job you want): ESCO-based, `parent` = ISCO-08 unit group;
+    Hristalic job roles use their role id as code
+  - industry: the 21 NACE Rev. 2 sections
+- Profiles keep the label and the code: `country` + `country_code`, `city` + `city_code`, `job_title` + `job_title_code`,
+  `wanted_job` + `wanted_job_code`, `industry` + `industry_code`.
+- **Other**: a typed value that is not in the list is saved as typed (standard capitalization) and sent to `ref_lists`
+  as `suggested` (rpc `suggest_ref_value`). Admin → New values: **Approve** (joins the list) or **Merge** into an
+  existing value (rpc `merge_ref_value` moves every learner who used it).
+- After a list changes: `node tools/build-ref-lists-sql.js`, then run `docs/ref-lists.sql` in Supabase.

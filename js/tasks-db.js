@@ -82,15 +82,15 @@ function tdbAll() {
 }
 function viewTaskAdmin() {
   if (TDB.view === 'form' && TDB.draft) return viewTaskForm();
-  if (TDB.rows === null) { if (!TDB.loading) { TDB.loading = true; tdbFetch().catch(e => { TDB.err = e.message; TDB.rows = []; }).finally(() => { TDB.loading = false; if ((location.hash || '').slice(1) === 'admin') route(); }); } return `<div class="stack"><h1>Admin: tasks</h1><p class="lede">Loading tasks…</p></div>`; }
-  if (TDB.err === 'missing') return `<div class="stack"><h1>Admin: tasks</h1><div class="msg info">The task table is not set up in Supabase yet. Open Supabase → <b>SQL Editor</b>, paste the script <b>docs/tasks-database.sql</b> from the GitHub repository, put your login email in its last line, and press <b>Run</b>. Then reload this page.</div></div>`;
+  if (TDB.rows === null) { if (!TDB.loading) { TDB.loading = true; tdbFetch().catch(e => { TDB.err = e.message; TDB.rows = []; }).finally(() => { TDB.loading = false; if ((location.hash || '').slice(1) === 'admin') route(); }); } return `<div class="stack">${admTabs()}<h1>Admin: tasks</h1><p class="lede">Loading tasks…</p></div>`; }
+  if (TDB.err === 'missing') return `<div class="stack">${admTabs()}<h1>Admin: tasks</h1><div class="msg info">The task table is not set up in Supabase yet. Open Supabase → <b>SQL Editor</b>, paste the script <b>docs/tasks-database.sql</b> from the GitHub repository, put your login email in its last line, and press <b>Run</b>. Then reload this page.</div></div>`;
   const all = tdbAll().filter(x => (!TDB.subject || x.r.subject === TDB.subject) && (!TDB.q || (x.r.title + ' ' + x.r.id + ' ' + x.r.manager).toLowerCase().includes(TDB.q.toLowerCase())));
   const missing = tdbBuiltIn().filter(b => !(TDB.rows || []).some(r => r.id === b.id)).length;
   const st = { draft: 'Draft', live: 'Live', archived: 'Archived' };
   const subj = `<label for="tdb-subject"><b>Subject</b> <select class="numans" id="tdb-subject"><option value="">All subjects</option>${Object.keys(TRACKS).map(k => `<option value="${k}" ${k === TDB.subject ? 'selected' : ''}>${esc(TRACKS[k].name)}</option>`).join('')}</select></label>`;
   const rows = all.map(({ r, src, builtOnly }) => [esc(TRACKS[r.subject] ? TRACKS[r.subject].name : r.subject), `<code>${esc(r.id)}</code>`, esc(r.title), esc(r.level || ''), esc(r.manager || ''), r.on_laptop ? 'Yes' : '', builtOnly ? '<span class="muted">Not copied yet</span>' : esc(st[r.status] || r.status), esc(src),
     `<button class="link-btn" data-act="tdb-edit" data-id="${esc(r.id)}">${builtOnly ? 'Copy and edit' : 'Edit'}</button>`]);
-  return `<div class="stack"><h1>Admin: tasks</h1>
+  return `<div class="stack">${admTabs()}<h1>Admin: tasks</h1>
   <p class="lede">${(TDB.rows || []).length} task${(TDB.rows || []).length === 1 ? '' : 's'} in the database. Every task has the same fields, and a task can only go <b>Live</b> when all of them are filled in. Only you can see this page.</p>
   ${TDB.err ? `<div class="msg bad">The tasks could not be loaded: ${esc(TDB.err)}</div>` : ''}${TDB.msg ? `<div class="msg ok">${esc(TDB.msg)}</div>` : ''}
   ${missing ? `<div class="card stack"><b>${missing} built-in task${missing === 1 ? ' is' : 's are'} not in the database yet</b><p class="small" style="margin:0">Copy them once, so you can edit every task here. Nothing changes for learners: the copies are the same tasks.</p><div class="row"><button class="btn" data-act="tdb-import" ${TDB.busy ? 'disabled' : ''}>${TDB.busy ? 'Copying…' : `Copy ${missing} built-in tasks into the database`}</button></div></div>` : ''}

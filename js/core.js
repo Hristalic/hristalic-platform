@@ -148,6 +148,9 @@ async function sbAfterLogin(user) {
   P = mergeP(data ? data.progress : null, P);
   try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
   await sbPush();
+  /* Profile values typed with "Other" at sign-up get their code now (plan B.29). */
+  refLoad();
+  try { if (await refSuggestNew(ACC.profile.details)) await sbPush(); } catch (e) {}
   lpBackfill().then(lpFlush, () => {});
   if (ACC.ready) tdbCheckAdmin().then(() => { navAcc(); if ((location.hash || '').slice(1) === 'admin') route(); }, () => {});
 }
