@@ -95,6 +95,10 @@ function runOrderHtml() {
   return `<div class="ro" id="ro">
   <div class="row" style="justify-content:space-between;gap:8px"><b>Step through the query</b><span class="small muted">The number on each line is when it runs</span></div>
   <div class="ro-legend">${legend}</div>
+  <div class="row ro-nav" style="gap:8px">
+    <button class="btn ghost" data-act="ro-back"${n > 0 ? '' : ' disabled'}>← Back</button>
+    ${n < 7 ? `<button class="btn" data-act="ro-next">Next step →</button>` : '<button class="btn" data-act="ro-reset">Start over</button>'}
+  </div>
   <div class="ro-grid">
     <ol class="ro-code" aria-label="The query, in the order it is written">${lines}</ol>
     <div class="ro-out-box" aria-live="polite">${v ? `
@@ -102,10 +106,6 @@ function runOrderHtml() {
       <p style="margin:0">${v.say}</p>${v.table}<p class="small muted" style="margin:0">${v.note}</p>`
       : `<p style="margin:0">You write <b>SELECT</b> first, but the database runs it <b>fifth</b>. Press <b>Next step</b> to watch the query run on the orders table, one clause at a time, and see the table shrink.</p>`}
     </div>
-  </div>
-  <div class="row" style="gap:8px">
-    ${n > 0 ? '<button class="btn ghost" data-act="ro-back">← Back</button>' : ''}
-    ${n < 7 ? `<button class="btn" data-act="ro-next">${n === 0 ? 'Start: step 1' : 'Next step →'}</button>` : '<button class="btn" data-act="ro-reset">Start over</button>'}
   </div>
 </div>`;
 }
