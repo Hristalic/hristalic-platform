@@ -796,7 +796,7 @@ function trackHeader(k, tab) {
   const c = catOf(k), g = groupOf(k);
   return `<div class="stack" style="--tc:${t.color}">
   <a class="link-btn" href="#${g || c}" style="align-self:flex-start;text-decoration:none">← ${g ? GROUPS[g].name : CATS[c].name}</a>
-  <span class="row" style="gap:6px"><span class="track-tag ${t.tag}">${t.name}</span>${hasAccount() && subjectGrade(k) ? `<span class="pill ok" title="All lessons up to this level are done">Grade: ${subjectGrade(k)}</span>` : ''}</span>
+  <div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="row" style="gap:6px"><span class="track-tag ${t.tag}">${t.name}</span>${hasAccount() && subjectGrade(k) ? `<span class="pill ok" title="All lessons up to this level are done">Grade: ${subjectGrade(k)}</span>` : ''}</span>${updatedTag(subjectUpdated(k))}</div>
   <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h1 style="margin:0;min-width:0;overflow-wrap:anywhere">${t.name}</h1>${(() => { const st = trackStats(k); return `<span class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="small muted" style="text-align:right">${st.lessons}/${st.n} lessons${st.bonus ? ` · +${st.bonus} bonus` : ''}<br>${st.stars}/${openTests(t).length * 3} stars · ${st.tasks}/${t.tasks.length} tasks</span>${ring(st.pct, 72)}</span>`; })()}</div>
   <p class="lede">${t.intro}</p>
   ${!subjectLive(k) ? '<div class="msg info small">Admin view: this subject is coming soon and closed for learners.</div>' : ''}
@@ -1315,6 +1315,11 @@ const STEPS = ['Explanation', 'Used for', 'Example', 'Try it', 'Quiz'];
 const hasTry = (t, l) => !t.noTry && !(isEmpty(l.tryit) && isEmpty(l.tryq));
 const isEmpty = v => v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
 const sectionSoon = (title, text) => `<div class="card stack" style="gap:6px;border-left:4px solid var(--tc)"><b>${title}</b>${text ? `<p class="small muted" style="margin:0">${text}</p>` : ''}</div>`;
+/* Last updated (content standard, Hristina 2026-12-19): a lesson's date comes from js/updated.js (built from git
+   history by tools/build-updated.js); a subject's date is its newest lesson's date. Shown as "Updated YYYY-MM-DD". */
+const lessonUpdated = id => (typeof UPDATED !== 'undefined' && UPDATED[id]) || '';
+const subjectUpdated = k => (TRACKS[k].lessons || []).map(l => lessonUpdated(l.id)).sort().pop() || '';
+const updatedTag = d => d ? `<span class="small muted" title="Last time this content was changed">Updated ${d}</span>` : '';
 function viewLesson(k, i) {
   const t = TRACKS[k], l = t.lessons[i], steps = hasTry(t, l) ? [0, 1, 2, 3, 4] : [0, 1, 2, 4];
   let st = Math.min(4, Math.max(0, (view.sub && view.sub.step) || 0)); if (!steps.includes(st)) st = 4;
@@ -1342,7 +1347,7 @@ function viewLesson(k, i) {
   const tryTop = l.runOrder && typeof runOrderHtml === 'function' ? runOrderHtml() + '<hr class="ro-sep"><b>Now fix a query yourself</b>' : '';
   return `<div class="stack" style="--tc:${t.color}">
   <button class="link-btn" data-act="back" style="align-self:flex-start">← All ${t.name} lessons</button>
-  <span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span>
+  <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><span class="eyebrow">Lesson ${i + 1} of ${t.lessons.length}</span>${updatedTag(lessonUpdated(l.id))}</div>
   <h2>${l.title}</h2>${l.status === 'soon' ? '<div class="msg info small">Admin view: this lesson is coming soon and closed for learners.</div>' : ''}${l.kind ? `<p style="margin:0"><span class="pill lv-Bonus">Bonus</span> <span class="pill kind">${l.kind}</span> <span class="small muted">${({'Data issue': 'the data is there, but written in a way that gives wrong answers', 'Trap': 'a query that runs without error but gives a wrong result', 'Extra function': 'an additional function for special cases; good to know when you meet it', 'Security': 'how attacks work and how to stop them', 'Recipe': 'a ready pattern for a common analysis', 'Chart trap': 'a chart that looks fine but makes readers see something that is not true'})[l.kind] || ''}</span></p>` : ''}
   <nav class="lsteps" aria-label="Lesson steps">${steps.map((j, n) => `<button class="${j === st ? 'on' : ''}" data-act="lesson-step" data-s="${j}" ${j === st ? 'aria-current="step"' : ''}>${n + 1}. ${STEPS[j]}</button>`).join('')}</nav>
   ${st === 0 && l.before ? (() => { const bt = TRACKS[l.before.k], bl = bt.lessons[l.before.i], done = P.lessons[bl.id]; return `<div class="card stack" style="--tc:${bt.color};border-left:4px solid var(--tc);gap:8px">

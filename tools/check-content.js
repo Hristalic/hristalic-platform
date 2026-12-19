@@ -11,6 +11,7 @@ const ctx = { console, document: {}, window: {}, location: { hash: '' }, localSt
 vm.createContext(ctx);
 vm.runInContext(read('js/test-bank.js').replace(/^const /gm, 'var '), ctx);
 vm.runInContext(read('js/catalog.js').replace(/^const /gm, 'var '), ctx);
+vm.runInContext(read('js/updated.js').replace(/^const /gm, 'var '), ctx);
 // USE ("Used for") and CATS (Foundations / Tools) live in app.js: take just those two objects.
 const app = read('js/app.js');
 const grab = name => { const s = app.indexOf('const ' + name + ' = {'); if (s < 0) return {}; let d = 0, i = app.indexOf('{', s);
@@ -46,6 +47,7 @@ for (const [k, t] of Object.entries(T)) {
     if (!l.id.startsWith(k + '-')) bad(w, 'lesson ID should start with "' + k + '-"');
     if (!/^[a-z0-9]+(-[a-z0-9]+)+$/.test(l.id)) bad(w, 'lesson ID: lowercase words joined by "-"');
     ['title', 'sum'].forEach(f => empty(l[f]) && bad(w, 'missing ' + (f === 'sum' ? 'summary' : f)));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test((ctx.UPDATED || {})[l.id] || '')) bad(w, 'no last updated date: run node tools/build-updated.js');
     if (!LEVELS.includes(l.tier)) bad(w, 'level is "' + (l.tier || '') + '" (use ' + LEVELS.join(', ') + ')');
     if (l.status && !STATUS.includes(l.status)) bad(w, 'status must be live or soon');
     if (l.status !== 'soon') {
