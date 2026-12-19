@@ -234,7 +234,7 @@ function jobLevelCard(r, ri) {
   ${JOB_INFO_OPEN ? jobXpInfo(r, lv) : ''}
   <div class="row" style="gap:4px">${JOB_LEVELS.map((l, n) => `<span class="small ${n <= i ? '' : 'muted'}" style="flex:1;min-width:90px;border-top:4px solid ${n <= i ? 'var(--tc)' : 'var(--line,#ddd)'};padding-top:4px">${esc(l[0])}</span>`).join('')}</div>
   ${nx ? `<div class="bar" style="height:8px;border-radius:99px;background:var(--line,#ddd);overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--tc)"></i></div>
-  <span class="small muted">Next: ${esc(nx[0])} at ${nx[1].toLocaleString('en')} XP${nx[2] ? ` and ${nx[2]} Mid tasks done (${jobMidDone(r)} so far)` : ''}. Press ⓘ to see what tasks give and what each level needs.</span>`
+`
   : xp >= JOB_MASTER[0] && jobMidDone(r) >= JOB_MASTER[1] ? `<div class="msg ok"><b>🏅 Role mastered.</b> You reached the top level and finished ${jobMidDone(r)} Mid tasks. Well done!</div>`
   : `<span class="small muted">You reached the top level for this role on Hristalic. Next goal: the <b>Role mastered</b> badge at ${JOB_MASTER[0].toLocaleString('en')} XP and ${JOB_MASTER[1]} Mid tasks done (${jobMidDone(r)} so far).</span>`}
   ${stale ? `<span class="small">You haven't finished a task in ${JOB_REFRESH_DAYS} days. Finish one task to keep your level fresh. Your level and XP stay.</span>` : ''}
