@@ -2048,7 +2048,7 @@ function loadTracks(ks) {
   return Promise.all([...new Set(ks)].filter(k => TRACKS[k] && !CONTENT_DONE.has(k)).map(k => CONTENT_LOADING[k] || (CONTENT_LOADING[k] = new Promise((ok, fail) => {
     const s = document.createElement('script');
     const bad = () => { delete CONTENT_LOADING[k]; s.remove(); fail(new Error('Could not load ' + k)); };
-    s.src = 'content/' + k + '.js?v=41';  // raise together with the ?v= numbers in index.html
+    s.src = 'content/' + k + '.js?v=42';  // raise together with the ?v= numbers in index.html
     s.onload = () => CONTENT_DONE.has(k) ? ok() : bad();
     s.onerror = bad;
     document.head.appendChild(s);
