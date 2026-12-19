@@ -180,9 +180,15 @@ Tasks get two new details for this: **expected time** and **deadline** (for exam
 
 Diagram: Technical documentation → Content structure and standards. Every table has a hidden automatic `id` plus the readable `code`; the hierarchy lives in columns (`subject_id`, `role_id`), never inside the number.
 
-`subjects`, `lessons` (→ subjects), `lesson_prereqs`, `level_tests` (→ subjects), `job_roles`, `role_subjects` (Required / Recommended), `tasks` (→ main subject; complexity, type one-off / recurring, expected minutes, deadline, XP), `task_roles`, `task_lessons` (clues), plus learner records `learner_progress` (exists), `task_attempts`, `task_summary`, `job_progress`.
+| Group | Tables | Setup script |
+|---|---|---|
+| Content | `subjects`, `lessons` (→ subjects), `lesson_prereqs`, `level_tests` (→ subjects), `job_roles`, `role_subjects` (Required / Recommended), `task_roles`, `task_lessons` (clues) | `docs/content-database.sql` |
+| Tasks | `tasks` (→ main subject; level, type one-off / recurring, manager, brief and answer data) | `docs/tasks-database.sql` |
+| Learner records | `learner_progress` (one row per learner per item), `task_attempts` (one row per job task attempt: time, tries, hints, XP, on time, feedback) | `docs/learner-progress.sql`, `docs/task-attempts.sql` |
+| Accounts and lists | `progress` (one row per person: profile + the progress bundle the site runs on), `admins` (who can edit and read all), `ref_lists` (country, city, profession, industry; "Other" values arrive as suggested) | Supabase setup (PR 3), `docs/tasks-database.sql`, `docs/ref-lists.sql` |
+| Planned, not created yet | `task_summary`, `job_progress` (plan B.20, B.21) | none yet |
 
-Created by `docs/content-database.sql` (generated: run `node tools/build-content-sql.js` after changing content, then run the file again in Supabase; it is safe to run again and updates rows by code). Everyone can read these tables; only admins can change them. Not created yet: `task_attempts`, `task_summary`, `job_progress` (plan B.20, B.21). For now the site still reads content from the code files; the tables are the shared copy that admin pages, reports and later per-user access (B.17) build on.
+`docs/content-database.sql` is generated: run `node tools/build-content-sql.js` after changing content, then run the file again in Supabase; it is safe to run again and updates rows by code. Everyone can read the content tables; only admins can change them. Small per-learner settings with no table of their own live inside the `progress` bundle, for example `jobs` and `guide.jobs` (which of Ada's Jobs tips were seen, plan B.27). For now the site still reads content from the code files; the tables are the shared copy that admin pages, reports and later per-user access (B.17) build on.
 
 Task links (`task_roles`, `task_lessons`) are written only for tasks already saved in Admin → tasks, so run the file again after adding a task there.
 
