@@ -679,10 +679,9 @@ function viewHow() {
   <div class="card"><h3>Tools</h3><p class="muted">Excel, SQL for analysis, SQL for engineering, BigQuery, GA4, Looker Studio, Python, Power BI, Tableau and Git. Both SQL subjects have a Setup tab to install MySQL on your computer.</p><a class="small" href="#tools">Open Tools →</a></div>
   <div class="card"><h3>Job simulator</h3><p class="muted">Tasks grouped by job role, with what employers expect and the lessons that help.</p><a class="small" href="#jobs">Open the Job simulator →</a></div>
 </div></section>
-<section class="stack" id="how-contribute"><span class="eyebrow">Help Hristalic grow</span><div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-  <div class="card stack" style="gap:8px"><h3 style="margin:0">Share an idea or feedback</h3><p class="muted" style="margin:0">Something unclear, missing or broken? Tell us. Every message is read.</p><a class="btn ghost" style="align-self:flex-start" href="mailto:${HL_MAIL}?subject=${encodeURIComponent('Idea or feedback for Hristalic')}">Write to us</a></div>
-  <div class="card stack" style="gap:8px"><h3 style="margin:0">Contribute a subject or task</h3><p class="muted" style="margin:0">Work in any field? Write a lesson or a real-looking job task for learners. Your name goes on what you write, and you get a contributor profile and a reference letter.</p><a class="btn ghost" style="align-self:flex-start" href="mailto:${HL_MAIL}?subject=${encodeURIComponent('I would like to contribute to Hristalic')}">Write to us</a></div>
-</div><p class="small muted" style="margin:0">Email: <a href="mailto:${HL_MAIL}">${HL_MAIL}</a></p></section>
+<section class="stack" id="how-contribute"><span class="eyebrow">Help Hristalic grow</span>
+  <div class="card stack" style="gap:8px"><h3 style="margin:0">Share an idea, feedback or a task of your own</h3><p class="muted" style="margin:0">Something unclear, missing or broken? Tell us. Work in any field? Write a lesson or a real-looking job task for learners: your name goes on what you write, and you get a contributor profile and a reference letter.</p><a class="btn ghost" style="align-self:flex-start" href="mailto:${HL_MAIL}?subject=${encodeURIComponent('Hristalic: idea, feedback or contribution')}">Write to us</a><span class="small muted">${HL_MAIL}</span></div>
+</section>
 <section class="stack"><span class="eyebrow">Your progress</span><div class="card"><p class="muted">Create a profile under <b>Sign in</b>, then press <b>+ Add to my subjects</b> on the subjects you study. My progress shows only those.</p></div></section>`;
 }
 
