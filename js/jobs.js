@@ -3,7 +3,14 @@
    Yes → 10 random questions: 5 from its Basic test and 5 from its Advanced test (4 or 5 of the Basic ones right = ready; 4 or 5 of the Advanced ones right is noted as Advanced). No → skipped, with a note to learn it.
    Tasks that use a subject the learner does not know yet stay locked, as a goal: they open after the interview says yes,
    or after 2 stars in that subject's Basic test. Saved in the progress bundle: P.jobs[roleId].interview. */
-const JOB_MANAGERS = { 'data-analyst': { name: 'Mira Vale', init: 'MV', role: 'Head of Analytics' } };
+const JOB_MANAGERS = { 'data-analyst': { name: 'Mira Vale', init: 'MV', role: 'Head of Analytics', img: 'mira' } };
+/* A manager's face: her portrait (img/<img>-<mood>.webp, .jpg fallback) or, without one, her initials. */
+function mgrFace(m, mood, size) {
+  size = size || 34;
+  if (!m.img) return `<span class="avatar">${esc(m.init)}</span>`;
+  const f = `img/${m.img}-${mood || 'neutral'}`;
+  return `<picture class="mgr-face" style="width:${size}px;height:${size}px"><source srcset="${f}.webp" type="image/webp"><img src="${f}.jpg" alt="${esc(m.name)}" width="${size}" height="${size}"></picture>`;
+}
 const jobOf = r => { const j = (P.jobs = P.jobs || {})[r.id]; if (j) { jobXpScale(j); return j; } return (P.jobs[r.id] = { xp10: 1 }); };
 const interviewDone = r => !!(P.jobs && P.jobs[r.id] && P.jobs[r.id].interview);
 const basicTestKey = k => { const t = TRACKS[k], lv = t && t.levels.find(x => x.tier === 'Basic'); return lv ? k + '-Basic' : null; };
@@ -23,7 +30,7 @@ function taskLock(r, k) {
 function interviewCard(r, ri) {
   const iv = interviewDone(r) && P.jobs[r.id].interview, m = JOB_MANAGERS[r.id] || { name: 'The hiring manager', init: 'HR', role: 'Hiring' };
   if (!iv) return `<div class="card stack" style="--tc:${r.color}">
-  <div class="brief-head"><span class="avatar">${m.init}</span><div><b>${esc(m.name)}</b><div class="meta">${esc(m.role)}</div></div></div>
+  <div class="brief-head">${mgrFace(m, 'neutral', 56)}<div><b>${esc(m.name)}</b><div class="meta">${esc(m.role)}${m.img ? ` · ${esc(LT_CO)}` : ''}</div></div></div>
   <h3>Take the role: your job interview</h3>
   <p class="muted" style="margin:0">Before you start work, ${esc(m.name.split(' ')[0])} asks which tools you know. Say yes and answer 10 short questions (5 Basic, 5 Advanced), or say no and learn it first. It takes about 5 minutes and you can retake it any time.</p>
   <div class="row">${hasAccount() ? `<button class="btn" data-act="iv-start" data-r="${ri}">Start the interview</button>` : `<a class="btn" href="#account">Create a free account to start</a>`}</div>
@@ -40,12 +47,12 @@ function interviewCard(r, ri) {
 
 function viewInterview(r, s) {
   const m = JOB_MANAGERS[r.id] || { name: 'The hiring manager', init: 'HR', role: 'Hiring' };
-  const head = `<a class="link-btn" href="#role${s.r}" data-act="iv-quit" style="align-self:flex-start;text-decoration:none">✕ Leave the interview</a>
-  <div class="brief-head"><span class="avatar">${m.init}</span><div><b>${esc(m.name)}</b><div class="meta">${esc(m.role)}</div></div></div>`;
+  const leave = `<a class="link-btn" href="#role${s.r}" data-act="iv-quit" style="align-self:flex-start;text-decoration:none">✕ Leave the interview</a>`;
+  const head = `${leave}
+  <div class="brief-head">${mgrFace(m, s.step === 'done' ? 'happy' : 'neutral', 44)}<div><b>${esc(m.name)}</b><div class="meta">${esc(m.role)}</div></div></div>`;
   const tools = r.required;
-  if (s.step === 'intro') return `<div class="stack" style="--tc:${r.color};max-width:620px">${head}
-  <div class="card stack"><p style="margin:0">Hi, thanks for coming in! You applied for the <b>${esc(r.name)}</b> role. I'd like to know which tools you have worked with, so we can give you the right tasks from day one. For each tool, just tell me honestly. If you say yes, I'll ask 10 quick questions: 5 basic and 5 more advanced.</p>
-  <div class="row"><button class="btn" data-act="iv-next">Let's start</button></div></div></div>`;
+  if (s.step === 'intro') return `<div class="stack" style="--tc:${r.color};max-width:620px">${leave}${jobTip(['interview'])}
+  ${mgrIntro(r, m)}</div>`;
   if (s.step === 'done') {
     const known = tools.filter(k => s.tools[k] && s.tools[k].ok), learn = tools.filter(k => !known.includes(k));
     return `<div class="stack" style="--tc:${r.color};max-width:620px">${head}
@@ -126,6 +133,7 @@ function jobStart(ri, k, i) {
   const s = ltS(); s.on = true; s.arrived = s.arrived || {};
   const tk0 = jobTaken(r); if (!tk0[tk.id]) { tk0[tk.id] = jobNewAttempt(tk, 1); jobPush(r, tk.id); }
   if (isLtTask(tk.id)) { s.arrived[tk.id] = 1; LT.mail = 'in-' + tk.id; } else LT.mail = 'job-' + tk.id;
+  if (!isLtTask(tk.id) && !guideSeen().mail) { guideSeen().mail = 1; LT.tip = JOB_TIPS.find(x => x[0] === 'mail')[2]; }  // Ada's tip for the first task mail (plan B.27)
   s.read[LT.mail] = 1; LT.app = 'mail'; LT.folder = 'in'; LT.taskOpen = null; save();
   if (location.hash === '#laptop' && typeof ltRender === 'function') ltRender(); else location.hash = 'laptop';
 }
@@ -164,7 +172,7 @@ function jobMailBody(m, head) {
   return '';
 }
 function jobAct(act, b) {
-  if (jobAct2(act, b)) return true;
+  if (guideAct(act, b) || jobAct2(act, b)) return true;
   if (act !== 'job-start') return false;
   jobStart(+b.dataset.r, b.dataset.k, +b.dataset.i); return true;
 }
@@ -275,7 +283,7 @@ function jobFeedbackCard(id) {
   const [r, x] = jobRec(id); if (!r || !x.done) return '';
   const tk = taskRef(id) && TRACKS[taskRef(id)[0]].tasks[taskRef(id)[1]], rec = TASK_FB[id] || {};
   const scale = (key, q, lo, hi) => `<div class="stack" style="gap:6px"><span class="small"><b>${q}</b> <span class="muted">(1 = ${lo}, 5 = ${hi})</span></span><div class="row" style="gap:6px">${[1, 2, 3, 4, 5].map(n => `<button class="btn ${rec[key] === n || (x.fb && x.fb[key] === n) ? '' : 'ghost'}" data-act="job-fb-pick" data-id="${id}" data-key="${key}" data-v="${n}" ${x.fb ? 'disabled' : ''} aria-label="${n}">${n}</button>`).join('')}</div></div>`;
-  return `<div class="card stack" id="job-fb">
+  return `<div class="card stack" id="job-fb" data-id="${esc(id)}">${jobTip(['feedback'])}
   <div class="row" style="gap:10px;align-items:flex-start"><img src="img/mascot-happy.webp" alt="" width="44" height="44" style="border-radius:50%"><div class="stack" style="gap:4px"><b>Ada's feedback · +${x.xp} XP</b>${jobAda(x).map(t => `<span class="small">${esc(t)}</span>`).join('')}</div></div>
   ${x.fb ? `<p class="small muted" style="margin:0">Thanks for your feedback: clarity ${x.fb.clarity}/5, difficulty ${x.fb.difficulty}/5.</p>` : `<b>Your feedback on this task</b>
   ${scale('clarity', 'How clear was the task?', 'very unclear', 'very clear')}
@@ -381,3 +389,69 @@ function jobOfferBody(m, head) {
 }
 /* Escape closes the XP info pop-up. */
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && JOB_INFO_OPEN) { JOB_INFO_OPEN = false; route(); } });
+
+/* ---------- Introductions in Jobs (plan B.27, Hristina 2026-12-19) ----------
+   (1) Mira Vale, Head of Analytics, introduces herself on the first screen of the job interview, before any question.
+   (2) Ada, the guide, explains Jobs step by step, the way she shows each laptop app on the first visit: one short tip
+   on each new Jobs screen, shown once, with a "Got it" button. "How Jobs work" opens the whole guide again.
+   Seen tips are saved in the progress bundle: P.guide.jobs[<tip key>] = 1. */
+const JOB_ADA = 'img/mascot-happy';
+/* Mira's introduction: who she is, what her team does, what the interview checks, and that "No" is fine. */
+function mgrIntro(r, m) {
+  const tools = r.required.map(k => `<b>${esc(TRACKS[k].name)}</b>`), list = tools.length > 1 ? tools.slice(0, -1).join(', ') + ' and ' + tools[tools.length - 1] : tools.join('');
+  return `<div class="card stack mgr-intro">
+  <div class="row" style="gap:16px;align-items:center;flex-wrap:nowrap">${mgrFace(m, 'neutral', 96)}<div class="stack" style="gap:2px"><b style="font-size:1.15rem">${esc(m.name)}</b><span class="small muted">${esc(m.role)} · ${esc(LT_CO)}</span></div></div>
+  <p style="margin:0">Hi, and thanks for coming in! I'm ${esc(m.name.split(' ')[0])}, ${esc(m.role)} at ${esc(LT_CO)}. You applied for the <b>${esc(r.name)}</b> role on my team.</p>
+  <p style="margin:0"><b>What we do:</b> our ${esc(r.name)} team turns the company's data into answers. Managers from Sales, Marketing and Finance ask us questions, like why sales dropped in one city. We find the numbers, check that they are right, and explain what they mean so the managers can decide what to do next.</p>
+  <p style="margin:0"><b>What this interview checks:</b> which tools you have already worked with: ${list}. For each one I'll ask, "Have you worked with it?" If you say yes, I'll ask 10 quick questions: 5 basic and 5 more advanced. It takes about 5 minutes, and you can retake it any time.</p>
+  <p style="margin:0"><b>Saying "No" is completely fine.</b> It doesn't count against you. It only shows what you'll learn first, and I'll keep those tasks for you until you're ready.</p>
+  <div class="row"><button class="btn" data-act="iv-next">Let's start</button></div></div>`;
+}
+/* Ada's tips, in the order a learner meets them. [key, where it shows, text] */
+const JOB_TIPS = [
+  ['pick', 'Choose a job', 'Welcome to <b>Jobs</b>! Here you practise a real job, step by step. Choose a job to open its page. Data analyst is open now, and more jobs are coming.'],
+  ['role', 'The role page', 'This is the role page. The <b>Study path</b> shows what this job needs: the <b>Required</b> subjects first, then the <b>Recommended</b> ones. To get work, take the short <b>job interview</b> below.'],
+  ['interview', 'The job interview', 'Mira leads the team you are joining. Answer honestly: the interview only decides which tasks you get first. You can leave and retake it any time.'],
+  ['tasks', 'Task cards and locks', 'Your work lives here. <b>New for you</b> shows 3 tasks picked for your level and the tools you know. A 🔒 line means more tasks open when you learn a tool.'],
+  ['start', 'Start task and the laptop mail', 'Press <b>Start task</b> and the task arrives as a mail on your <b>work laptop</b>, with the brief and the deadline. You can have up to <b>5 tasks in progress</b> at once, so finish one before you take the next.'],
+  ['level', 'XP and job levels', 'Every finished task gives <b>XP</b>. XP and finished Mid tasks grow your <b>job level</b>, from Junior · New to Mid · Progressive. Press <b>ⓘ</b> to see what each level needs. Levels never go down.'],
+  ['mail', 'The task mail on the laptop', 'This is your task mail. Read the brief and the deadline, then press <b>Open the work file</b>. When your answer is right, the manager gets your result and replies.'],
+  ['feedback', 'Feedback', 'Task done! Here is my short feedback: how many tries, how long, and if it was on time. Please rate how clear and how hard the task was: it helps us make the tasks better.'],
+  ['mastered', 'Role mastered', `You reached the top level for this role! Keep going for the <b>Role mastered</b> badge: ${JOB_MASTER[0].toLocaleString('en')} XP and ${JOB_MASTER[1]} Mid tasks done.`],
+];
+let JOB_GUIDE_OPEN = false;
+const guideSeen = () => ((P.guide = P.guide || {}).jobs = P.guide.jobs || {});
+/* The first unseen tip among these keys, as Ada's tip card (or '' when all were seen). */
+function jobTip(keys) {
+  const seen = guideSeen(), todo = keys.filter(k => !seen[k]), k = todo[0], t = k && JOB_TIPS.find(x => x[0] === k);
+  if (!t) return '';
+  return `<div class="ada-tip" role="status">${adaFace(46)}<div class="stack" style="gap:4px;min-width:0"><span class="small"><b>Ada</b> <span class="muted">· your guide${todo.length > 1 ? ` · tip 1 of ${todo.length}` : ''}</span></span><p style="margin:0">${t[2]}</p>
+  <div class="row" style="gap:10px"><button class="btn sm" data-act="jt-ok" data-v="${k}">Got it</button></div></div></div>`;
+}
+const adaFace = size => `<picture class="mgr-face" style="width:${size}px;height:${size}px"><source srcset="${JOB_ADA}.webp" type="image/webp"><img src="${JOB_ADA}.jpg" alt="Ada" width="${size}" height="${size}"></picture>`;
+/* "How Jobs work": a small button, and the whole guide when it is open. */
+function jobGuide() {
+  const btn = `<button class="link-btn small" data-act="jt-guide" aria-expanded="${JOB_GUIDE_OPEN}" style="align-self:flex-start">❔ How Jobs work</button>`;
+  if (!JOB_GUIDE_OPEN) return btn;
+  return `${btn}<div class="card stack job-guide" role="region" aria-label="How Jobs work">
+  <div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap">${adaFace(52)}<div class="stack" style="gap:2px"><b>How Jobs work</b><span class="small muted">Ada's guide, step by step</span></div>
+    <button class="link-btn" data-act="jt-guide" aria-label="Close" style="margin-left:auto;font-size:1.1em;text-decoration:none">✕</button></div>
+  <ol class="small" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">${JOB_TIPS.map(t => `<li><b>${esc(t[1])}.</b> ${t[2]}</li>`).join('')}</ol>
+  <div class="row"><button class="btn ghost sm" data-act="jt-reset">Show the tips again on each screen</button></div></div>`;
+}
+/* Tip actions. Returns true when it handled the click. */
+function guideAct(act, b) {
+  if (act === 'jt-ok') { guideSeen()[b.dataset.v] = 1; save(); }
+  else if (act === 'jt-guide') JOB_GUIDE_OPEN = !JOB_GUIDE_OPEN;
+  else if (act === 'jt-reset') { P.guide.jobs = {}; JOB_GUIDE_OPEN = false; save(); }
+  else return false;
+  const fb = b.closest && b.closest('#job-fb');
+  if (fb && act === 'jt-ok') { const id = fb.dataset.id; fb.outerHTML = jobFeedbackCard(id); return true; }  // the feedback card can sit on the laptop or the Practice page
+  route(); return true;
+}
+/* The tips for the role page, after the job interview. */
+function roleTips(r) {
+  if (!interviewDone(r)) return jobTip(['role']);
+  const top = jobLevel(r) === JOB_LEVELS[JOB_LEVELS.length - 1][0];
+  return jobTip(['tasks', 'start', 'level', ...(top ? ['mastered'] : [])]);
+}
