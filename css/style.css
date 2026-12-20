@@ -691,3 +691,20 @@ body.cm-lock { overflow: hidden; }
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.shown { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+/* Landing: Why practice matters + Inside each subject (kept from the old How it works page, 2026-12-21). */
+.land-why { display: grid; gap: 16px; }
+.land-why blockquote { margin: 0; }
+.land-why blockquote p { font: 600 clamp(1.5rem, 3.6vw, 2.2rem)/1.2 Fraunces, Georgia, serif; color: var(--ink); margin: 0; text-wrap: balance; }
+.land-why cite { display: block; margin-top: 6px; font-style: normal; color: var(--muted); font-size: .9rem; }
+.land-why-lead { color: var(--muted); max-width: 60ch; }
+.land-why-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.land-why-cards > div { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--star); padding: 4px 0 4px 14px; }
+.land-why-cards span:last-child { color: var(--muted); font-size: .92rem; }
+.land-inside { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.land-inside > div { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.land-inside strong { display: block; margin-bottom: 2px; }
+.land-inside span { color: var(--muted); font-size: .92rem; }
+.land-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--sunk); color: var(--accent); }
+.land-inside .land-ic { color: var(--accent); }
+@media (max-width: 640px) { .land-why-cards, .land-inside { grid-template-columns: 1fr; } }
