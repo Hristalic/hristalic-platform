@@ -293,7 +293,7 @@ function landingParts() {
     close: `<section class="land-close reveal">
   <h2>Your first day starts here.</h2>
   <p>Pick a job, and your work laptop is ready with your first email.</p>
-  <div class="home-actions"><a class="btn btn-big" href="#jobs">Choose your job</a><a class="btn btn-big ghost" href="#laptop">Turn on the work laptop</a></div>
+  <div class="home-actions"><a class="btn btn-big" href="#jobs">Choose your job</a><a class="btn btn-big ghost" href="#laptop">Peek at the work laptop</a></div>
 </section>
 `
   };
@@ -302,8 +302,7 @@ function viewLanding() {
   const L = landingParts();
   return `${L.hero}${L.how}${L.why}${L.inside}${L.band}${L.open}${L.tasks}${L.close}
 <div class="land-grow reveal">${helpGrowCard('how-contribute')}</div>
-<p class="footer-note home-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
-${homeWorkplace()}`;
+<p class="footer-note home-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>`;
 }
 
 /* Where a returning learner should continue: the last opened lesson if not finished yet, else the next unfinished
