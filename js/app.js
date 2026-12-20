@@ -1905,7 +1905,7 @@ function route() {
   else if (GROUPS[h]) { nav = catOf(GROUPS[h].items[0]); html = viewGroup(h); }
   else if (h === 'progress') { nav = 'progress'; html = viewProgress(); }
   else if (h === 'admin') { nav = 'admin'; html = viewAdmin(); }
-  else if (h === 'how' || h === 'how-contribute') { nav = 'home'; html = viewLanding(); setTimeout(() => { const e = document.getElementById(h); if (e) e.scrollIntoView({ block: 'start' }); }, 50); }
+  else if (h === 'how' || h === 'how-contribute') { nav = 'home'; html = viewLanding(); setTimeout(() => { const e = document.getElementById(h); if (e) e.scrollIntoView({ block: 'start' }); history.replaceState(null, '', location.pathname + location.search + '#home'); }, 50); } // the address goes back to #home, so a refresh starts at the top
   else if (h === 'privacy') { nav = ''; html = viewPrivacy(); }
   else if (h === 'terms') { nav = ''; html = viewTerms(); }
   else if (h === 'check') { nav = 'home'; html = viewCheckPick(); }
