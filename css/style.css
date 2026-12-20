@@ -581,7 +581,8 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 
 /* Welcome comic (js/comic.js): pop-up from the visitor home page and inline on How it works. */
 .cm { --cm-cream: #f6f4ed; --cm-forest: #3e4737; --cm-gold: #c9a04a; width: 100%; }
-.cm-stage { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--cm-forest); }
+.cm-stage { position: relative; aspect-ratio: 1; }
+.cm-frame { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: var(--cm-forest); }
 .cm-panel { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
 .cm-panel.on { opacity: 1; }
 .cm-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--o, 50% 50%); }
@@ -652,3 +653,16 @@ body.cm-lock { overflow: hidden; }
   .land-steps, .land-tasks { grid-template-columns: 1fr; }
   .land-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Landing animation: thought cloud beside the picture, a small pause button, no control bar. */
+.cm-think { position: relative; display: inline-block; max-width: 15em; background: #fff; color: #2f3529; border: 2px solid var(--cm-forest); border-radius: 50% / 45%; padding: 18px 24px; font-weight: 600; font-size: clamp(.95rem, 2.6vw, 1.15rem); line-height: 1.3; text-align: center; box-shadow: 3px 3px 0 var(--cm-forest); }
+.cm-think i { position: absolute; background: #fff; border: 2px solid var(--cm-forest); border-radius: 50%; }
+.cm-think i:first-of-type { width: 18px; height: 18px; right: 18%; bottom: -16px; }
+.cm-think i:last-of-type { width: 10px; height: 10px; right: 12%; bottom: -30px; }
+.cm-cap.think { left: auto; right: 4%; bottom: auto; top: 6%; }
+[data-mode="hero"] .cm-cap.think { right: auto; left: -18%; top: 4%; }
+.cm-mini { position: absolute; left: 8px; bottom: 8px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(30 34 27 / .55); color: #fff; font-size: .75rem; cursor: pointer; opacity: .7; }
+.cm-mini:hover, .cm-mini:focus-visible { opacity: 1; }
+[data-mode="hero"] .cm-cap:not(.think):not(.top) { bottom: 6%; left: calc(5% + 48px); }
+[data-mode="hero"] .cm-panel.on .cm-cap { transition-delay: 1s; }
+@media (max-width: 640px) { [data-mode="hero"] .cm-cap.think { left: 4%; top: 4%; } .cm-think { max-width: 13em; padding: 14px 18px; } }
