@@ -685,3 +685,9 @@ body.cm-lock { overflow: hidden; }
 [data-mode="hero"] .cm-think i:first-of-type { right: -4%; bottom: -8px; }
 [data-mode="hero"] .cm-think i:last-of-type { right: -12%; bottom: -24px; }
 @media (max-width: 640px) { [data-mode="hero"] .cm-think i:first-of-type { right: 14%; bottom: -16px; } [data-mode="hero"] .cm-think i:last-of-type { right: 8%; bottom: -30px; } }
+
+/* Landing rhythm: each section is its own "chapter" with generous space, and fades up softly as it scrolls into view. */
+.land-sec, .land-band, .land-close, .land-grow { margin-top: clamp(20px, 5vw, 64px); }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.shown { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }

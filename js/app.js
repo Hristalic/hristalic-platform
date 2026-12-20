@@ -254,12 +254,12 @@ function landingParts() {
   <div class="land-comic">${comicMarkup('hero')}</div>
 </section>
 `,
-    how: `<section class="stack land-sec" id="how">
+    how: `<section class="stack land-sec reveal" id="how">
   <h2>How it works</h2>
   <ol class="land-steps">${steps.map(([h, d], i) => `<li><details><summary><b class="home-n">${i + 1}</b><strong>${h}</strong><span class="land-more" aria-hidden="true"></span></summary><p>${d}</p></details></li>`).join('')}</ol>
 </section>
 `,
-    band: `<section class="land-band" aria-label="Hristalic in numbers">
+    band: `<section class="land-band reveal" aria-label="Hristalic in numbers">
   <div class="land-nums">
     <div><b>${liveJobs.length}</b><span>job open now</span></div>
     <div><b>${liveSubs.length}</b><span>subjects open now</span></div>
@@ -270,10 +270,10 @@ function landingParts() {
 `,
     open: `<div class="land-open" aria-label="Open now"><span>Open now</span>${liveJobs.map(r => `<a class="land-chip job" href="#jobs">${esc(r.name)}</a>`).join('')}${liveSubs.map(k => `<a class="land-chip" href="#${k}-theory">${esc(TRACKS[k].name)}</a>`).join('')}<span>· more jobs and subjects coming</span></div>
 `,
-    tasks: `${sample ? `<section class="stack land-sec"><h2>Real-looking tasks</h2><p class="muted">Each task is a request from a manager at Hristalic Corporation, a fictional company with made-up data.</p><div class="land-tasks" id="land-tasks" tabindex="0" aria-label="Sample tasks, scroll sideways">${sample}</div>
+    tasks: `${sample ? `<section class="stack land-sec reveal"><h2>Real-looking tasks</h2><p class="muted">Each task is a request from a manager at Hristalic Corporation, a fictional company with made-up data.</p><div class="land-tasks" id="land-tasks" tabindex="0" aria-label="Sample tasks, scroll sideways">${sample}</div>
 <div class="land-tnav"><button type="button" class="land-arrow" data-act="land-scroll" data-d="-1" aria-label="Previous tasks">‹</button><button type="button" class="land-arrow" data-act="land-scroll" data-d="1" aria-label="Next tasks">›</button></div></section>` : ''}
 `,
-    close: `<section class="land-close">
+    close: `<section class="land-close reveal">
   <h2>Your first day starts here.</h2>
   <p>Pick a job, and your work laptop is ready with your first email.</p>
   <div class="home-actions"><a class="btn btn-big" href="#jobs">Choose your job</a><a class="btn btn-big ghost" href="#laptop">Turn on the work laptop</a></div>
@@ -284,7 +284,7 @@ function landingParts() {
 function viewLanding() {
   const L = landingParts();
   return `${L.hero}${L.how}${L.band}${L.open}${L.tasks}${L.close}
-${helpGrowCard('how-contribute')}
+<div class="land-grow reveal">${helpGrowCard('how-contribute')}</div>
 <p class="footer-note home-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
 ${homeWorkplace()}`;
 }
@@ -330,7 +330,7 @@ ${homeProfileBadge()}
 </section>
 <div class="home-actions back-links"><a class="btn ghost" href="#jobs">Job simulator</a><a class="btn ghost" href="#learn">Browse lessons</a></div>
 ${(L => `${L.how}${L.band}${L.open}${L.tasks}`)(landingParts())}
-${helpGrowCard('how-contribute')}
+<div class="land-grow reveal">${helpGrowCard('how-contribute')}</div>
 ${homeWorkplace(demo)}`;
 }
 

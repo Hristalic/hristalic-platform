@@ -127,3 +127,12 @@ new MutationObserver(() => {
   comicHeroAuto = true;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => comicRoot('hero') && !COMIC_ST.hero.started && comicPlay('hero'), 600);
 }).observe(document.documentElement, { childList: true, subtree: true });
+
+/* Landing sections marked .reveal fade up once as they come into view (see style.css).
+   The app sometimes redraws the page; a section already shown once stays shown, so nothing flickers. */
+const revealSeen = new Set(), revealKey = el => el.className.replace(/\s*(reveal|shown)\b/g, '') + '#' + (el.id || '');
+const revealIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('shown'); revealSeen.add(revealKey(e.target)); revealIO.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
+new MutationObserver(() => document.querySelectorAll('.reveal:not([data-rv])').forEach(el => {
+  el.dataset.rv = '1';
+  if (!revealIO || revealSeen.has(revealKey(el))) el.classList.add('shown'); else revealIO.observe(el);
+})).observe(document.documentElement, { childList: true, subtree: true });
