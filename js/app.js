@@ -218,34 +218,66 @@ function catCount(c) {
 /* Home: one main action (level check), one quiet link (browse lessons), the mascot and one sample task.
    Visitors can open the sample task without an account (see DEMO_TASK). Keep this page short. */
 function viewHome() {
-  const tk = TRACKS[DEMO_TASK.k].tasks[DEMO_TASK.i];
-  if (hasAccount()) return viewHomeBack(tk);
+  if (hasAccount()) return viewHomeBack(TRACKS[DEMO_TASK.k].tasks[DEMO_TASK.i]);
+  return viewLanding();
+}
+
+/* Landing page: one long page with everything visible from the start, like theforage.com (Hristina 2026-12-21).
+   Order: hero + welcome comic, live subjects, how it works (#how), true numbers, sample tasks, closing call, help us grow.
+   The main action is choosing a job: each job has its own entry test, so there is no general level check here.
+   Numbers are counted from the catalog, never typed by hand. No testimonials until real testers give quotes. */
+function viewLanding() {
+  const liveSubs = Object.keys(TRACKS).filter(subjectLive);
+  const lessons = liveSubs.reduce((n, k) => n + TRACKS[k].lessons.filter(l => !isBonus(l)).length, 0);
+  const liveJobs = ROLES.filter(roleLive);
+  const jobTasks = [...new Set(liveJobs.flatMap(r => r.tasks.map(newId)))].map(taskRef).filter(Boolean).filter(([k]) => subjectLive(k));
+  const short = s => { s = String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return s.length > 140 ? s.slice(0, 137).replace(/\s+\S*$/, '') + '…' : s; };
+  const sample = jobTasks.slice(0, 3).map(([k, i]) => { const t = TRACKS[k], tk = t.tasks[i]; return `<article class="card land-task" style="--tc:${t.color}">
+    <div class="brief-head"><span class="avatar">${esc(tk.init || '')}</span><div><b>${esc(tk.from || '')}</b><div class="meta">${esc(tk.role || '')}</div></div></div>
+    <h3>${esc(tk.title)}</h3><p class="muted small">${esc(short(tk.brief))}</p>
+    <span class="track-tag ${t.tag}" style="align-self:flex-start;margin-top:auto">Uses ${esc(t.name)}</span><button class="btn ghost" style="align-self:flex-start" data-act="open-task" data-k="${k}" data-i="${i}">Read the task</button>
+  </article>`; }).join('');
+  const steps = [
+    ['Choose a job', 'Start with the job you want. Data analyst is open now, more jobs are coming.'],
+    ['Take its entry test', 'A short interview-style test shows where you stand for that job.'],
+    ['Learn what\'s missing', 'Short lessons with quizzes. Excel and SQL run right in your browser.'],
+    ['Solve real tasks, level up', 'Requests from managers arrive on your work laptop. Every task moves you from Junior towards Mid.']
+  ];
   return `
-<section class="home-hero">
-  <div class="stack home-copy">
+<section class="land-hero">
+  <div class="stack land-copy">
     <span class="pill field-tag">Data analytics · more fields soon</span>
     <h1>Practice the real job.</h1>
     <p class="home-tagline">Take on quests. Level up for real.</p>
-    <p class="lede">Learn the skills, then solve the tasks.</p>
-    <button type="button" class="btn ghost home-watch" data-comic="open"><span aria-hidden="true">▶</span> See how it works · 40 s</button>
+    <p class="lede">Get a first day at work before your first job: real requests, a team to ask and feedback on your work.</p>
+    <div class="home-actions"><a class="btn btn-big" href="#jobs">Choose your job</a><a class="btn btn-big ghost" href="#learn">Browse lessons</a></div>
   </div>
-  <div class="home-visual">
-    <div class="home-guide">
-      <picture><source srcset="img/mascot-happy.webp" type="image/webp"><img class="home-mascot" src="img/mascot-happy.jpg" alt="Ada, your guide at Hristalic" width="420" height="420"></picture>
-      <div class="home-bubble" role="status">${homeGreeting()}</div>
-    </div>
-  </div>
-  </div>
+  <div class="land-comic">${comicMarkup('hero')}</div>
 </section>
-<section class="home-how" aria-label="How it works">
-  <div><b class="home-n">1</b><div><strong>Check your level</strong><span>Rate yourself for a job and see your gaps.</span></div></div>
-  <div><b class="home-n">2</b><div><strong>Learn what's missing</strong><span>Short lessons with quizzes. Excel and SQL run in your browser.</span></div></div>
-  <div><b class="home-n">3</b><div><strong>Solve real tasks</strong><span>Requests from managers at a fictional online shop.</span></div></div>
+<section class="land-subjects" aria-label="Open now">
+  <span class="small muted">Open now</span>
+  ${liveSubs.map(k => `<a class="track-tag ${TRACKS[k].tag}" href="#${k}-theory">${esc(TRACKS[k].name)}</a>`).join('')}
+  <span class="small muted">· more subjects and fields coming</span>
 </section>
-<div class="home-actions"><a class="btn btn-big" href="#check">Check my level · 3 min</a><a class="btn btn-big ghost" href="#learn">Browse lessons</a></div>
-${helpGrowLine()}
+<section class="stack land-sec" id="how">
+  <h2>How it works</h2>
+  <ol class="land-steps">${steps.map(([h, d], i) => `<li><details><summary><b class="home-n">${i + 1}</b><strong>${h}</strong><span class="land-more" aria-hidden="true"></span></summary><p>${d}</p></details></li>`).join('')}</ol>
+</section>
+<section class="land-nums" aria-label="Hristalic in numbers">
+  <div><b>${liveJobs.length}</b><span>job open now</span></div>
+  <div><b>${liveSubs.length}</b><span>subjects open now</span></div>
+  <div><b>${lessons}</b><span>lessons with quizzes</span></div>
+  <div><b>${jobTasks.length}</b><span>job tasks from managers</span></div>
+</section>
+${sample ? `<section class="stack land-sec"><h2>Real-looking tasks</h2><p class="muted">Each task is a request from a manager at Hristalic Corporation, a fictional company with made-up data.</p><div class="land-tasks">${sample}</div></section>` : ''}
+<section class="land-close">
+  <h2>Your first day starts here.</h2>
+  <p>Pick a job, and your work laptop is ready with your first email.</p>
+  <div class="home-actions"><a class="btn btn-big" href="#jobs">Choose your job</a><a class="btn btn-big ghost" href="#laptop">Turn on the work laptop</a></div>
+</section>
+${helpGrowCard('how-contribute')}
 <p class="footer-note home-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
-${homeWorkplace(tk)}`;
+${homeWorkplace()}`;
 }
 
 /* Where a returning learner should continue: the last opened lesson if not finished yet, else the next unfinished
@@ -288,7 +320,7 @@ ${homeProfileBadge()}
   <h2 class="back-ask">What would you like to do today?</h2>
   <div class="back-pair">${cont}${homeWorkCard()}</div>
 </section>
-<div class="home-actions back-links"><a class="btn ghost" href="#check">Check my level</a><a class="btn ghost" href="#learn">Browse lessons</a></div>
+<div class="home-actions back-links"><a class="btn ghost" href="#jobs">Job simulator</a><a class="btn ghost" href="#learn">Browse lessons</a></div>
 ${homeWorkplace(demo)}
 ${helpGrowLine()}`;
 }
@@ -298,7 +330,7 @@ function homeGreeting() {
   const nick = hasAccount() && ACC.profile && ((ACC.profile.details && ACC.profile.details.first_name) || ACC.profile.nickname || ACC.profile.username || ACC.profile.name);
   return nick
     ? `<b>Hi, ${esc(nick)}!</b> Ready for a new quest?<span class="small muted">Thank you for helping us test Hristalic.</span>`
-    : `<b>Hi, adventurer!</b> New here? Start with the 3&#8209;minute level check, and I'll show you what to learn first.<a class="small" href="#check">Check my level →</a>`;
+    : `<b>Hi, adventurer!</b> New here? Choose the job you want, and its entry test shows what to learn first.<a class="small" href="#jobs">Choose your job →</a>`;
 }
 
 /* Welcome back, right half: the work side. Shows the next open task and how many tasks are done,
@@ -336,7 +368,7 @@ function viewLearn() {
   <span class="start-blurb">${c === 'foundations' ? 'The thinking behind the job: data thinking, statistics, business and how companies work.' : 'The software you will use: Excel, SQL, Power BI, Python and more.'}</span>
   <span class="small muted">${x.items.length} ${c === 'foundations' ? 'subjects' : 'tools'}</span>
   <span class="btn ghost">Open ${x.name}</span></a>`; };
-  return `<div class="stack"><h1>Learn</h1><p class="lede">Pick what to learn. Not sure where to start? <a href="#check">Check your level</a> first.</p></div>
+  return `<div class="stack"><h1>Learn</h1><p class="lede">Pick what to learn. Not sure where to start? <a href="#jobs">Choose a job</a>, and its study path shows what to learn.</p></div>
 <section class="starts learn-doors">${door('foundations')}${door('tools')}</section>`;
 }
 
@@ -668,36 +700,6 @@ function helpGrowLine() {
   return `<p class="help-line">Have an idea, found something broken, or want to write a task? <a href="mailto:${HL_MAIL}?subject=${encodeURIComponent('Hristalic: idea, feedback or contribution')}">Write to us</a></p>`;
 }
 const HL_MAIL = (window.HRISTALIC_CONFIG && HRISTALIC_CONFIG.contactEmail) || 'hristalic.team@gmail.com';
-function viewHow() {
-  return `<div class="stack"><h1>How it works</h1><p class="lede">Your first day at work, in 40 seconds.</p><div class="how-comic">${comicMarkup('inline')}</div></div>
-<section class="stack"><span class="eyebrow">Inside each subject</span><p class="muted">Every subject follows the same three steps, and the Job simulator puts them together in real-looking tasks.</p></section>
-<section class="stack">
-  <div class="steps">
-    <div class="card"><span class="step-n">01 · Theory</span><h3>Learn it</h3><p class="muted">Short reading, the syntax or formula, a worked example on real data, and a 3-question check.</p></div>
-    <div class="card"><span class="step-n">02 · Test</span><h3>Earn your stars</h3><p class="muted">One test for each lesson level: Basic, Advanced and Expert. Score 80% or more to earn 2 stars and unlock the next level.</p></div>
-    <div class="card"><span class="step-n">03 · Practice</span><h3>Use it</h3><p class="muted">Pick the right function or method for a situation, then solve a manager's request.</p></div>
-  </div>
-</section>
-<section class="stack"><span class="eyebrow">Why practice matters</span>
-<div class="card stack" style="gap:10px">
-  <h2 style="margin:0">“Knowing is not enough; we must apply.”</h2><p class="small muted" style="margin:0">Johann Wolfgang von Goethe</p>
-  <p>A specialist is not the person who has read the most. Expertise grows from three things together: <b>knowledge</b> (what a tool or method is), <b>practice</b> (having done it many times, including the mistakes) and <b>judgement</b> (knowing when to use it, which option fits best, and how to apply it to a real request). Employers hire for the last two, because those are what turn knowledge into results.</p>
-  <div class="grid3">
-    <div class="card"><span class="step-n">What</span><h3>Know the tool</h3><p class="muted">SUMIFS adds numbers that meet conditions. A LEFT JOIN keeps every row of the first table.</p></div>
-    <div class="card"><span class="step-n">When</span><h3>Choose the right one</h3><p class="muted">One total for a manager? SUMIFS. Totals for every city and month? A pivot table or GROUP BY. Customers without orders must stay? LEFT JOIN, not INNER.</p></div>
-    <div class="card"><span class="step-n">How</span><h3>Apply it well</h3><p class="muted">Check the result against a second number, handle the empty and odd rows, and explain it in the manager's words.</p></div>
-  </div>
-  <p class="muted" style="margin:0">That is why every subject here goes beyond reading: <b>Theory</b> gives the knowledge, <b>Test</b> makes it stick, the <b>logic situations</b> train choosing the right tool, and the <b>Job simulator</b> gives you real-looking requests where you decide what to use and how.</p>
-</div></section>
-<section class="stack"><span class="eyebrow">Where to go</span><div class="grid3">
-  <div class="card"><h3>Foundations</h3><p class="muted">The university subjects behind the work: data thinking, working in a company, data security, data engineering, math, economics, finance, accounting, marketing and management.</p><a class="small" href="#foundations">Open Foundations →</a></div>
-  <div class="card"><h3>Tools</h3><p class="muted">Excel, SQL for analysis, SQL for engineering, BigQuery, GA4, Looker Studio, Python, Power BI, Tableau and Git. Both SQL subjects have a Setup tab to install MySQL on your computer.</p><a class="small" href="#tools">Open Tools →</a></div>
-  <div class="card"><h3>Job simulator</h3><p class="muted">Tasks grouped by job role, with what employers expect and the lessons that help.</p><a class="small" href="#jobs">Open the Job simulator →</a></div>
-</div></section>
-${helpGrowCard('how-contribute')}
-<section class="stack"><span class="eyebrow">Your progress</span><div class="card"><p class="muted">Create a profile under <b>Sign in</b>, then press <b>+ Add to my subjects</b> on the subjects you study. My progress shows only those.</p></div></section>`;
-}
-
 function viewCat(c, role) {
   const x = CATS[c];
   let body;
@@ -1903,7 +1905,7 @@ function route() {
   else if (GROUPS[h]) { nav = catOf(GROUPS[h].items[0]); html = viewGroup(h); }
   else if (h === 'progress') { nav = 'progress'; html = viewProgress(); }
   else if (h === 'admin') { nav = 'admin'; html = viewAdmin(); }
-  else if (h === 'how' || h === 'how-contribute') { nav = 'how'; html = viewHow(); if (h === 'how-contribute') setTimeout(() => { const e = document.getElementById('how-contribute'); if (e) e.scrollIntoView({ block: 'start' }); }, 50); }
+  else if (h === 'how' || h === 'how-contribute') { nav = 'home'; html = viewLanding(); setTimeout(() => { const e = document.getElementById(h); if (e) e.scrollIntoView({ block: 'start' }); }, 50); }
   else if (h === 'privacy') { nav = ''; html = viewPrivacy(); }
   else if (h === 'terms') { nav = ''; html = viewTerms(); }
   else if (h === 'check') { nav = 'home'; html = viewCheckPick(); }
