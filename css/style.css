@@ -649,6 +649,7 @@ body.cm-lock { overflow: hidden; }
 .land-chip { color: var(--bar-ink); text-decoration: none; font-weight: 600; font-size: .85rem; padding: 6px 12px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .25); }
 .land-chip:hover { background: var(--bar-hover); }
 .land-chip.job { background: var(--star); border-color: var(--star); color: #1e221b; }
+.land-chip.job:hover { background: var(--star); filter: brightness(1.1); }
 .land-nums div { display: flex; flex-direction: column; gap: 2px; }
 .land-nums b { font: 600 clamp(1.8rem, 4vw, 2.6rem)/1 Fraunces, Georgia, serif; color: var(--star); }
 .land-nums span { color: var(--bar-muted); font-size: .92rem; }
@@ -661,7 +662,7 @@ body.cm-lock { overflow: hidden; }
   .land-comic { justify-self: stretch; max-width: none; }
   .land-steps, .land-tasks { grid-template-columns: 1fr; }
   .land-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .land-comic { max-width: 420px; justify-self: center; }
+  .land-comic { max-width: 420px; } /* one column on phones: the comic may be a bit larger than the 340px desktop cap */
 }
 
 /* Landing animation: thought cloud beside the picture, a small pause button, no control bar. */

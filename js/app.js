@@ -259,7 +259,7 @@ function viewLanding() {
   <ol class="land-steps">${steps.map(([h, d], i) => `<li><details><summary><b class="home-n">${i + 1}</b><strong>${h}</strong><span class="land-more" aria-hidden="true"></span></summary><p>${d}</p></details></li>`).join('')}</ol>
 </section>
 <section class="land-band" aria-label="Open now">
-  <div class="land-nums">
+  <div class="land-nums" role="group" aria-label="Hristalic in numbers">
     <div><b>${liveJobs.length}</b><span>job open now</span></div>
     <div><b>${liveSubs.length}</b><span>subjects open now</span></div>
     <div><b>${lessons}</b><span>lessons with quizzes</span></div>
