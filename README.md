@@ -24,6 +24,7 @@ Open `index.html` in a browser, or visit the live site (GitHub Pages). There is 
 - `js/app.js`: the pages, level check, lessons, admin, router and button actions
 - `js/sql-colour.js`: SQL syntax colouring
 - `js/laptop.js`: the work laptop (Mail, Tasks, Database, Chat, Files, Learn)
+- `js/comic.js`: the "See how it works" welcome comic (pop-up on the visitor home page, inline on How it works); panel images in `img/comic/`
 - `js/sheets.js`: Spellsheet, the spreadsheet app on the work laptop (spreadsheets with formulas, download as .xlsx)
 - `js/jobs.js`: Jobs: the job interview, task mails, tracking, XP and job levels
 - `js/tasks-db.js`: the task database (Supabase table `tasks`) and the owner's task form on the Admin page

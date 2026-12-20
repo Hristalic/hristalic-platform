@@ -227,6 +227,7 @@ function viewHome() {
     <h1>Practice the real job.</h1>
     <p class="home-tagline">Take on quests. Level up for real.</p>
     <p class="lede">Learn the skills, then solve the tasks.</p>
+    <button type="button" class="btn ghost home-watch" data-comic="open"><span aria-hidden="true">▶</span> See how it works · 40 s</button>
   </div>
   <div class="home-visual">
     <div class="home-guide">
@@ -668,7 +669,8 @@ function helpGrowLine() {
 }
 const HL_MAIL = (window.HRISTALIC_CONFIG && HRISTALIC_CONFIG.contactEmail) || 'hristalic.team@gmail.com';
 function viewHow() {
-  return `<div class="stack"><h1>How it works</h1><p class="lede">Every subject follows the same three steps, and the Job simulator puts them together in real-looking tasks.</p></div>
+  return `<div class="stack"><h1>How it works</h1><p class="lede">Your first day at work, in 40 seconds.</p><div class="how-comic">${comicMarkup('inline')}</div></div>
+<section class="stack"><span class="eyebrow">Inside each subject</span><p class="muted">Every subject follows the same three steps, and the Job simulator puts them together in real-looking tasks.</p></section>
 <section class="stack">
   <div class="steps">
     <div class="card"><span class="step-n">01 · Theory</span><h3>Learn it</h3><p class="muted">Short reading, the syntax or formula, a worked example on real data, and a 3-question check.</p></div>
