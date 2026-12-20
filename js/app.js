@@ -225,6 +225,7 @@ function viewHome() {
   <div class="stack home-copy">
     <span class="pill field-tag">Data analytics · more fields soon</span>
     <h1>Practice the real job.</h1>
+    <p class="home-tagline">Take on quests. Level up for real.</p>
     <p class="lede">Learn the skills, then solve the tasks.</p>
   </div>
   <div class="home-visual">
@@ -241,8 +242,8 @@ function viewHome() {
   <div><b class="home-n">3</b><div><strong>Solve real tasks</strong><span>Requests from managers at a fictional online shop.</span></div></div>
 </section>
 <div class="home-actions"><a class="btn btn-big" href="#check">Check my level · 3 min</a><a class="btn btn-big ghost" href="#learn">Browse lessons</a></div>
-${helpGrowCard()}
-<p class="footer-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
+${helpGrowLine()}
+<p class="footer-note home-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
 ${homeWorkplace(tk)}`;
 }
 
@@ -288,15 +289,15 @@ ${homeProfileBadge()}
 </section>
 <div class="home-actions back-links"><a class="btn ghost" href="#check">Check my level</a><a class="btn ghost" href="#learn">Browse lessons</a></div>
 ${homeWorkplace(demo)}
-${helpGrowCard()}`;
+${helpGrowLine()}`;
 }
 
-/* Ada's greeting on the home page: visitors are invited to log in, logged-in learners are greeted by nickname. */
+/* Ada's greeting on the home page: visitors are pointed to the level check (the page's one first step), logged-in learners are greeted by nickname. */
 function homeGreeting() {
   const nick = hasAccount() && ACC.profile && ((ACC.profile.details && ACC.profile.details.first_name) || ACC.profile.nickname || ACC.profile.username || ACC.profile.name);
   return nick
     ? `<b>Hi, ${esc(nick)}!</b> Ready for a new quest?<span class="small muted">Thank you for helping us test Hristalic.</span>`
-    : `<b>Hi, adventurer!</b> New here? Log in or create a free account to enter Hristalic.<a class="small" href="#progress">Log in or sign up →</a>`;
+    : `<b>Hi, adventurer!</b> New here? Start with the 3&#8209;minute level check, and I'll show you what to learn first.<a class="small" href="#check">Check my level →</a>`;
 }
 
 /* Welcome back, right half: the work side. Shows the next open task and how many tasks are done,
@@ -660,6 +661,10 @@ function helpGrowCard(id) {
   return `<section class="stack" ${id ? `id="${id}"` : ''}><span class="eyebrow">Help Hristalic grow</span>
   <div class="card stack" style="gap:8px"><h3 style="margin:0">Share an idea, feedback or a task of your own</h3><p class="muted" style="margin:0">Something unclear, missing or broken? Tell us. Work in any field? Write a lesson or a real-looking job task for learners: your name goes on what you write, and you get a contributor profile and a reference letter.</p><div class="row" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><a class="btn ghost" href="mailto:${HL_MAIL}?subject=${encodeURIComponent('Hristalic: idea, feedback or contribution')}">Write to us</a><span class="small muted" style="margin-left:auto;text-align:right;font-style:italic">${HL_MAIL}</span></div></div>
 </section>`;
+}
+/* Home pages: the same invitation as one slim line, so it does not compete with the main buttons (design audit 2026-12-20). */
+function helpGrowLine() {
+  return `<p class="help-line">Have an idea, found something broken, or want to write a task? <a href="mailto:${HL_MAIL}?subject=${encodeURIComponent('Hristalic: idea, feedback or contribution')}">Write to us</a></p>`;
 }
 const HL_MAIL = (window.HRISTALIC_CONFIG && HRISTALIC_CONFIG.contactEmail) || 'hristalic.team@gmail.com';
 function viewHow() {
@@ -1907,8 +1912,10 @@ function route() {
   if (nav === 'foundations' || nav === 'tools') nav = 'learn';
   app.innerHTML = html;
   if (h === 'laptop') ltMount(); else document.body.classList.remove('lt-on');
-  /* Phones: the work laptop button shows its full text for 4 seconds, then shrinks to a round icon (tap opens the laptop). */
-  const dk = app.querySelector('.wp-dock'); if (dk) setTimeout(() => dk.classList.add('wp-compact'), 4000);
+  /* Work laptop button: on phones it starts as a round icon so it never covers the page's buttons (design audit 2026-12-20);
+     on wider screens it shows its full text for 4 seconds, then shrinks (the shrink only shows on narrow screens). */
+  const dk = app.querySelector('.wp-dock');
+  if (dk) { if (matchMedia('(max-width: 760px)').matches) dk.classList.add('wp-compact', 'wp-instant'); else setTimeout(() => dk.classList.add('wp-compact'), 4000); }
   if (app.querySelector('[data-exsql]')) fillExamples();
   const cs = app.querySelector('#cat-search'); if (cs && cs.value) cs.dispatchEvent(new Event('input', { bubbles: true }));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === nav));
