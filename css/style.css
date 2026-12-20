@@ -578,3 +578,49 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 .footer-note.home-note { border-top: 0; padding-top: 0; margin-top: 0; }
 .wp-dock.wp-instant .wp-launch, .wp-dock.wp-instant .wp-launch > span { transition: none; }
 .wp-dock.wp-instant .wp-launch svg { animation: none; }
+
+/* Welcome comic (js/comic.js): pop-up from the visitor home page and inline on How it works. */
+.cm { --cm-cream: #f6f4ed; --cm-forest: #3e4737; --cm-gold: #c9a04a; width: 100%; }
+.cm-stage { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--cm-forest); }
+.cm-panel { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+.cm-panel.on { opacity: 1; }
+.cm-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--o, 50% 50%); }
+.cm.started .cm-panel.on .cm-art { animation: cm-zoom var(--d, 6s) ease-out forwards; }
+@keyframes cm-zoom { to { transform: scale(1.08); } }
+.cm-ph { position: absolute; inset: 0; display: grid; place-content: center; gap: 8px; padding: 12% 14% 30%; text-align: center; color: var(--cm-cream);
+  background: radial-gradient(circle at 30% 25%, #5b6a4f, transparent 60%), radial-gradient(circle at 75% 80%, #6b5232, transparent 55%), var(--cm-forest); }
+.cm-ph b { color: var(--cm-gold); font-size: .9rem; }
+.cm-ph p { font-size: .95rem; opacity: .9; }
+.cm-cap { position: absolute; left: 5%; right: 5%; bottom: 5%; opacity: 0; transform: translateY(10px); }
+.cm.started .cm-panel.on .cm-cap { opacity: 1; transform: none; transition: .6s ease .7s; }
+.cm-cap.top { bottom: auto; top: 5%; }
+.cm-box { display: inline-block; background: var(--cm-cream); color: #2f3529; border: 2px solid var(--cm-forest); border-radius: 6px; padding: 8px 12px; font-weight: 600; font-size: clamp(.95rem, 3.2vw, 1.2rem); line-height: 1.3; box-shadow: 3px 3px 0 var(--cm-forest); }
+.cm-say { display: flex; gap: 8px; align-items: flex-end; }
+.cm-say img { width: clamp(40px, 9vw, 56px); height: auto; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--cm-cream); flex: none; }
+.cm-say .cm-box { border-radius: 16px 16px 16px 4px; background: #fff; }
+.cm-say small { display: block; font-size: .72rem; opacity: .75; }
+.cm-cta { margin-top: 10px; background: var(--cm-gold); border-color: var(--cm-gold); color: #2f3529; }
+.cm-badge { position: absolute; left: 50%; top: 52%; translate: -50% -50%; display: grid; place-items: center; width: 36%; aspect-ratio: 3/4; border-radius: 14px; background: var(--cm-cream); border: 3px solid var(--cm-gold); box-shadow: 0 0 40px rgb(201 160 74 / .6); }
+.cm-badge span { grid-area: 1/1; font: 600 clamp(1.4rem, 6vw, 2.6rem) Fraunces, Georgia, serif; color: var(--cm-forest); }
+.cm-badge .mid { opacity: 0; color: #4d3528; }
+.cm.started .cm-panel.on .cm-badge .jr { animation: cm-out .5s ease 2.2s forwards; }
+.cm.started .cm-panel.on .cm-badge .mid { animation: cm-in .5s ease 2.5s forwards; }
+@keyframes cm-out { to { opacity: 0; transform: scale(.8); } }
+@keyframes cm-in { from { opacity: 0; transform: scale(1.3); } to { opacity: 1; transform: none; } }
+.cm-start { position: absolute; left: 50%; top: 50%; translate: -50% -50%; min-height: 52px; padding: 0 24px; border-radius: 999px; border: 0; background: var(--cm-gold); color: #2f3529; font: 600 1.05rem var(--font-body); cursor: pointer; box-shadow: 0 6px 24px rgb(0 0 0 / .3); }
+.cm.started .cm-start { display: none; }
+.cm-bar { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.cm-bar > button { min-width: 44px; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 .95rem var(--font-body); cursor: pointer; }
+.cm-dots { display: flex; gap: 2px; margin-left: auto; }
+.cm-dots button { width: 22px; height: 44px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.cm-dots button::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); opacity: .35; }
+.cm-dots button[aria-current="true"]::after { background: var(--cm-gold); opacity: 1; }
+.cm button:focus-visible, .cm-close:focus-visible, .cm-cta:focus-visible { outline: 3px solid var(--cm-gold); outline-offset: 2px; }
+.cm-modal { position: fixed; inset: 0; z-index: 100; background: rgb(20 24 17 / .72); display: grid; place-items: center; padding: 16px; }
+.cm-dialog { position: relative; width: min(620px, 100%, calc(100dvh - 120px)); background: var(--surface); border-radius: 20px; padding: 14px; box-shadow: 0 20px 60px rgb(0 0 0 / .4); }
+.cm-close { position: absolute; top: -14px; right: -14px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--surface); background: var(--cm-forest, #3e4737); color: #fff; font-size: 1.1rem; cursor: pointer; }
+body.cm-lock { overflow: hidden; }
+.home-watch { align-self: flex-start; }
+.how-comic { max-width: 560px; }
+@media (max-width: 640px) { .cm-close { top: 6px; right: 6px; } .cm-dialog { padding: 10px; } }
+@media (prefers-reduced-motion: reduce) { .cm.started .cm-panel.on .cm-art { animation: none; } .cm-panel, .cm.started .cm-panel.on .cm-cap { transition: none; } }
