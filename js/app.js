@@ -240,7 +240,7 @@ function landingParts() {
   const steps = [
     ['Choose a job', 'Start with the job you want. Data analyst is open now, more jobs are coming.'],
     ['Take its entry test', 'A short interview-style test shows where you stand for that job.'],
-    ['Learn what\'s missing', 'Short lessons with quizzes. Excel and SQL run right in your browser.'],
+    ['Learn what\'s missing', 'Every subject: learn, test yourself at three levels, then practice choosing the right tool. Excel and SQL run in your browser.'],
     ['Solve real tasks, level up', 'Requests from managers arrive on your work laptop. Every task moves you from Junior towards Mid.']
   ];
   return {
@@ -261,20 +261,8 @@ function landingParts() {
 `,
     why: `<section class="land-sec land-why reveal" aria-label="Why practice matters">
   <blockquote><p>“Knowing is not enough; we must apply.”</p><cite>Johann Wolfgang von Goethe</cite></blockquote>
-  <p class="land-why-lead">Employers hire for practice and judgement, not for how much you have read. On Hristalic you train all three steps:</p>
-  <div class="land-why-cards">
-    <div><span class="step-n">What</span><strong>Know the tool</strong><span>What a tool or method is and what it does.</span></div>
-    <div><span class="step-n">When</span><strong>Choose the right one</strong><span>Which option fits the request in front of you.</span></div>
-    <div><span class="step-n">How</span><strong>Apply it well</strong><span>Check the result and explain it in the manager's words.</span></div>
-  </div>
-</section>`,
-    inside: `<section class="stack land-sec reveal" aria-label="Inside each subject">
-  <h2>Inside each subject</h2>
-  <div class="land-inside">
-    <div><span class="land-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg></span><div><strong>Learn</strong><span>A short reading, a worked example and a 3-question check.</span></div></div>
-    <div><span class="land-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><div><strong>Test</strong><span>Three levels. Score 80% to earn 2 stars and unlock the next.</span></div></div>
-    <div><span class="land-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><div><strong>Practice</strong><span>Choose the right tool, then solve a manager's request.</span></div></div>
-  </div>
+  <p class="land-why-lead">Employers hire for practice and judgement, not for how much you have read. Hristalic trains the whole chain:</p>
+  <p class="land-why-chain"><span>Know the tool</span><i aria-hidden="true">→</i><span>Choose the right one</span><i aria-hidden="true">→</i><span>Apply it to a real request</span></p>
 </section>`,
     band: `<section class="land-band reveal" aria-label="Hristalic in numbers">
   <div class="land-nums">
@@ -300,7 +288,7 @@ function landingParts() {
 }
 function viewLanding() {
   const L = landingParts();
-  return `${L.hero}${L.how}${L.why}${L.inside}${L.band}${L.open}${L.tasks}${L.close}
+  return `${L.hero}${L.band}${L.open}${L.why}${L.how}${L.tasks}${L.close}
 <div class="land-grow reveal">${helpGrowCard('how-contribute')}</div>
 <p class="footer-note home-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>`;
 }
@@ -345,7 +333,7 @@ ${homeProfileBadge()}
   <div class="back-pair">${cont}${homeWorkCard()}</div>
 </section>
 <div class="home-actions back-links"><a class="btn ghost" href="#jobs">Job simulator</a><a class="btn ghost" href="#learn">Browse lessons</a></div>
-${(L => `${L.how}${L.why}${L.inside}${L.band}${L.open}${L.tasks}`)(landingParts())}
+${(L => `${L.band}${L.open}${L.why}${L.how}${L.tasks}`)(landingParts())}
 <div class="land-grow reveal">${helpGrowCard('how-contribute')}</div>
 ${homeWorkplace(demo)}`;
 }
