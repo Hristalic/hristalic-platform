@@ -1,5 +1,5 @@
 /* Welcome comic: a short animated comic that shows what Hristalic does in about 40 seconds (Hristina 2026-12-20).
-   Shown in a pop-up from the visitor home page ("See how it works") and at the top of How it works.
+   Shown at the top of the landing page (mode 'hero', starts by itself); modes 'modal' (pop-up) and 'inline' stay available.
    Words are HTML overlays, never drawn into the images, so text can change without redrawing.
    To add a drawn panel: save it as img/comic/panel-N.webp (square, 800 px) and set img on that panel below.
    Panels without an image show a soft placeholder with the scene description. */
@@ -26,7 +26,7 @@ function comicMarkup(mode) {
 </section>`).join('');
   return `<div class="cm${st.started ? ' started' : ''}" data-mode="${mode}">
   <div class="cm-stage" aria-live="polite">${panels}
-    ${mode === 'inline' ? '<button class="cm-start" type="button" data-comic="play"><span aria-hidden="true">▶</span> Play · 40 s</button>' : ''}
+    ${mode !== 'modal' ? '<button class="cm-start" type="button" data-comic="play"><span aria-hidden="true">▶</span> Play · 40 s</button>' : ''}
   </div>
   <div class="cm-bar">
     <button type="button" data-comic="prev" aria-label="Previous picture">‹</button>
@@ -39,7 +39,7 @@ function comicMarkup(mode) {
 }
 
 /* Player state lives here, not in the page, because the app may redraw the page while the comic plays. */
-const COMIC_ST = { inline: { cur: 0, playing: false, started: false, timer: null }, modal: { cur: 0, playing: false, started: false, timer: null } };
+const COMIC_ST = { hero: { cur: 0, playing: false, started: false, timer: null }, inline: { cur: 0, playing: false, started: false, timer: null }, modal: { cur: 0, playing: false, started: false, timer: null } };
 const comicRoot = mode => document.querySelector(`.cm[data-mode="${mode}"]`);
 function comicPaint(mode) {
   const st = COMIC_ST[mode], root = comicRoot(mode); if (!root) return;
@@ -110,4 +110,14 @@ document.addEventListener('keydown', e => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 });
-addEventListener('hashchange', () => { comicClose(); if (location.hash !== '#how') { comicStop('inline'); Object.assign(COMIC_ST.inline, { cur: 0, started: false }); } });
+addEventListener('hashchange', () => {
+  comicClose();
+  for (const md of ['hero', 'inline']) if (!comicRoot(md)) { comicStop(md); Object.assign(COMIC_ST[md], { cur: 0, started: false }); }
+});
+/* The landing page comic starts by itself (no sound) the first time it appears, unless the visitor prefers less motion. */
+let comicHeroAuto = false;
+new MutationObserver(() => {
+  if (comicHeroAuto || !comicRoot('hero')) return;
+  comicHeroAuto = true;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => comicRoot('hero') && !COMIC_ST.hero.started && comicPlay('hero'), 600);
+}).observe(document.documentElement, { childList: true, subtree: true });
