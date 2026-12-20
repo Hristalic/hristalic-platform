@@ -254,20 +254,18 @@ function viewLanding() {
   </div>
   <div class="land-comic">${comicMarkup('hero')}</div>
 </section>
-<section class="land-subjects" aria-label="Open now">
-  <span class="small muted">Open now</span>
-  ${liveSubs.map(k => `<a class="track-tag ${TRACKS[k].tag}" href="#${k}-theory">${esc(TRACKS[k].name)}</a>`).join('')}
-  <span class="small muted">· more subjects and fields coming</span>
-</section>
 <section class="stack land-sec" id="how">
   <h2>How it works</h2>
   <ol class="land-steps">${steps.map(([h, d], i) => `<li><details><summary><b class="home-n">${i + 1}</b><strong>${h}</strong><span class="land-more" aria-hidden="true"></span></summary><p>${d}</p></details></li>`).join('')}</ol>
 </section>
-<section class="land-nums" aria-label="Hristalic in numbers">
-  <div><b>${liveJobs.length}</b><span>job open now</span></div>
-  <div><b>${liveSubs.length}</b><span>subjects open now</span></div>
-  <div><b>${lessons}</b><span>lessons with quizzes</span></div>
-  <div><b>${jobTasks.length}</b><span>job tasks from managers</span></div>
+<section class="land-band" aria-label="Open now">
+  <div class="land-nums">
+    <div><b>${liveJobs.length}</b><span>job open now</span></div>
+    <div><b>${liveSubs.length}</b><span>subjects open now</span></div>
+    <div><b>${lessons}</b><span>lessons with quizzes</span></div>
+    <div><b>${jobTasks.length}</b><span>job tasks from managers</span></div>
+  </div>
+  <div class="land-open"><span>Open now</span>${liveJobs.map(r => `<a class="land-chip job" href="#jobs">${esc(r.name)}</a>`).join('')}${liveSubs.map(k => `<a class="land-chip" href="#${k}-theory">${esc(TRACKS[k].name)}</a>`).join('')}<span>· more coming</span></div>
 </section>
 ${sample ? `<section class="stack land-sec"><h2>Real-looking tasks</h2><p class="muted">Each task is a request from a manager at Hristalic Corporation, a fictional company with made-up data.</p><div class="land-tasks">${sample}</div></section>` : ''}
 <section class="land-close">
