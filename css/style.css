@@ -627,13 +627,11 @@ body.cm-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .cm.started .cm-panel.on .cm-art { animation: none; } .cm-panel, .cm.started .cm-panel.on .cm-cap { transition: none; } }
 
 /* Landing page (viewLanding, 2026-12-21): one long page, everything visible from the start. */
-.land-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 12px; }
+.land-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; padding-top: 48px; }
 .land-copy h1 { font-size: clamp(2.3rem, 5vw, 3.4rem); line-height: 1.05; margin: 4px 0 0; }
 .land-copy h1 + .home-tagline { margin-top: -6px; }
 .land-copy .lede { font-size: 1.1rem; max-width: 36ch; }
-.land-comic { width: 100%; max-width: 520px; justify-self: end; }
-.land-subjects { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 0; border-block: 1px solid var(--line); }
-.land-subjects a { text-decoration: none; }
+.land-comic { width: 100%; max-width: 340px; justify-self: center; }
 .land-sec { gap: 14px; }
 .land-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .land-steps li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; align-self: start; }
@@ -645,31 +643,51 @@ body.cm-lock { overflow: hidden; }
 .land-more::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
 .land-steps details[open] .land-more::before { transform: translateY(2px) rotate(-135deg); }
 .land-steps details p { color: var(--muted); font-size: .92rem; padding: 0 16px 16px 58px; margin: 0; }
-.land-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; background: var(--bar-bg); color: var(--bar-ink); border-radius: 16px; padding: 22px; }
+.land-band { background: var(--bar-bg); color: var(--bar-ink); border-radius: 16px; padding: 22px; }
+.land-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.land-open { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -12px; color: var(--muted); font-size: .9rem; }
+.land-chip { color: var(--ink); text-decoration: none; font-weight: 600; font-size: .85rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.land-chip:hover { background: var(--sunk); }
+.land-chip.job { background: var(--star); border-color: var(--star); color: #1e221b; }
+.land-chip.job:hover { background: var(--star); filter: brightness(1.1); }
 .land-nums div { display: flex; flex-direction: column; gap: 2px; }
 .land-nums b { font: 600 clamp(1.8rem, 4vw, 2.6rem)/1 Fraunces, Georgia, serif; color: var(--star); }
 .land-nums span { color: var(--bar-muted); font-size: .92rem; }
-.land-tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.land-tasks { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; padding: 2px 2px 10px; overscroll-behavior-x: contain; }
+.land-tasks:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; }
+.land-tasks > .land-task { flex: 0 0 min(440px, 86%); scroll-snap-align: start; min-width: 0; }
+.land-tnav { display: flex; gap: 8px; justify-content: flex-end; }
+.land-arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.3rem; cursor: pointer; }
 .land-task { display: flex; flex-direction: column; gap: 10px; border-top: 4px solid var(--tc); }
 .land-close { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
-@media (max-width: 900px) { .land-steps, .land-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .land-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .land-hero { grid-template-columns: 1fr; gap: 20px; }
   .land-comic { justify-self: stretch; max-width: none; }
-  .land-steps, .land-tasks { grid-template-columns: 1fr; }
+  .land-steps { grid-template-columns: 1fr; }
   .land-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .land-comic { max-width: 420px; } /* one column on phones: the comic may be a bit larger than the 340px desktop cap */
 }
 
 /* Landing animation: thought cloud beside the picture, a small pause button, no control bar. */
-.cm-think { position: relative; display: flex; align-items: center; justify-content: center; width: 13em; min-height: 5.6em; background: #fff; color: #2f3529; border: 2px solid var(--cm-forest); border-radius: 50%; padding: .8em 1.2em; font: 400 clamp(1.1rem, 2.6vw, 1.4rem)/1.15 "Patrick Hand", "Comic Neue", "Segoe Print", cursive; text-align: center; text-wrap: balance; box-shadow: 3px 3px 0 var(--cm-forest); }
+.cm-think { position: relative; display: flex; align-items: center; justify-content: center; width: 12em; min-height: 5em; background: #fff; color: #2f3529; border: 2px solid var(--cm-forest); border-radius: 50%; padding: .7em 1em; font: 400 1.15rem/1.15 "Patrick Hand", "Comic Neue", "Segoe Print", cursive; text-align: center; text-wrap: balance; box-shadow: 3px 3px 0 var(--cm-forest); }
 .cm-think span { display: block; white-space: pre-line; }
 .cm-think i { position: absolute; background: #fff; border: 2px solid var(--cm-forest); border-radius: 50%; }
 .cm-think i:first-of-type { width: 18px; height: 18px; right: 18%; bottom: -16px; }
 .cm-think i:last-of-type { width: 10px; height: 10px; right: 12%; bottom: -30px; }
 .cm-cap.think { left: auto; right: 4%; bottom: auto; top: 6%; }
-[data-mode="hero"] .cm-cap.think { right: auto; left: -22%; top: -5%; }
+[data-mode="hero"] .cm-cap.think { right: auto; left: -48%; top: -17%; }
 .cm-mini { position: absolute; left: 8px; bottom: 8px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(30 34 27 / .55); color: #fff; font-size: .75rem; cursor: pointer; opacity: .7; }
 .cm-mini:hover, .cm-mini:focus-visible { opacity: 1; }
 [data-mode="hero"] .cm-cap:not(.think):not(.top) { bottom: 6%; left: calc(5% + 48px); }
 [data-mode="hero"] .cm-panel.on .cm-cap { transition-delay: 1s; }
-@media (max-width: 640px) { [data-mode="hero"] .cm-cap.think { left: 2%; top: 2%; } .cm-think { width: 12.6em; min-height: 4.6em; padding: .6em .9em; font-size: 1.05rem; } }
+@media (max-width: 640px) { .land-comic { margin-top: 44px; } [data-mode="hero"] .cm-cap.think { left: -2%; top: -15%; } .cm-think { width: 11.6em; min-height: 4.2em; padding: .5em .8em; font-size: 1rem; } }
+[data-mode="hero"] .cm-think i:first-of-type { right: -4%; bottom: -8px; }
+[data-mode="hero"] .cm-think i:last-of-type { right: -12%; bottom: -24px; }
+@media (max-width: 640px) { [data-mode="hero"] .cm-think i:first-of-type { right: 14%; bottom: -16px; } [data-mode="hero"] .cm-think i:last-of-type { right: 8%; bottom: -30px; } }
+
+/* Landing rhythm: each section is its own "chapter" with generous space, and fades up softly as it scrolls into view. */
+.land-sec, .land-band, .land-close, .land-grow { margin-top: clamp(20px, 5vw, 64px); }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.shown { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
