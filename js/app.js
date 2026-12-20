@@ -240,7 +240,7 @@ function landingParts() {
   const steps = [
     ['Choose a job', 'Start with the job you want. Data analyst is open now, more jobs are coming.'],
     ['Take its entry test', 'A short interview-style test shows where you stand for that job.'],
-    ['Learn what\'s missing', 'Short lessons with quizzes. Excel and SQL run right in your browser.'],
+    ['Learn what\'s missing', 'Every subject: learn, test yourself at three levels, then practice choosing the right tool. Excel and SQL run in your browser.'],
     ['Solve real tasks, level up', 'Requests from managers arrive on your work laptop. Every task moves you from Junior towards Mid.']
   ];
   return {
@@ -259,6 +259,11 @@ function landingParts() {
   <ol class="land-steps">${steps.map(([h, d], i) => `<li><details><summary><b class="home-n">${i + 1}</b><strong>${h}</strong><span class="land-more" aria-hidden="true"></span></summary><p>${d}</p></details></li>`).join('')}</ol>
 </section>
 `,
+    why: `<section class="land-sec land-why reveal" aria-label="Why practice matters">
+  <blockquote><p>“Knowing is not enough; we must apply.”</p><cite>Johann Wolfgang von Goethe</cite></blockquote>
+  <p class="land-why-lead">Employers hire for practice and judgement, not for how much you have read. Hristalic trains the whole chain:</p>
+  <p class="land-why-chain"><span>Know the tool</span><i aria-hidden="true">→</i><span>Choose the right one</span><i aria-hidden="true">→</i><span>Apply it to a real request</span></p>
+</section>`,
     band: `<section class="land-band reveal" aria-label="Hristalic in numbers">
   <div class="land-nums">
     <div><b>${liveJobs.length}</b><span>job open now</span></div>
@@ -276,17 +281,16 @@ function landingParts() {
     close: `<section class="land-close reveal">
   <h2>Your first day starts here.</h2>
   <p>Pick a job, and your work laptop is ready with your first email.</p>
-  <div class="home-actions"><a class="btn btn-big" href="#jobs">Choose your job</a><a class="btn btn-big ghost" href="#laptop">Turn on the work laptop</a></div>
+  <div class="home-actions"><a class="btn btn-big" href="#jobs">Choose your job</a><a class="btn btn-big ghost" href="#laptop">Peek at the work laptop</a></div>
 </section>
 `
   };
 }
 function viewLanding() {
   const L = landingParts();
-  return `${L.hero}${L.how}${L.band}${L.open}${L.tasks}${L.close}
+  return `${L.hero}${L.band}${L.open}${L.why}${L.how}${L.tasks}${L.close}
 <div class="land-grow reveal">${helpGrowCard('how-contribute')}</div>
-<p class="footer-note home-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>
-${homeWorkplace()}`;
+<p class="footer-note home-note">Prototype · Hristalic Corporation is a fictional company and all data is made up · ${sbOn() ? 'With an account, your progress is saved online.' : 'Your progress is saved in this browser only.'}</p>`;
 }
 
 /* Where a returning learner should continue: the last opened lesson if not finished yet, else the next unfinished
@@ -329,7 +333,7 @@ ${homeProfileBadge()}
   <div class="back-pair">${cont}${homeWorkCard()}</div>
 </section>
 <div class="home-actions back-links"><a class="btn ghost" href="#jobs">Job simulator</a><a class="btn ghost" href="#learn">Browse lessons</a></div>
-${(L => `${L.how}${L.band}${L.open}${L.tasks}`)(landingParts())}
+${(L => `${L.band}${L.open}${L.why}${L.how}${L.tasks}`)(landingParts())}
 <div class="land-grow reveal">${helpGrowCard('how-contribute')}</div>
 ${homeWorkplace(demo)}`;
 }
