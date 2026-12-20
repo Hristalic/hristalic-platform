@@ -4,7 +4,7 @@
    To add a drawn panel: save it as img/comic/panel-N.webp (square, 800 px) and set img on that panel below.
    Panels without an image show a soft placeholder with the scene description. */
 const COMIC = [
-  { img: 'img/comic/panel-1.webp', o: '45% 35%', think: true, text: "I've learned so much… but what should I do next?", scene: 'Evening at a cozy desk. The learner looks out of the window, unsure.' },
+  { img: 'img/comic/panel-1.webp', o: '45% 35%', think: true, text: "I've learned so much…\nbut what should I do next?", scene: 'Evening at a cozy desk. The learner looks out of the window, unsure.' },
   { img: 'img/comic/panel-2.webp', o: '75% 65%', text: '1 new message.', scene: 'The laptop glows. An envelope icon pops up.' },
   { img: 'img/comic/panel-3.webp', o: '45% 45%', who: 'Ada', top: true, text: "Welcome aboard! We're glad you're here.", scene: "The welcome email, with Ada's photo." },
   { img: '', o: '50% 45%', who: 'Ada', text: "When you're ready, please see my first request.", scene: 'The learner smiles. A glowing task card rises from the screen.' },

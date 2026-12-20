@@ -595,11 +595,11 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 .cm-cap { position: absolute; left: 5%; right: 5%; bottom: 5%; opacity: 0; transform: translateY(10px); }
 .cm.started .cm-panel.on .cm-cap { opacity: 1; transform: none; transition: .6s ease .7s; }
 .cm-cap.top { bottom: auto; top: 5%; }
-.cm-box { display: inline-block; background: var(--cm-cream); color: #2f3529; border: 2px solid var(--cm-forest); border-radius: 6px; padding: 8px 12px; font-weight: 600; font-size: clamp(.95rem, 3.2vw, 1.2rem); line-height: 1.3; box-shadow: 3px 3px 0 var(--cm-forest); }
+.cm-box { display: inline-block; background: var(--cm-cream); color: #2f3529; border: 2px solid var(--cm-forest); border-radius: 6px; padding: 8px 14px; font: 400 clamp(1.05rem, 3.2vw, 1.3rem)/1.25 "Patrick Hand", "Comic Neue", "Segoe Print", cursive; box-shadow: 3px 3px 0 var(--cm-forest); }
 .cm-say { display: flex; gap: 8px; align-items: flex-end; }
 .cm-say img { width: clamp(40px, 9vw, 56px); height: auto; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--cm-cream); flex: none; }
 .cm-say .cm-box { border-radius: 16px 16px 16px 4px; background: #fff; }
-.cm-say small { display: block; font-size: .72rem; opacity: .75; }
+.cm-say small { display: block; font: 600 .72rem var(--font-body); opacity: .75; }
 .cm-cta { margin-top: 10px; background: var(--cm-gold); border-color: var(--cm-gold); color: #2f3529; }
 .cm-badge { position: absolute; left: 50%; top: 52%; translate: -50% -50%; display: grid; place-items: center; width: 36%; aspect-ratio: 3/4; border-radius: 14px; background: var(--cm-cream); border: 3px solid var(--cm-gold); box-shadow: 0 0 40px rgb(201 160 74 / .6); }
 .cm-badge span { grid-area: 1/1; font: 600 clamp(1.4rem, 6vw, 2.6rem) Fraunces, Georgia, serif; color: var(--cm-forest); }
@@ -636,9 +636,15 @@ body.cm-lock { overflow: hidden; }
 .land-subjects a { text-decoration: none; }
 .land-sec { gap: 14px; }
 .land-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-.land-steps li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-.land-steps strong { display: block; margin-bottom: 4px; }
-.land-steps span { color: var(--muted); font-size: .92rem; }
+.land-steps li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; align-self: start; }
+.land-steps summary { display: flex; gap: 12px; align-items: center; padding: 14px 16px; min-height: 60px; cursor: pointer; list-style: none; border-radius: 14px; }
+.land-steps summary::-webkit-details-marker { display: none; }
+.land-steps summary:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; }
+.land-steps strong { flex: 1; line-height: 1.25; }
+.land-more { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; }
+.land-more::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.land-steps details[open] .land-more::before { transform: translateY(2px) rotate(-135deg); }
+.land-steps details p { color: var(--muted); font-size: .92rem; padding: 0 16px 16px 58px; margin: 0; }
 .land-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; background: var(--bar-bg); color: var(--bar-ink); border-radius: 16px; padding: 22px; }
 .land-nums div { display: flex; flex-direction: column; gap: 2px; }
 .land-nums b { font: 600 clamp(1.8rem, 4vw, 2.6rem)/1 Fraunces, Georgia, serif; color: var(--star); }
@@ -655,14 +661,15 @@ body.cm-lock { overflow: hidden; }
 }
 
 /* Landing animation: thought cloud beside the picture, a small pause button, no control bar. */
-.cm-think { position: relative; display: inline-block; max-width: 15em; background: #fff; color: #2f3529; border: 2px solid var(--cm-forest); border-radius: 50% / 45%; padding: 18px 24px; font-weight: 600; font-size: clamp(.95rem, 2.6vw, 1.15rem); line-height: 1.3; text-align: center; box-shadow: 3px 3px 0 var(--cm-forest); }
+.cm-think { position: relative; display: flex; align-items: center; justify-content: center; width: 13em; min-height: 5.6em; background: #fff; color: #2f3529; border: 2px solid var(--cm-forest); border-radius: 50%; padding: .8em 1.2em; font: 400 clamp(1.1rem, 2.6vw, 1.4rem)/1.15 "Patrick Hand", "Comic Neue", "Segoe Print", cursive; text-align: center; text-wrap: balance; box-shadow: 3px 3px 0 var(--cm-forest); }
+.cm-think span { display: block; white-space: pre-line; }
 .cm-think i { position: absolute; background: #fff; border: 2px solid var(--cm-forest); border-radius: 50%; }
 .cm-think i:first-of-type { width: 18px; height: 18px; right: 18%; bottom: -16px; }
 .cm-think i:last-of-type { width: 10px; height: 10px; right: 12%; bottom: -30px; }
 .cm-cap.think { left: auto; right: 4%; bottom: auto; top: 6%; }
-[data-mode="hero"] .cm-cap.think { right: auto; left: -18%; top: 4%; }
+[data-mode="hero"] .cm-cap.think { right: auto; left: -22%; top: -5%; }
 .cm-mini { position: absolute; left: 8px; bottom: 8px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(30 34 27 / .55); color: #fff; font-size: .75rem; cursor: pointer; opacity: .7; }
 .cm-mini:hover, .cm-mini:focus-visible { opacity: 1; }
 [data-mode="hero"] .cm-cap:not(.think):not(.top) { bottom: 6%; left: calc(5% + 48px); }
 [data-mode="hero"] .cm-panel.on .cm-cap { transition-delay: 1s; }
-@media (max-width: 640px) { [data-mode="hero"] .cm-cap.think { left: 4%; top: 4%; } .cm-think { max-width: 13em; padding: 14px 18px; } }
+@media (max-width: 640px) { [data-mode="hero"] .cm-cap.think { left: 2%; top: 2%; } .cm-think { width: 12.6em; min-height: 4.6em; padding: .6em .9em; font-size: 1.05rem; } }

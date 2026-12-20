@@ -261,7 +261,7 @@ function viewLanding() {
 </section>
 <section class="stack land-sec" id="how">
   <h2>How it works</h2>
-  <ol class="land-steps">${steps.map(([h, d], i) => `<li><b class="home-n">${i + 1}</b><div><strong>${h}</strong><span>${d}</span></div></li>`).join('')}</ol>
+  <ol class="land-steps">${steps.map(([h, d], i) => `<li><details><summary><b class="home-n">${i + 1}</b><strong>${h}</strong><span class="land-more" aria-hidden="true"></span></summary><p>${d}</p></details></li>`).join('')}</ol>
 </section>
 <section class="land-nums" aria-label="Hristalic in numbers">
   <div><b>${liveJobs.length}</b><span>job open now</span></div>
