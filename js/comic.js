@@ -7,8 +7,8 @@ const COMIC = [
   { img: 'img/comic/panel-1.webp', o: '45% 35%', think: true, text: "I've learned so much…\nbut what should I do next?", scene: 'Evening at a cozy desk. The learner looks out of the window, unsure.' },
   { img: 'img/comic/panel-2.webp', o: '75% 65%', text: '1 new message.', scene: 'The laptop glows. An envelope icon pops up.' },
   { img: 'img/comic/panel-3.webp', o: '45% 45%', who: 'Ada', top: true, text: "Welcome aboard! We're glad you're here.", scene: "The welcome email, with Ada's photo." },
-  { img: '', o: '50% 45%', who: 'Ada', text: "When you're ready, please see my first request.", scene: 'The learner smiles. A glowing task card rises from the screen.' },
-  { img: '', o: '50% 50%', text: 'Real tasks. A team to ask. Feedback on your work.', scene: 'The learner works. A teammate replies in chat, a checklist fills with ticks.' },
+  { img: 'img/comic/panel-4.webp', o: '50% 40%', who: 'Ada', text: "When you're ready, please see my first request.", scene: 'The learner smiles. A glowing task card rises from the screen.' },
+  { img: 'img/comic/panel-5.webp', o: '50% 40%', text: 'Real tasks. A team to ask. Feedback on your work.', scene: 'The learner works. A teammate replies in chat, a checklist fills with ticks.' },
   { img: '', o: '50% 40%', text: 'Every task you finish moves you up.', scene: 'The work badge changes from Junior to Mid.', badge: true },
   { img: '', o: '50% 40%', text: 'Ready for the real job.', scene: 'Morning light. The learner stands confident at an open office door.', cta: true, d: 8 }
 ];
