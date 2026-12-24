@@ -98,7 +98,8 @@ const taskRef = id => { id = newId(id); for (const k in TRACKS) { const i = (TRA
 const ROLES = [
   { id: 'data-analyst', status: 'live', name: 'Data analyst', color: 'var(--sql)', what: 'Answers business questions with data: pulls numbers, checks them and explains what they mean.',
     expect: ['Turn a vague request into a clear metric, filter and period', 'Write SQL and Excel formulas without help for everyday questions', 'Check totals before sending, and say what you excluded', 'Explain the result in two sentences a manager can act on'],
-    required: ['datathink', 'excel', 'sql'], recommended: ['math', 'python', 'dataviz', 'workplace', 'privacy', 'looker'], tasks: ['datathink-t1', 'workplace-t1', 'sql-t1', 'excel-t1', 'excel-t2', 'excel-t3', 'math-t1', 'git-t1', 'pybasics-t1'] },
+    required: ['datathink', 'excel', 'sql'], recommended: ['math', 'python', 'dataviz', 'workplace', 'privacy', 'looker'], tasks: ['datathink-t1', 'workplace-t1', 'sql-t1', 'excel-t1', 'excel-t2', 'excel-t3', 'math-t1', 'git-t1', 'pybasics-t1',
+      'sql-t4', 'sql-t5', 'excel-t4', 'datathink-t2', 'math-t2', 'sql-t3', 'sql-t6', 'sql-t7', 'excel-t5', 'math-t3', 'datathink-t3', 'sql-t2', 'sql-t8', 'excel-t6'] },
   { id: 'bi-analyst', name: 'BI and reporting analyst', color: 'var(--lks)', what: 'Builds the dashboards and recurring reports that teams open every week.',
     expect: ['Design KPI tiles that match the business definitions', 'Compute ratios correctly at every level (ratio of sums)', 'Keep dashboards fast, tidy and refreshed on schedule', 'Know at least one of Looker Studio, Power BI or Tableau well'],
     required: ['datathink', 'dataviz', 'excel', 'sql', 'looker', 'powerbi', 'tableau'], recommended: [], tasks: ['dataviz-t1', 'dataviz-t2', 'dataviz-t3', 'looker-t1', 'powerbi-t1', 'tableau-t1', 'python-t1', 'vba-t2'] },
@@ -131,6 +132,11 @@ const TASK_HELP = {
   'powerbi-t1': [['powerbi', 1], ['looker', 1], ['datathink', 5]], 'tableau-t1': [['tableau', 2], ['datathink', 8]],
   'sqleng-t1': [['sql', 22], ['sql', 57], ['sqleng', 0]], 'git-t1': [['git', 0], ['git', 1], ['git', 4]], 'ga4-t1': [['ga4', 2], ['ga4', 3], ['datathink', 39]],
   'bigquery-t1': [['bigquery', 1], ['bigquery', 2]], 'excel-t2': [['excel', 14]], 'excel-t3': [['excel', 14], ['excel', 38], ['excel', 39]],
+  'sql-t4': [['sql', 17], ['sql', 12], ['sql', 11]], 'sql-t5': [['sql', 23], ['sql', 22], ['sql', 11]], 'sql-t6': [['sql', 39], ['sql', 44], ['sql', 27]],
+  'sql-t7': [['sql', 64], ['sql', 59], ['datathink', 39]], 'sql-t8': [['sql', 81], ['sql', 74], ['sql', 23]],
+  'excel-t4': [['excel', 14], ['excel', 13]], 'excel-t5': [['excel', 14], ['excel', 9], ['datathink', 39]], 'excel-t6': [['excel', 31], ['excel', 23], ['datathink', 8]],
+  'math-t2': [['datathink', 39], ['math', 4]], 'math-t3': [['math', 4], ['datathink', 39]],
+  'datathink-t2': [['datathink', 8], ['datathink', 11], ['datathink', 38]], 'datathink-t3': [['datathink', 15], ['datathink', 2]],
   'vba-t1': [['vba', 5], ['vba', 6], ['vba', 8]], 'vba-t2': [['vba', 6], ['vba', 10], ['vba', 11]], 'vba-t3': [['vba', 6], ['vba', 17]],
   'datathink-t1': [['datathink', 8], ['sql', 23], ['looker', 1]], 'looker-t1': [['looker', 1], ['datathink', 8], ['math', 0], ['datathink', 35]]
 };
