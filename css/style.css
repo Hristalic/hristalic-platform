@@ -603,6 +603,7 @@ body:has(.wp-dock) .site-foot { padding-bottom: 84px; }
 .cm-cta { margin-top: 10px; background: var(--cm-gold); border-color: var(--cm-gold); color: #2f3529; }
 .cm-badge { position: absolute; left: 50%; top: 52%; translate: -50% -50%; display: grid; place-items: center; width: 36%; aspect-ratio: 3/4; border-radius: 14px; background: var(--cm-cream); border: 3px solid var(--cm-gold); box-shadow: 0 0 40px rgb(201 160 74 / .6); }
 .cm-badge span { grid-area: 1/1; font: 600 clamp(1.4rem, 6vw, 2.6rem) Fraunces, Georgia, serif; color: var(--cm-forest); }
+.cm-tag { position: absolute; translate: -50% 0; padding: 2px 10px; border-radius: 999px; background: rgb(62 71 55 / .85); color: #fff; font: 600 clamp(.7rem, 2.4vw, .9rem) Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
 .cm-badge .mid { opacity: 0; color: #4d3528; }
 .cm.started .cm-panel.on .cm-badge .jr { animation: cm-out .5s ease 2.2s forwards; }
 .cm.started .cm-panel.on .cm-badge .mid { animation: cm-in .5s ease 2.5s forwards; }
