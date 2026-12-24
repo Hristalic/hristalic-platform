@@ -10,7 +10,7 @@ const COMIC = [
   { img: 'img/comic/panel-4.webp', o: '50% 40%', who: 'Ada', text: "When you're ready, please see my first request.", scene: 'The learner smiles. A glowing task card rises from the screen.' },
   { img: 'img/comic/panel-5.webp', o: '50% 40%', text: 'Real tasks. A team to ask. Feedback on your work.', scene: 'The learner works. A teammate replies in chat, a checklist fills with ticks.' },
   { img: 'img/comic/panel-6.webp', o: '50% 40%', text: 'Every task you finish moves you up.', scene: 'The work badge changes from Junior to Mid.', badge: true, tags: [['Junior', 68, 37], ['Mid', 87, 37]] },
-  { img: '', o: '50% 40%', text: 'Ready for the real job.', scene: 'Morning light. The learner stands confident at an open office door.', cta: true, d: 8 }
+  { img: 'img/comic/panel-7.webp', o: '50% 40%', text: 'Ready for the real job.', scene: 'Morning light. The learner stands confident at an open office door.', cta: true, d: 8 }
 ];
 const COMIC_SECS = 5.5;
 
