@@ -9,8 +9,8 @@ const COMIC = [
   { img: 'img/comic/panel-3.webp', o: '45% 45%', who: 'Ada', top: true, text: "Welcome aboard! We're glad you're here.", scene: "The welcome email, with Ada's photo." },
   { img: 'img/comic/panel-4.webp', o: '50% 40%', who: 'Ada', text: "When you're ready, please see my first request.", scene: 'The learner smiles. A glowing task card rises from the screen.' },
   { img: 'img/comic/panel-5.webp', o: '50% 40%', text: 'Real tasks. A team to ask. Feedback on your work.', scene: 'The learner works. A teammate replies in chat, a checklist fills with ticks.' },
-  { img: '', o: '50% 40%', text: 'Every task you finish moves you up.', scene: 'The work badge changes from Junior to Mid.', badge: true },
-  { img: '', o: '50% 40%', text: 'Ready for the real job.', scene: 'Morning light. The learner stands confident at an open office door.', cta: true, d: 8 }
+  { img: 'img/comic/panel-6.webp', o: '50% 40%', text: 'Every task you finish moves you up.', scene: 'The work badge changes from Junior to Mid.', badge: true, tags: [['Junior', 68, 37], ['Mid', 87, 37]] },
+  { img: 'img/comic/panel-7.webp', o: '50% 40%', text: 'Ready for the real job.', scene: 'Morning light. The learner stands confident at an open office door.', cta: true, d: 8 }
 ];
 const COMIC_SECS = 5.5;
 
@@ -24,6 +24,7 @@ function comicMarkup(mode) {
     : `<div class="cm-box">${esc(p.text)}</div>`;
   const panels = COMIC.map((p, i) => `<section class="cm-panel${i === st.cur ? ' on' : ''}" style="--o:${p.o};--d:${(p.d || COMIC_SECS) + 0.5}s" aria-label="Panel ${i + 1} of ${COMIC.length}">
   <div class="cm-frame">${p.img ? `<img class="cm-art" src="${p.img}" alt="${esc(p.scene)}"${i ? ' loading="lazy"' : ''}>` : `<div class="cm-ph"${p.badge ? ' style="place-content:start center;padding-top:7%"' : ''}><b>Picture coming soon</b><p>${esc(p.scene)}</p></div>`}
+  ${p.img && p.tags ? p.tags.map(([t, x, y]) => `<span class="cm-tag" style="left:${x}%;top:${y}%">${esc(t)}</span>`).join('') : ''}
   ${p.badge && !p.img ? '<div class="cm-badge" aria-hidden="true"><span class="jr">Junior</span><span class="mid">Mid</span></div>' : ''}</div>
   <div class="cm-cap${p.top ? ' top' : ''}${p.think ? ' think' : ''}">${words(p)}${p.cta && !hero ? `<a class="btn btn-big cm-cta" href="#laptop" data-comic="close">Open your first email</a>` : ''}</div>
 </section>`).join('');
